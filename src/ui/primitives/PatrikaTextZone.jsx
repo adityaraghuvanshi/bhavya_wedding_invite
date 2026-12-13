@@ -1,0 +1,30 @@
+import { useRef } from 'react';
+import { m } from 'motion/react';
+import { useFitText } from '../../logic/useFitText';
+
+/**
+ * Positions a page's copy inside the open area of its artwork (zone values from
+ * weddingData.js, or the side panel on landscape phones), auto-fits it to that space
+ * and runs the staggered text reveal for its children.
+ * With `showOutline` (URL ?zones) the box is outlined to help tune placement.
+ */
+export default function PatrikaTextZone({ zone, revealVariants, showOutline = false, className = '', children }) {
+  const zoneRef = useRef(null);
+  const contentRef = useRef(null);
+  useFitText(zoneRef, contentRef);
+
+  return (
+    <m.div
+      ref={zoneRef}
+      className={`pk-text-zone absolute flex flex-col items-center justify-center text-center ${showOutline ? 'pk-text-zone--debug' : ''}`}
+      style={{ top: zone.top, left: zone.left, width: zone.width, height: zone.height }}
+      variants={revealVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <div ref={contentRef} data-fit-content className={`flex w-full shrink-0 flex-col items-center ${className}`}>
+        {children}
+      </div>
+    </m.div>
+  );
+}

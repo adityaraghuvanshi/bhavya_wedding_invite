@@ -1,0 +1,210 @@
+{
+  "page-01-welcome": {
+    "base": "page-01-welcome-base.jpg",
+    "width": 675,
+    "height": 1200,
+    "layers": [
+      {
+        "kind": "couple",
+        "src": "page-01-welcome-couple.webp",
+        "left": 26.1692,
+        "top": 65.4938,
+        "width": 47.4721,
+        "height": 34.7234
+      }
+    ]
+  },
+  "page-02-sangeet": {
+    "base": "page-02-sangeet-base.jpg",
+    "width": 675,
+    "height": 1200,
+    "layers": [
+      {
+        "kind": "couple",
+        "src": "page-02-sangeet-couple.webp",
+        "left": 33.5828,
+        "top": 66.5555,
+        "width": 43.3067,
+        "height": 33.698
+      },
+      {
+        "kind": "tail",
+        "src": "page-02-sangeet-tail-1.webp",
+        "left": 0.7407,
+        "top": 72.1667,
+        "width": 17.1852,
+        "height": 14.1667,
+        "originX": 81.8966,
+        "originY": 10.5882
+      }
+    ]
+  },
+  "page-03-celebration": {
+    "base": "page-03-celebration-base.jpg",
+    "width": 736,
+    "height": 1308,
+    "layers": [
+      {
+        "kind": "couple",
+        "src": "page-03-celebration-couple.webp",
+        "left": 48.4998,
+        "top": 56.0451,
+        "width": 50.036,
+        "height": 44.254
+      }
+    ]
+  },
+  "page-04-engagement": {
+    "base": "page-04-engagement-base.jpg",
+    "width": 736,
+    "height": 1308,
+    "layers": [
+      {
+        "kind": "couple",
+        "src": "page-04-engagement-couple.webp",
+        "left": 24.4247,
+        "top": 68.6532,
+        "width": 53.0759,
+        "height": 20.1411
+      }
+    ]
+  },
+  "page-05-haldi": {
+    "base": "page-05-haldi-base.jpg",
+    "width": 736,
+    "height": 1308,
+    "layers": [
+      {
+        "kind": "lantern",
+        "src": "page-05-haldi-lantern-1.webp",
+        "left": 9.1033,
+        "top": 4.2813,
+        "width": 6.25,
+        "height": 20.948,
+        "originX": 50.0,
+        "originY": 1.4599
+      },
+      {
+        "kind": "lantern",
+        "src": "page-05-haldi-lantern-2.webp",
+        "left": 18.8859,
+        "top": 6.2691,
+        "width": 7.6087,
+        "height": 16.896,
+        "originX": 50.0,
+        "originY": 1.81
+      },
+      {
+        "kind": "lantern",
+        "src": "page-05-haldi-lantern-3.webp",
+        "left": 28.125,
+        "top": 4.4343,
+        "width": 9.9185,
+        "height": 15.7492,
+        "originX": 49.3151,
+        "originY": 1.9417
+      },
+      {
+        "kind": "lantern",
+        "src": "page-05-haldi-lantern-4.webp",
+        "left": 60.5978,
+        "top": 4.2813,
+        "width": 9.7826,
+        "height": 15.8257,
+        "originX": 50.0,
+        "originY": 1.9324
+      },
+      {
+        "kind": "lantern",
+        "src": "page-05-haldi-lantern-5.webp",
+        "left": 72.2826,
+        "top": 6.1162,
+        "width": 7.6087,
+        "height": 16.896,
+        "originX": 46.4286,
+        "originY": 1.81
+      },
+      {
+        "kind": "lantern",
+        "src": "page-05-haldi-lantern-6.webp",
+        "left": 83.4239,
+        "top": 4.1284,
+        "width": 6.25,
+        "height": 20.948,
+        "originX": 47.8261,
+        "originY": 1.4599
+      }
+    ]
+  },
+  "page-08-arch-peacocks": {
+    "base": "page-08-arch-peacocks-base.jpg",
+    "width": 675,
+    "height": 1200,
+    "layers": [
+      {
+        "kind": "tail",
+        "src": "page-08-arch-peacocks-tail-1.webp",
+        "left": 81.7778,
+        "top": 51.0833,
+        "width": 19.2593,
+        "height": 23.25,
+        "originX": 41.5385,
+        "originY": 8.2437
+      },
+      {
+        "kind": "tail",
+        "src": "page-08-arch-peacocks-tail-2.webp",
+        "left": 51.1111,
+        "top": 81.6667,
+        "width": 25.3333,
+        "height": 19.1667,
+        "originX": 90.6433,
+        "originY": 16.5217
+      }
+    ]
+  },
+  "page-09-varmala": {
+    "base": "page-09-varmala-base.jpg",
+    "width": 675,
+    "height": 1200,
+    "layers": [
+      {
+        "kind": "tail",
+        "src": "page-09-varmala-tail-1.webp",
+        "left": -1.4815,
+        "top": 69.75,
+        "width": 12.8889,
+        "height": 17.75,
+        "originX": 71.2644,
+        "originY": 7.0423
+      }
+    ]
+  },
+  "page-10-pavilion": {
+    "base": "page-10-pavilion-base.jpg",
+    "width": 675,
+    "height": 1200,
+    "layers": [
+      {
+        "kind": "tail",
+        "src": "page-10-pavilion-tail-1.webp",
+        "left": 74.963,
+        "top": 75.1667,
+        "width": 26.5185,
+        "height": 25.0,
+        "originX": 18.9944,
+        "originY": 6.6667
+      },
+      {
+        "kind": "tail",
+        "src": "page-10-pavilion-tail-2.webp",
+        "left": -1.4815,
+        "top": 75.25,
+        "width": 11.5556,
+        "height": 6.6667,
+        "originX": 83.3333,
+        "originY": 26.25
+      }
+    ]
+  }
+}
