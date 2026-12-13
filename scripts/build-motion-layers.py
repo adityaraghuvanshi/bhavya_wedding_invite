@@ -58,10 +58,16 @@ CUTOUTS = {
         # The floating lotuses are re-drawn in a different style, so they are placed by hand
         # (`at`: centre x, centre y and width of the flower, page pixels) over the painted
         # ones, which `paint_out` (every non-water pixel in the box) removes from the base.
-        {'file': f'{G}2h673x2h673x2h67 (2).png', 'kind': 'lotus', 'at': (150, 1262, 155), 'paint_out': (62, 1188, 240, 1308)},
-        {'file': f'{G}2h673x2h673x2h67 (2).png', 'kind': 'lotus', 'at': (370, 1238, 120), 'paint_out': (300, 1184, 442, 1292), 'flip': True},
+        # The flower's golden heart sits at 49% across / 35% down the cut-out, the flower
+        # spanning 64.5% of its width.
+        {'file': f'{G}2h673x2h673x2h67 (2).png', 'kind': 'lotus', 'at': (148, 1266, 128), 'anchor': (0.49, 0.35, 0.645),
+         'paint_out': (62, 1188, 240, 1308)},
+        {'file': f'{G}2h673x2h673x2h67 (2).png', 'kind': 'lotus', 'at': (362, 1228, 102), 'anchor': (0.51, 0.35, 0.645),
+         'paint_out': (300, 1184, 442, 1292), 'flip': True},
     ],
-    'page-07-om-temple': [{'file': f'{G}ck3rd6ck3rd6ck3r (1).png', 'kind': 'couple', 'width': 500}],
+    # The couple runs off the page's right and bottom edges, which plain matching cannot
+    # follow: placed by the top of the turban (40.4% across the cut-out), then refined.
+    'page-07-om-temple': [{'file': f'{G}ck3rd6ck3rd6ck3r (1).png', 'kind': 'couple', 'at': (425, 834, 469), 'anchor': (0.404, 0.0096, 1.0)}],
     'page-08-arch-peacocks': [
         {'file': f'{G}hnl3uyhnl3uyhnl3 (1).png', 'kind': 'peacock', 'region': (480, 480, 675, 1000), 'pivot': (0.55, 0.3)},
     ],
@@ -70,16 +76,16 @@ CUTOUTS = {
     # cut-out goes, at `scale`. `paint_out_poly` outlines the painted bird for removal
     # (GrabCut trims it); painted tails under a peacock cut-out are removed automatically.
     'page-09-varmala': [
-        {'file': f'{G}2h673x2h673x2h67.png', 'kind': 'flower', 'at': (52, 322, 92), 'anchor': (0.414, 0.239, 1.0),
+        {'file': f'{G}2h673x2h673x2h67.png', 'kind': 'flower', 'at': (61, 318, 67), 'anchor': (0.48, 0.25, 0.94),
          'paint_out': (16, 280, 96, 372), 'paint_out_mode': 'petals'},
-        {'file': f'{G}hnl3uyhnl3uyhnl3 (2).png', 'kind': 'peacock', 'flip': True, 'crest': (88, 785), 'scale': 0.42, 'pivot': (0.6, 0.3),
+        {'file': f'{G}hnl3uyhnl3uyhnl3 (2).png', 'kind': 'peacock', 'flip': True, 'crest': (87, 785), 'scale': 0.376, 'pivot': (0.6, 0.3),
          'paint_out_poly': [(68, 774), (102, 774), (106, 830), (102, 878), (38, 888), (26, 860), (52, 834), (66, 808)]},
         # The re-drawn groom is slimmer than the painted one: erase the painted groom whole.
         {'file': f'{G}ck3rd6ck3rd6ck3r (2).png', 'kind': 'couple', 'width': 327,
          'paint_out_poly': [(392, 766), (424, 764), (448, 790), (472, 830), (484, 900), (482, 1000), (474, 1100), (470, 1200), (366, 1200), (356, 1000), (360, 900), (378, 830)]},
     ],
     'page-10-pavilion': [
-        {'file': f'{G}hnl3uyhnl3uyhnl3 (3).png', 'kind': 'peacock', 'crest': (493, 829), 'scale': 0.6, 'pivot': (0.5, 1.0),
+        {'file': f'{G}hnl3uyhnl3uyhnl3 (3).png', 'kind': 'peacock', 'at': (502, 831, 354), 'anchor': (0.376, 0.015, 1.0),  # its crest; leaves rise as high 'pivot': (0.5, 1.0),
          'paint_out_poly': [(468, 812), (498, 812), (505, 850), (524, 895), (534, 952), (505, 962), (482, 915), (460, 876), (456, 840)]},
     ],
 }
@@ -235,6 +241,149 @@ def place(cut, s, x, y, page_shape):
     return m
 
 
+# ─────────────────────── Precise (sub-pixel) placement ───────────────────────
+# A placement is a 2x3 affine map A from page pixels to cut-out pixels. Matching gives a
+# first estimate (scale + offset); ECC image alignment then refines it to sub-pixel
+# precision, allowing the slight scale / skew differences of a re-drawn cut-out.
+
+def to3(a):
+    return np.vstack([a, [0, 0, 1]])
+
+
+def affine_of(s, px, py):
+    """Page → cut-out pixels for a cut-out scaled by s whose top-left sits at (px, py)."""
+    return np.array([[1 / s, 0, -px / s], [0, 1 / s, -py / s]], np.float64)
+
+
+def page_scale(A):
+    """Page pixels per cut-out pixel."""
+    return 1 / np.sqrt(abs(np.linalg.det(A[:, :2])))
+
+
+def page_box(A, shape):
+    """Bounding box (x0, y0, x1, y1), in page pixels, of a cut-out of this shape."""
+    inv = cv2.invertAffineTransform(A)
+    h, w = shape[:2]
+    c = inv @ np.array([[0, w, 0, w], [0, 0, h, h], [1, 1, 1, 1]], np.float64)
+    return c[0].min(), c[1].min(), c[0].max(), c[1].max()
+
+
+def ecc_align(tmpl, inp, mask, W0):
+    """ECC affine alignment, coarse (half size) then fine. Returns the warp or None."""
+    crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 400, 1e-7)
+    W = W0.astype(np.float32)
+    try:
+        if min(tmpl.shape) > 120 and min(inp.shape) > 120:
+            half = lambda im: cv2.resize(im, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+            Wh = W.copy()
+            Wh[:, 2] *= 0.5
+            _, Wh = cv2.findTransformECC(half(tmpl), half(inp), Wh, cv2.MOTION_AFFINE, crit, half(mask), 5)
+            W = Wh.copy()
+            W[:, 2] *= 2
+        _, W = cv2.findTransformECC(tmpl, inp, W, cv2.MOTION_AFFINE, crit, mask, 5)
+        return W
+    except cv2.error:
+        return None
+
+
+def align_map(img, how):
+    """What ECC aligns. 'gray': the picture itself (a cut-out of the same drawing). For
+    cut-outs re-drawn in another style, a colour silhouette both drawings share:
+    'feathers' a peacock's blue-teal plumage, 'petals' pink lotus petals, 'bloom' a
+    lotus flower (pale or pink petals and its golden heart; not its leaf or the water)."""
+    if how == 'gray':
+        return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    h, sat, val = hsv[:, :, 0].astype(int), hsv[:, :, 1].astype(int), hsv[:, :, 2].astype(int)
+    if how == 'feathers':
+        m = (h >= 70) & (h <= 130) & (sat > 60) & (val > 40)
+    elif how == 'petals':
+        m = ((h >= 140) | (h <= 8)) & (sat > 50) & (val > 120)
+    else:  # bloom
+        m = ((val > 170) & ((sat < 110) | (h >= 140) | (h <= 8))) | ((h >= 15) & (h <= 35) & (sat > 100) & (val > 150))
+        m &= ~((h >= 35) & (h <= 110) & (sat > 50))
+    return cv2.GaussianBlur(m.astype(np.float32) * 255, (0, 0), 2.0)
+
+
+def refine(cut, A, page, how='gray'):
+    """Sub-pixel alignment of the cut-out over its painted original. Returns the refined
+    placement (or A when alignment does not improve the fit) and the fit before / after."""
+    H, W = page.shape[:2]
+    x0, y0, x1, y1 = page_box(A, cut.shape)
+    m = 0.12 * max(x1 - x0, y1 - y0)
+    rx0, ry0 = int(max(x0 - m, 0)), int(max(y0 - m, 0))
+    rx1, ry1 = int(min(x1 + m, W)), int(min(y1 + m, H))
+    tmpl = align_map(page[ry0:ry1, rx0:rx1], how)
+    f = min(1.0, 1.5 * page_scale(A))  # align near page resolution
+    small = cv2.resize(cut, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+    inp = align_map(np.ascontiguousarray(small[:, :, :3]), how)
+    mask = cv2.erode((small[:, :, 3] > 200).astype(np.uint8), np.ones((3, 3), np.uint8))
+    shift = np.array([[1, 0, rx0], [0, 1, ry0], [0, 0, 1]], np.float64)
+    scale = np.diag([f, f, 1.0])
+
+    def warp_of(Ap):  # template (page crop) → small cut-out
+        return (scale @ to3(Ap) @ shift)[:2].astype(np.float32)
+
+    def fit(Wm):
+        size = (tmpl.shape[1], tmpl.shape[0])
+        warped = cv2.warpAffine(inp, Wm, size, flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+        wm = cv2.warpAffine(mask, Wm, size, flags=cv2.INTER_NEAREST | cv2.WARP_INVERSE_MAP)
+        return cv2.computeECC(tmpl, warped, wm) if wm.any() else -1.0
+
+    W0 = warp_of(A)
+    cc0 = fit(W0)
+    # Start from a few scales around the estimate (about the cut-out's centre): ECC only
+    # converges from close by, and a hand placement or a style difference can be ~15% off.
+    c = np.array([cut.shape[1] / 2, cut.shape[0] / 2, 1.0])
+    centre = cv2.invertAffineTransform(A) @ c
+    best = (cc0, A)
+    for k in (1.0, 0.92, 1.08, 0.85, 1.16):
+        zoom = np.array([[k, 0, centre[0] * (1 - k)], [0, k, centre[1] * (1 - k)], [0, 0, 1]])
+        Ak = (to3(A) @ np.linalg.inv(zoom))[:2]  # the cut-out k times larger about its centre
+        W1 = ecc_align(tmpl, inp, mask, warp_of(Ak))
+        if W1 is None:
+            continue
+        cc1 = fit(W1)
+        A1 = (np.linalg.inv(scale) @ to3(W1.astype(np.float64)) @ np.linalg.inv(shift))[:2]
+        # Keep it plausible: the same figure, a little bigger / smaller / turned / moved.
+        rel = cv2.invertAffineTransform(A1)[:, :2] @ A[:, :2]
+        u, sv, vt = np.linalg.svd(rel)
+        turn = np.degrees(abs(np.arctan2((u @ vt)[1, 0], (u @ vt)[0, 0])))
+        moved = np.linalg.norm(cv2.invertAffineTransform(A1) @ c - centre)
+        sane = 0.75 < sv.min() and sv.max() < 1.3 and sv.max() / sv.min() < 1.15 and turn < 8 and moved < 0.2 * max(x1 - x0, y1 - y0)
+        if sane and cc1 > best[0] + 0.003:
+            best = (cc1, A1)
+        if best[0] > 0.95:
+            break
+    return best[1], cc0, best[0]
+
+
+def render(cut, A, page_shape, scale=CUTOUT_SCALE):
+    """The cut-out warped into page space at `scale`x page resolution, trimmed; with its
+    page box (x0, y0, w, h) and its mask on the page."""
+    H, W = page_shape[:2]
+    x0, y0, x1, y1 = page_box(A, cut.shape)
+    f = min(1.0, scale * page_scale(A) * 1.2)
+    small = cv2.resize(cut, None, fx=f, fy=f, interpolation=cv2.INTER_AREA).astype(np.float32)
+    # Premultiply so transparent pixels never bleed a dark fringe into the edges.
+    a = small[:, :, 3:4] / 255
+    small[:, :, :3] *= a
+    As = (np.diag([f, f, 1.0]) @ to3(A))
+    out = np.array([[1 / scale, 0, x0], [0, 1 / scale, y0], [0, 0, 1]], np.float64)
+    ow, oh = int(np.ceil((x1 - x0) * scale)) + 2, int(np.ceil((y1 - y0) * scale)) + 2
+    layer = cv2.warpAffine(small, (As @ out)[:2], (ow, oh), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    alpha = layer[:, :, 3:4] / 255
+    layer[:, :, :3] = np.where(alpha > 0, layer[:, :, :3] / np.maximum(alpha, 1e-6), 0)
+    layer = np.clip(layer, 0, 255).astype(np.uint8)
+    ys, xs = np.nonzero(layer[:, :, 3] > 4)
+    lx0, ly0 = xs.min(), ys.min()
+    layer = layer[ly0:ys.max() + 1, lx0:xs.max() + 1]
+    bx, by = x0 + lx0 / scale, y0 + ly0 / scale
+    bw, bh = layer.shape[1] / scale, layer.shape[0] / scale
+    on_page = cv2.warpAffine(small[:, :, 3], As[:2], (W, H), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP)
+    return layer, (bx, by, bw, bh), (on_page > 8).astype(np.uint8)
+
+
 def pivot_of(cut, kind, spec):
     """Pivot of a cut-out, as fractions of its trimmed size."""
     if 'pivot' in spec:
@@ -289,16 +438,18 @@ def build_cutout(name, idx, spec, page, base_mask, manifest, overlay):
     else:
         s, px, py, rmse = match_cutout(cut, page, spec.get('region'), spec.get('width'), spec.get('spread', 1.4), spec.get('overhang', 0.25), kind == 'peacock')
     H, W = page.shape[:2]
-    pw, ph = cut.shape[1] * s, cut.shape[0] * s
+    A = affine_of(s, px, py)
+    cc0 = cc1 = float('nan')
+    if spec.get('refine', True):
+        how = spec.get('align', {'peacock': 'feathers', 'flower': 'petals', 'lotus': 'bloom'}.get(kind, 'gray'))
+        A, cc0, cc1 = refine(cut, A, page, how)
+    layer, (px, py, pw, ph), m = render(cut, A, page.shape)
 
     layer_name = f'{name}-{kind}' if kind == 'couple' else f'{name}-{kind}-{idx}'
-    out_w, out_h = int(round(pw * CUTOUT_SCALE)), int(round(ph * CUTOUT_SCALE))
-    layer = cv2.resize(cut, (out_w, out_h), interpolation=cv2.INTER_AREA)
     save_webp(OUT / f'{layer_name}.webp', layer)
 
     # Paint out everything under the cut-out (and a margin), so a lifted, tilting figure
     # never reveals the flat original behind it.
-    m = place(cut, s, px, py, page.shape)
     grow = {'couple': 19, 'peacock': 19, 'flower': 5}.get(kind, 11)
     base_mask |= cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow, grow)))
     removed = np.zeros_like(base_mask)
@@ -309,14 +460,17 @@ def build_cutout(name, idx, spec, page, base_mask, manifest, overlay):
     base_mask |= removed
     overlay.append((m, (px, py, pw, ph), layer_name))
 
+    # The pivot, carried through the placement into the layer's own box.
     ox, oy = pivot_of(cut, kind, spec)
+    pvx, pvy = cv2.invertAffineTransform(A) @ np.array([ox * cut.shape[1], oy * cut.shape[0], 1.0])
     manifest.append({
         'kind': kind,
         'src': f'{layer_name}.webp',
         'left': pct(px, W), 'top': pct(py, H), 'width': pct(pw, W), 'height': pct(ph, H),
-        'originX': round(100 * ox, 2), 'originY': round(100 * oy, 2),
+        'originX': round(100 * (pvx - px) / pw, 2), 'originY': round(100 * (pvy - py) / ph, 2),
     })
-    print(f'  {kind:8s} {spec["file"][len(G):]:30s} scale {s:.4f}  at ({px:6.1f}, {py:6.1f})  size {pw:6.1f}x{ph:6.1f}  rmse {rmse:5.1f}')
+    print(f'  {kind:8s} {spec["file"][len(G):]:30s} scale {page_scale(A):.4f}  at ({px:6.1f}, {py:6.1f})  size {pw:6.1f}x{ph:6.1f}  '
+          f'rmse {rmse:5.1f}  fit {cc0:.3f} -> {cc1:.3f}')
     return m, removed
 
 

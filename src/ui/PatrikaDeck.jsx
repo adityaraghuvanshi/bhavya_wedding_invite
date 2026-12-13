@@ -102,7 +102,7 @@ export default function PatrikaDeck({ patrika }) {
               <AnimatePresence initial={false} custom={nav.direction}>
                 <PageSlide key={page.id} variants={pageVariants} direction={nav.direction} label={page.navLabel} position={nav.index + 1} total={pages.length}>
                   {page.kind === 'welcome' && (
-                    <WelcomeFirstPage page={page} invocation={invocation} couple={couple} welcome={welcome} onEnter={enterPatrika} {...shared} />
+                    <WelcomeFirstPage page={page} invocation={invocation} welcome={welcome} onEnter={enterPatrika} {...shared} />
                   )}
                   {page.kind === 'ceremony' && <CeremonyPatrikaPage page={page} {...shared} />}
                   {page.kind === 'closing' && <ClosingPatrikaPage page={page} couple={couple} onRestart={restart} {...shared} />}

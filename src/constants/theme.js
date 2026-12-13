@@ -51,15 +51,10 @@ export const colors = {
   petals: ['#F59E0B', '#E85D75', '#F6A5B8', '#F97316', '#FBBF24'],
   petalVein: 'rgba(255, 255, 255, 0.45)',
 
-  // Sangeet disco lights: beam colours (magenta, cyan, violet, gold), the mirror balls and
-  // their twinkling reflections. Beams are translucent so the artwork shows through.
+  // Sangeet disco lights: beam colours (magenta, cyan, violet, gold) and the twinkling
+  // sparkles. Beams are translucent so the artwork shows through.
   disco: ['rgba(255, 46, 160, 0.30)', 'rgba(0, 200, 255, 0.28)', 'rgba(150, 80, 255, 0.28)', 'rgba(255, 196, 40, 0.32)'],
   discoSpark: ['#FF4FB8', '#2FD6FF', '#A974FF', '#FFD34D', '#FFFFFF'],
-  discoBallLight: '#FFFFFF',
-  discoBallMid: '#C9D1DA',
-  discoBallDark: '#5B6573',
-  discoFacet: 'rgba(40, 48, 60, 0.35)',
-  discoString: 'rgba(90, 70, 60, 0.75)',
   discoDim: 'rgba(40, 10, 60, 0.16)', // a faint dusk over the page so the lights read as light
 
   // Zone outlines when tuning layouts with ?zones

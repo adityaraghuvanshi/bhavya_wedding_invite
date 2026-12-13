@@ -7,12 +7,11 @@ import DiyaMotif from '../primitives/DiyaMotif';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 
 /**
- * Page 0 — the landing patrika: Jai Jinendra, the couple's names, a welcoming thought,
- * and the "Enter Patrika" button that unlocks music and turns to the first ceremony.
+ * Page 0 — the landing patrika: Jai Jinendra, the blessing, the dates, and the
+ * "Enter Patrika" button that unlocks music and turns to the first ceremony.
+ * (The couple's names appear on the closing page.)
  */
-export default function WelcomeFirstPage({ page, invocation, couple, welcome, onEnter, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
-  const [first, second] = couple.order.map((who) => couple[who].name);
-
+export default function WelcomeFirstPage({ page, invocation, welcome, onEnter, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel} />
@@ -23,7 +22,7 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, on
 
         <m.div variants={reveal.item} className="flex max-w-full items-center justify-center gap-[calc(var(--pk-s)*2)] px-[calc(var(--pk-s)*3.1)]">
           <DiyaMotif size={motifSizes.diyaInline} flicker={flicker} />
-          <PatrikaText as="p" variant="invocation" className="whitespace-nowrap">
+          <PatrikaText as="h1" variant="invocation" data-page-heading tabIndex={-1} className="whitespace-nowrap rounded-lg">
             {invocation.latin}
           </PatrikaText>
           <DiyaMotif size={motifSizes.diyaInline} flicker={flicker} />
@@ -31,12 +30,6 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, on
 
         <PatrikaText variant="kicker" revealVariants={reveal.item} className="max-w-[90%]">
           {welcome.kicker}
-        </PatrikaText>
-
-        <PatrikaText as="h1" variant="names" revealVariants={reveal.item} data-page-heading tabIndex={-1} className="flex flex-col items-center rounded-lg px-2">
-          <span>{first}</span>
-          <span style={textStyles.ampersand}>{couple.joiner}</span>
-          <span>{second}</span>
         </PatrikaText>
 
         {welcome.datesLine?.length > 0 && (
@@ -51,10 +44,6 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, on
         )}
 
         <OrnamentDivider revealVariants={reveal.item} />
-
-        <PatrikaText variant="body" revealVariants={reveal.item}>
-          {welcome.message}
-        </PatrikaText>
 
         <PatrikaText variant="hint" revealVariants={reveal.item}>
           {welcome.swipeHint}

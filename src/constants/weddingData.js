@@ -1,8 +1,6 @@
 /**
  * WEDDING DATA — everything a family member may want to edit lives here:
- * invocation, couple names, welcome thought, music, and the ordered patrika pages.
- *
- * ⚠ Values marked PLACEHOLDER must be replaced before sharing the patrika.
+ * invocation, couple names, welcome page, music, and the ordered patrika pages.
  *
  * Page artwork is imported statically. Pages run in DATE order of the events; the order
  * of PATRIKA_PAGES below is the page order:
@@ -37,20 +35,16 @@ export const INVOCATION = {
 };
 
 export const COUPLE = {
-  bride: { name: 'Bride Name' }, // PLACEHOLDER
-  groom: { name: 'Groom Name' }, // PLACEHOLDER
-  /** Which name is written first on the welcome page. */
-  order: ['bride', 'groom'],
+  bride: { name: 'Shreya' },
+  groom: { name: 'Bhavya' },
+  /** Which name is written first (closing page). */
+  order: ['groom', 'bride'],
   joiner: '&',
 };
 
 export const WELCOME = {
   kicker: 'With the blessings of Bhagwan Mahavir & our elders',
-  message:
-    'With folded hands and joyful hearts, our families welcome you to celebrate this new beginning. ' +
-    'Your presence and blessings will make it complete.',
-  /** Shown under the names. Set to '' to hide. */
-  /** Shown joined by “ · ”; a narrow screen breaks the line only between these parts. */
+  /** Shown joined by “ · ”; a narrow screen breaks the line only between these parts. Set to [] to hide. */
   datesLine: ['22 January – 2 February 2027', 'Nandurbar & Vadodara'],
   swipeHint: 'Swipe right to left to turn the pages',
   enterLabel: 'Enter Patrika',
@@ -98,7 +92,7 @@ export const ARTWORK = {
  * lanterns, swaying flowers and peacock tails), from constants/artworkLayers.js. Remove the
  * line to show a page's artwork flat.
  *
- * disco: true lights the page with disco lights (mirror balls, sweeping coloured beams).
+ * disco: true lights the page with disco lights (sweeping coloured beams, sparkles).
  */
 export const PATRIKA_PAGES = [
   {

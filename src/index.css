@@ -155,10 +155,11 @@
     height: 100%;
   }
 
-  /* 3D cut-outs (couples, peacocks, lotuses). Outer: mouse-parallax tilt. Lift: pops off
-     the page once, pivoting on the figure's feet (--pk-pop-ox / -oy). Inside: a soft cast
-     shadow that drifts against the figure's turn, and the figure itself with a sheen of
-     light gliding across it as it turns: together they read as depth. */
+  /* 3D cut-outs (couples, peacocks, lotuses). At rest each sits exactly on its painted
+     original. Outer: mouse-parallax tilt. Lift: the 3D space, pivoting on the figure's feet
+     (--pk-pop-ox / -oy). Inside: a soft cast shadow that fades in and drifts against the
+     figure's turn, and the figure itself with a sheen of light gliding across it as it
+     turns: together they read as depth. */
   .pk-pop {
     position: absolute;
     transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
@@ -171,7 +172,6 @@
     position: absolute;
     inset: 0;
     transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
-    transform: scale(1.04);
     perspective: calc(var(--pk-u, 4px) * 140);
     perspective-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
   }
@@ -216,10 +216,6 @@
 
   .pk-pop--peacock .pk-pop__shadow {
     opacity: 0.26;
-  }
-
-  [data-ready] .pk-pop__lift {
-    animation: pk-pop-lift 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
   }
 
   [data-ready] .pk-pop__shadow {
@@ -320,69 +316,10 @@
     animation: pk-disco-fade 3.2s ease-in-out infinite alternate-reverse;
   }
 
-  .pk-disco__rig {
+  /* A stage light just above a top corner: only its beams show. Beams hang from it as a
+     soft cone of colour that fades with distance. */
+  .pk-disco__light {
     position: absolute;
-    top: 0;
-    width: 0;
-    height: 0;
-  }
-
-  .pk-disco__string {
-    position: absolute;
-    left: -0.15cqw;
-    top: 0;
-    width: 0.3cqw;
-    height: var(--drop);
-    background: var(--pk-color-disco-string);
-  }
-
-  /* Mirror ball: a lit sphere under a grid of facets; the vertical facet lines slide
-     sideways to make it turn. */
-  .pk-disco__ball {
-    position: absolute;
-    left: -4.5cqw;
-    top: var(--drop);
-    width: 9cqw;
-    height: 9cqw;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 32% 28%, var(--pk-color-disco-ball-light) 0 7%, transparent 24%),
-      repeating-linear-gradient(0deg, var(--pk-color-disco-facet) 0 0.25cqw, transparent 0.25cqw 1.5cqw),
-      repeating-linear-gradient(90deg, var(--pk-color-disco-facet) 0 0.25cqw, transparent 0.25cqw 1.5cqw),
-      radial-gradient(circle at 40% 35%, var(--pk-color-disco-ball-light), var(--pk-color-disco-ball-mid) 45%, var(--pk-color-disco-ball-dark));
-    background-position: 0 0;
-    box-shadow:
-      0 0 2.5cqw var(--pk-color-disco-spark-4),
-      0 0 7cqw var(--pk-color-disco-2);
-  }
-
-  /* A glint on the ball. */
-  .pk-disco__ball::after {
-    content: '';
-    position: absolute;
-    left: 14%;
-    top: 10%;
-    width: 40%;
-    height: 40%;
-    background:
-      linear-gradient(var(--pk-color-disco-spark-4), var(--pk-color-disco-spark-4)) center / 100% 9% no-repeat,
-      linear-gradient(var(--pk-color-disco-spark-4), var(--pk-color-disco-spark-4)) center / 9% 100% no-repeat;
-    border-radius: 50%;
-  }
-
-  .pk-disco:is([data-motion='full'], [data-motion='lite']) .pk-disco__ball {
-    animation: pk-disco-spin 2.6s linear infinite;
-  }
-
-  .pk-disco[data-motion='full'] .pk-disco__ball::after {
-    animation: pk-disco-twinkle 1.8s ease-in-out infinite;
-  }
-
-  /* Beams hang from the centre of each ball: a soft cone of colour that fades with distance. */
-  .pk-disco__beams {
-    position: absolute;
-    left: 0;
-    top: calc(var(--drop) + 4.5cqw);
     width: 0;
     height: 0;
   }
@@ -411,7 +348,7 @@
       pk-disco-flash calc(var(--dur) * 0.37) ease-in-out var(--delay) infinite alternate;
   }
 
-  /* Reflections: a dot of light with a four-pointed glint. */
+  /* Sparkles: a dot of light with a four-pointed glint. */
   .pk-disco__spark {
     position: absolute;
     width: var(--size);
@@ -569,12 +506,6 @@
 }
 
 /* ── Artwork layer keyframes ── */
-@keyframes pk-pop-lift {
-  from {
-    transform: scale(1);
-  }
-}
-
 @keyframes pk-pop-shadow-in {
   from {
     opacity: 0;
@@ -726,13 +657,6 @@
   50% {
     opacity: 1;
     transform: scale(1) rotate(45deg);
-  }
-}
-
-/* The facet lines slide one facet sideways: the ball turns, seamlessly. */
-@keyframes pk-disco-spin {
-  to {
-    background-position: 0 0, 0 0, 1.5cqw 0, 0 0;
   }
 }
 

@@ -14,7 +14,7 @@ npm run build     # production files in dist/
 
    | Page | File | Content |
    |---|------|------|
-   | 1 | `page-01-welcome.jpg` | Welcome: Jai Jinendra, names and welcome message |
+   | 1 | `page-01-welcome.jpg` | Welcome: Jai Jinendra, blessing, dates and the Enter button |
    | 2 | `page-07-om-temple.jpg` | Panchkalyanak Pooja, Fri 22 Jan, Nandurbar |
    | 3 | `page-04-engagement.jpg` | Randal, Kankotri and Lunch, Sat 23 Jan, Nandurbar |
    | 4 | `page-03-celebration.jpg` | Mehandi, Sun 31 Jan, Vadodara |
@@ -23,10 +23,10 @@ npm run build     # production files in dist/
    | 7 | `page-10-pavilion.jpg` | Mameru, Mon 1 Feb |
    | 8 | `page-02-sangeet.jpg` | Sangeet Sandhya, Mon 1 Feb |
    | 9 | `page-09-varmala.jpg` | Breakfast and Baarat, Tue 2 Feb |
-   | 10 | `page-06-haldi-lotus.jpg` | Closing: "Awaiting You", names, and a button back to the start |
+   | 10 | `page-06-haldi-lotus.jpg` | Closing: "Awaiting You", Bhavya & Shreya, and a button back to the start |
 
    To swap a design, replace the file under the same name. To reorder pages, reorder `PATRIKA_PAGES` in `weddingData.js`. On phones each page fills the whole screen; on tablets and desktops it runs the full height of the screen in the artwork's own shape, with a blurred echo of it on either side.
-2. **Names, dates, venues.** Edit `src/constants/weddingData.js`. Every value marked `PLACEHOLDER` needs replacing (the couple's names). The Nandurbar events and the Baarat have no venue yet: fill in `venue` on those pages if you want one shown.
+2. **Names, dates, venues.** Edit `src/constants/weddingData.js`. The couple (Bhavya & Shreya) is named on the closing page; the welcome page carries Jai Jinendra, the blessing, the dates and the Enter button. The Nandurbar events and the Baarat have no venue yet: fill in `venue` on those pages if you want one shown.
 3. **Music.** Put a calm instrumental file into `src/assets/audio/` (mp3 recommended, ideally `sober-instrumental.mp3`) and delete the placeholder `.wav` file. Use only music you have the rights to share. If there is no audio file, the music button hides itself.
 4. **Text placement.** Open the site with `?zones` (for example `http://localhost:5173/?zones`) to outline where each page's text sits. Adjust each page's `textZone` in `weddingData.js` until the text sits in the open cream area of the real artwork.
 
@@ -36,7 +36,7 @@ The transparent cut-outs in `src/assets/patrika/Gemini_Generated_Image_*.png` ar
 
 | Page | Cut-outs |
 |---|---|
-| Welcome, Pooja, Randal & Kankotri, Mehandi, Haldi, Sangeet, Baarat, closing | every bride & groom pops off the page in 3D: a lift, a cast shadow, a slow turn with light gliding across them, and a tilt that follows the mouse on desktop |
+| Welcome, Pooja, Randal & Kankotri, Mehandi, Haldi, Sangeet, Baarat, closing | every bride & groom is in 3D: at rest exactly on the painted couple, with a cast shadow, a slow turn with light gliding across them, and a tilt that follows the mouse on desktop |
 | Mandap Muhurat, Mameru, Baarat | the peacocks pop out in 3D too, more gently |
 | Closing (Haldi lotus pond) | the two floating lotuses bob on the water |
 | Baarat | the pink lotus sways on its stem |
@@ -44,7 +44,7 @@ The transparent cut-outs in `src/assets/patrika/Gemini_Generated_Image_*.png` ar
 
 The painted peacock tails on the Sangeet and Mandap Muhurat pages, and the small distant peacock on the Mameru page, still sway (no cut-out matches them). The second "peacock on a ledge" cut-out (`Gemini_Generated_Image_hnl3uyhnl3uyhnl3.png`) is not used: it does not match any peacock on the pages.
 
-The **Sangeet** page has disco lights: two mirror balls hanging from the top corners, coloured beams sweeping the dance floor, twinkling reflections and a glowing floor. Turn them off by removing `disco: true` from that page in `weddingData.js`; tune the rig in `src/animations/discoLights.js` and the colours (`disco…`) in `theme.js`.
+The **Sangeet** page has disco lights: coloured beams shining in from the top corners and sweeping the dance floor, twinkling sparkles and a glowing floor. Turn them off by removing `disco: true` from that page in `weddingData.js`; tune the rig in `src/animations/discoLights.js` and the colours (`disco…`) in `theme.js`.
 
 These layers are generated. After changing a page image or a cut-out, rebuild them:
 
@@ -54,7 +54,7 @@ python scripts/build-motion-layers.py          # add --debug to preview the mask
 python scripts/build-motion-layers.py --only=page-09-varmala   # rebuild one page
 ```
 
-The script locates each cut-out on its page (cut-outs drawn in a different style are placed by hand, see `CUTOUTS` in the script), saves every moving part as its own image, and writes a `-base.jpg` for each page with those parts painted out, all into `src/assets/patrika/layers/`. To tune how far things swing, edit `MOTION` in `src/constants/artworkLayers.js`. To show a page flat, remove its `layers:` line in `weddingData.js`. Under reduced motion the layers stay lifted and the disco lights stay on, but nothing moves.
+The script locates each cut-out on its page (by matching, or from two hand-measured landmarks for cut-outs that run off the page or are drawn in another style; see `CUTOUTS` in the script), then aligns it to sub-pixel precision with ECC image alignment (on the picture itself, or on a colour silhouette such as a peacock's plumage for re-drawn cut-outs). It saves every moving part as its own image, and writes a `-base.jpg` for each page with those parts painted out, all into `src/assets/patrika/layers/`. To tune how far things swing, edit `MOTION` in `src/constants/artworkLayers.js`. To show a page flat, remove its `layers:` line in `weddingData.js`. Under reduced motion the layers keep their shadows and the disco lights stay on, but nothing moves.
 
 ## Where things live
 

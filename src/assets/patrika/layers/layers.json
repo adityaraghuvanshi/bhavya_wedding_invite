@@ -7,12 +7,12 @@
       {
         "kind": "couple",
         "src": "page-01-welcome-couple.webp",
-        "left": 26.0741,
-        "top": 65.5,
-        "width": 47.5207,
-        "height": 34.7589,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 24.9244,
+        "top": 65.4566,
+        "width": 49.7037,
+        "height": 34.8333,
+        "originX": 49.97,
+        "originY": 99.93
       }
     ]
   },
@@ -34,12 +34,12 @@
       {
         "kind": "couple",
         "src": "page-02-sangeet-couple.webp",
-        "left": 33.4815,
-        "top": 66.5,
-        "width": 43.3357,
-        "height": 33.7206,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 31.3858,
+        "top": 66.1573,
+        "width": 46.7407,
+        "height": 36.2083,
+        "originX": 50.04,
+        "originY": 99.89
       }
     ]
   },
@@ -51,12 +51,12 @@
       {
         "kind": "couple",
         "src": "page-03-celebration-couple.webp",
-        "left": 48.5054,
-        "top": 55.9633,
-        "width": 50.0503,
-        "height": 44.2666,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 47.3769,
+        "top": 55.4295,
+        "width": 52.7174,
+        "height": 46.5214,
+        "originX": 49.96,
+        "originY": 99.93
       }
     ]
   },
@@ -68,12 +68,12 @@
       {
         "kind": "couple",
         "src": "page-04-engagement-couple.webp",
-        "left": 24.3207,
-        "top": 68.578,
-        "width": 53.1537,
-        "height": 20.1706,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 24.3439,
+        "top": 68.5457,
+        "width": 53.125,
+        "height": 20.2599,
+        "originX": 49.99,
+        "originY": 99.96
       }
     ]
   },
@@ -85,12 +85,12 @@
       {
         "kind": "couple",
         "src": "page-05-haldi-couple.webp",
-        "left": 26.2228,
-        "top": 61.2385,
-        "width": 47.5442,
-        "height": 39.0253,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 24.0866,
+        "top": 60.7331,
+        "width": 52.3098,
+        "height": 42.9281,
+        "originX": 49.96,
+        "originY": 99.92
       },
       {
         "kind": "lantern",
@@ -162,32 +162,32 @@
       {
         "kind": "couple",
         "src": "page-06-haldi-lotus-couple.webp",
-        "left": 2.038,
-        "top": 65.4434,
-        "width": 90.0738,
-        "height": 29.8406,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 1.9421,
+        "top": 65.3076,
+        "width": 90.2174,
+        "height": 30.0076,
+        "originX": 49.99,
+        "originY": 99.96
       },
       {
         "kind": "lotus",
         "src": "page-06-haldi-lotus-lotus-1.webp",
-        "left": -3.0193,
-        "top": 89.9283,
-        "width": 46.7995,
-        "height": 16.3873,
-        "originX": 50.0,
+        "left": 6.8967,
+        "top": 93.4845,
+        "width": 26.9701,
+        "height": 9.4419,
+        "originX": 49.99,
         "originY": 60.0
       },
       {
         "kind": "lotus",
         "src": "page-06-haldi-lotus-lotus-2.webp",
-        "left": 32.1558,
-        "top": 89.5735,
-        "width": 36.2319,
-        "height": 12.6869,
-        "originX": 50.0,
-        "originY": 60.0
+        "left": 38.2267,
+        "top": 91.2505,
+        "width": 21.5353,
+        "height": 7.5306,
+        "originX": 49.89,
+        "originY": 59.94
       }
     ]
   },
@@ -199,12 +199,12 @@
       {
         "kind": "couple",
         "src": "page-07-om-temple-couple.webp",
-        "left": 43.8859,
-        "top": 65.5199,
-        "width": 48.6219,
-        "height": 33.7646,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 30.8441,
+        "top": 62.2149,
+        "width": 69.2255,
+        "height": 48.318,
+        "originX": 49.95,
+        "originY": 99.96
       }
     ]
   },
@@ -226,12 +226,12 @@
       {
         "kind": "peacock",
         "src": "page-08-arch-peacocks-peacock-1.webp",
-        "left": 82.0741,
-        "top": 44.3333,
-        "width": 16.9271,
-        "height": 28.5645,
-        "originX": 55.0,
-        "originY": 30.0
+        "left": 82.0902,
+        "top": 44.2353,
+        "width": 17.037,
+        "height": 29.2083,
+        "originX": 54.88,
+        "originY": 30.11
       }
     ]
   },
@@ -243,32 +243,32 @@
       {
         "kind": "flower",
         "src": "page-09-varmala-flower-1.webp",
-        "left": 2.061,
-        "top": 23.7142,
-        "width": 13.6296,
-        "height": 13.0506,
-        "originX": 44.66,
-        "originY": 99.67
+        "left": 3.9685,
+        "top": 23.9723,
+        "width": 10.5926,
+        "height": 10.125,
+        "originX": 44.52,
+        "originY": 99.53
       },
       {
         "kind": "peacock",
         "src": "page-09-varmala-peacock-1.webp",
-        "left": -2.8925,
-        "top": 65.4167,
-        "width": 18.48,
-        "height": 23.975,
-        "originX": 60.0,
-        "originY": 30.0
+        "left": -1.3091,
+        "top": 65.2971,
+        "width": 16.3704,
+        "height": 21.5417,
+        "originX": 59.65,
+        "originY": 30.12
       },
       {
         "kind": "couple",
         "src": "page-09-varmala-couple.webp",
-        "left": 22.3704,
-        "top": 65.25,
-        "width": 44.6796,
-        "height": 34.7588,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 20.3359,
+        "top": 64.3362,
+        "width": 50.7407,
+        "height": 39.5833,
+        "originX": 49.97,
+        "originY": 99.92
       }
     ]
   },
@@ -290,12 +290,12 @@
       {
         "kind": "peacock",
         "src": "page-10-pavilion-peacock-1.webp",
-        "left": 37.1079,
-        "top": 69.0833,
-        "width": 62.8444,
-        "height": 35.7,
-        "originX": 50.0,
-        "originY": 100.0
+        "left": 53.1861,
+        "top": 69.0343,
+        "width": 54.5926,
+        "height": 30.9167,
+        "originX": 50.04,
+        "originY": 99.95
       }
     ]
   }

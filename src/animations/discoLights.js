@@ -4,16 +4,16 @@
  * beam's far end to the left). Colours are theme indices: disco 0 magenta, 1 cyan, 2 violet,
  * 3 gold; discoSpark 0–4 (4 is white).
  *
- * Per motion level: `full` sweeps every beam, cycles their colours and twinkles all the
- * reflections; `lite` (low-end phones) keeps two beams a ball and fewer reflections, without
- * the colour cycle; `none` (reduced motion) leaves the lights on, standing still.
+ * Per motion level: `full` sweeps and pulses every beam and twinkles all the sparkles;
+ * `lite` (low-end phones) keeps two beams a corner and fewer sparkles; `none` (reduced
+ * motion) leaves the lights on, standing still.
  */
 
-/** Mirror balls hanging from the top corners of the page, clear of the arch and its title. */
-export const DISCO_BALLS = [
+/** Stage lights just above the top corners of the page; only their beams show. */
+export const DISCO_LIGHTS = [
   {
-    x: 11,
-    drop: 6, // string length, % of page height
+    x: 8,
+    y: -2,
     beams: [
       { color: 0, from: -12, to: -58, dur: 5.2, delay: 0 },
       { color: 1, from: -30, to: -72, dur: 6.4, delay: 1.1 },
@@ -22,8 +22,8 @@ export const DISCO_BALLS = [
     ],
   },
   {
-    x: 89,
-    drop: 9,
+    x: 92,
+    y: -2,
     beams: [
       { color: 1, from: 12, to: 58, dur: 5.6, delay: 0.7 },
       { color: 0, from: 30, to: 70, dur: 6.8, delay: 0 },
@@ -33,7 +33,7 @@ export const DISCO_BALLS = [
   },
 ];
 
-/** Reflections from the mirror balls: where they twinkle, how big (% of width), colour. */
+/** Sparkles of light across the page: where they twinkle, how big (% of width), colour. */
 export const DISCO_SPARKS = [
   { x: 6, y: 22, size: 1.6, color: 0, dur: 2.4, delay: 0 },
   { x: 18, y: 31, size: 1.1, color: 4, dur: 1.9, delay: 0.8 },
@@ -56,7 +56,7 @@ export const DISCO_SPARKS = [
 ];
 
 export const DISCO_BY_LEVEL = {
-  full: { beamsPerBall: 4, sparks: DISCO_SPARKS.length },
-  lite: { beamsPerBall: 2, sparks: 8 },
-  none: { beamsPerBall: 2, sparks: 8 },
+  full: { beamsPerLight: 4, sparks: DISCO_SPARKS.length },
+  lite: { beamsPerLight: 2, sparks: 8 },
+  none: { beamsPerLight: 2, sparks: 8 },
 };
