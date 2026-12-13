@@ -30,12 +30,11 @@ export const colors = {
   // Focus & state
   focusRing: '#3D0C16',
   focusRingHalo: '#FFF8EC',
-  dotInactive: 'rgba(94, 22, 36, 0.35)',
-  dotActive: '#5E1624',
 
   // Shadows
   frameShadow: 'rgba(0, 0, 0, 0.45)',
   popEdge: 'rgba(59, 30, 20, 0.38)', // thin dark rim that lifts the 3D couple cut-outs off the page
+  popSheen: 'rgba(255, 250, 238, 0.55)', // light gliding across a 3D cut-out as it turns
   textGlow: 'rgba(255, 248, 236, 0.9)',
 
   // Diya
@@ -51,6 +50,17 @@ export const colors = {
   // Drifting petals (marigold, rose, blush, saffron)
   petals: ['#F59E0B', '#E85D75', '#F6A5B8', '#F97316', '#FBBF24'],
   petalVein: 'rgba(255, 255, 255, 0.45)',
+
+  // Sangeet disco lights: beam colours (magenta, cyan, violet, gold), the mirror balls and
+  // their twinkling reflections. Beams are translucent so the artwork shows through.
+  disco: ['rgba(255, 46, 160, 0.30)', 'rgba(0, 200, 255, 0.28)', 'rgba(150, 80, 255, 0.28)', 'rgba(255, 196, 40, 0.32)'],
+  discoSpark: ['#FF4FB8', '#2FD6FF', '#A974FF', '#FFD34D', '#FFFFFF'],
+  discoBallLight: '#FFFFFF',
+  discoBallMid: '#C9D1DA',
+  discoBallDark: '#5B6573',
+  discoFacet: 'rgba(40, 48, 60, 0.35)',
+  discoString: 'rgba(90, 70, 60, 0.75)',
+  discoDim: 'rgba(40, 10, 60, 0.16)', // a faint dusk over the page so the lights read as light
 
   // Zone outlines when tuning layouts with ?zones
   debugZone: 'rgba(37, 99, 235, 0.85)',
@@ -310,11 +320,9 @@ export const textStyles = {
 // Pixel values are read by logic/useStageLayout to size the patrika for each screen.
 export const layout = {
   controlSizePx: 44, //        minimum touch target for every button
-  controlGapPx: 8, //          breathing room between controls and the patrika / screen edge
-  framePaddingMaxPx: 32, //    space around the patrika on tablets & desktops (0 on phones)
-  frameRadiusPx: 20, //        rounded card corners whenever the patrika does not fill the screen
+  controlGapPx: 8, //          breathing room between the music button and the screen edge
   spreadPanelMinPx: 280, //    landscape phones: narrowest text panel beside the artwork
-  spreadPanelMaxPx: 460,
+  spreadPanelMaxPx: 460, //    …and the widest its text is sized for
   readableFrameMinPx: 330, //  below this width, landscape switches to artwork + side panel
 };
 
@@ -338,7 +346,6 @@ export function buildThemeCssVariables() {
   for (const [key, value] of Object.entries(shadows)) vars[`--pk-shadow-${toKebab(key)}`] = value;
   vars['--pk-control-size'] = `${layout.controlSizePx}px`;
   vars['--pk-control-gap'] = `${layout.controlGapPx}px`;
-  vars['--pk-frame-radius'] = `${layout.frameRadiusPx}px`;
   return vars;
 }
 

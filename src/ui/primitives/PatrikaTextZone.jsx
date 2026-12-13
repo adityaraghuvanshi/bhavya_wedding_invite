@@ -17,7 +17,8 @@ export default function PatrikaTextZone({ zone, revealVariants, showOutline = fa
     <m.div
       ref={zoneRef}
       className={`pk-text-zone absolute flex flex-col items-center justify-center text-center ${showOutline ? 'pk-text-zone--debug' : ''}`}
-      style={{ top: zone.top, left: zone.left, width: zone.width, height: zone.height }}
+      // The page runs under notches on phones: the copy never starts above the safe area.
+      style={{ top: `max(${zone.top}, var(--pk-safe-top, 0px))`, left: zone.left, width: zone.width, height: zone.height }}
       variants={revealVariants}
       initial="hidden"
       animate="visible"

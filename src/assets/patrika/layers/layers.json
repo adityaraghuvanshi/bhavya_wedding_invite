@@ -7,10 +7,12 @@
       {
         "kind": "couple",
         "src": "page-01-welcome-couple.webp",
-        "left": 26.1692,
-        "top": 65.4938,
-        "width": 47.4721,
-        "height": 34.7234
+        "left": 26.0741,
+        "top": 65.5,
+        "width": 47.5207,
+        "height": 34.7589,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -20,14 +22,6 @@
     "height": 1200,
     "layers": [
       {
-        "kind": "couple",
-        "src": "page-02-sangeet-couple.webp",
-        "left": 33.5828,
-        "top": 66.5555,
-        "width": 43.3067,
-        "height": 33.698
-      },
-      {
         "kind": "tail",
         "src": "page-02-sangeet-tail-1.webp",
         "left": 0.7407,
@@ -36,6 +30,16 @@
         "height": 14.1667,
         "originX": 81.8966,
         "originY": 10.5882
+      },
+      {
+        "kind": "couple",
+        "src": "page-02-sangeet-couple.webp",
+        "left": 33.4815,
+        "top": 66.5,
+        "width": 43.3357,
+        "height": 33.7206,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -47,10 +51,12 @@
       {
         "kind": "couple",
         "src": "page-03-celebration-couple.webp",
-        "left": 48.4998,
-        "top": 56.0451,
-        "width": 50.036,
-        "height": 44.254
+        "left": 48.5054,
+        "top": 55.9633,
+        "width": 50.0503,
+        "height": 44.2666,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -62,10 +68,12 @@
       {
         "kind": "couple",
         "src": "page-04-engagement-couple.webp",
-        "left": 24.4247,
-        "top": 68.6532,
-        "width": 53.0759,
-        "height": 20.1411
+        "left": 24.3207,
+        "top": 68.578,
+        "width": 53.1537,
+        "height": 20.1706,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -75,64 +83,128 @@
     "height": 1308,
     "layers": [
       {
+        "kind": "couple",
+        "src": "page-05-haldi-couple.webp",
+        "left": 26.2228,
+        "top": 61.2385,
+        "width": 47.5442,
+        "height": 39.0253,
+        "originX": 50.0,
+        "originY": 100.0
+      },
+      {
         "kind": "lantern",
         "src": "page-05-haldi-lantern-1.webp",
-        "left": 9.1033,
-        "top": 4.2813,
-        "width": 6.25,
-        "height": 20.948,
-        "originX": 50.0,
-        "originY": 1.4599
+        "left": 9.5109,
+        "top": 4.5872,
+        "width": 5.3884,
+        "height": 20.3908,
+        "originX": 49.85,
+        "originY": 0.0
       },
       {
         "kind": "lantern",
         "src": "page-05-haldi-lantern-2.webp",
-        "left": 18.8859,
-        "top": 6.2691,
-        "width": 7.6087,
-        "height": 16.896,
-        "originX": 50.0,
-        "originY": 1.81
+        "left": 19.2935,
+        "top": 6.5749,
+        "width": 6.7085,
+        "height": 16.3244,
+        "originX": 49.85,
+        "originY": 0.0
       },
       {
         "kind": "lantern",
         "src": "page-05-haldi-lantern-3.webp",
-        "left": 28.125,
-        "top": 4.4343,
-        "width": 9.9185,
-        "height": 15.7492,
-        "originX": 49.3151,
-        "originY": 1.9417
+        "left": 28.6685,
+        "top": 4.7401,
+        "width": 8.8352,
+        "height": 15.2778,
+        "originX": 49.85,
+        "originY": 0.0
       },
       {
         "kind": "lantern",
         "src": "page-05-haldi-lantern-4.webp",
-        "left": 60.5978,
-        "top": 4.2813,
-        "width": 9.7826,
-        "height": 15.8257,
-        "originX": 50.0,
-        "originY": 1.9324
+        "left": 61.1413,
+        "top": 4.5872,
+        "width": 8.8352,
+        "height": 15.3505,
+        "originX": 49.85,
+        "originY": 0.0
       },
       {
         "kind": "lantern",
         "src": "page-05-haldi-lantern-5.webp",
-        "left": 72.2826,
-        "top": 6.1162,
-        "width": 7.6087,
-        "height": 16.896,
-        "originX": 46.4286,
-        "originY": 1.81
+        "left": 72.6902,
+        "top": 6.422,
+        "width": 6.7221,
+        "height": 16.424,
+        "originX": 49.85,
+        "originY": 0.0
       },
       {
         "kind": "lantern",
         "src": "page-05-haldi-lantern-6.webp",
-        "left": 83.4239,
-        "top": 4.1284,
-        "width": 6.25,
-        "height": 20.948,
-        "originX": 47.8261,
-        "originY": 1.4599
+        "left": 83.8315,
+        "top": 4.4343,
+        "width": 5.3755,
+        "height": 20.3773,
+        "originX": 49.85,
+        "originY": 0.0
+      }
+    ]
+  },
+  "page-06-haldi-lotus": {
+    "base": "page-06-haldi-lotus-base.jpg",
+    "width": 736,
+    "height": 1308,
+    "layers": [
+      {
+        "kind": "couple",
+        "src": "page-06-haldi-lotus-couple.webp",
+        "left": 2.038,
+        "top": 65.4434,
+        "width": 90.0738,
+        "height": 29.8406,
+        "originX": 50.0,
+        "originY": 100.0
+      },
+      {
+        "kind": "lotus",
+        "src": "page-06-haldi-lotus-lotus-1.webp",
+        "left": -3.0193,
+        "top": 89.9283,
+        "width": 46.7995,
+        "height": 16.3873,
+        "originX": 50.0,
+        "originY": 60.0
+      },
+      {
+        "kind": "lotus",
+        "src": "page-06-haldi-lotus-lotus-2.webp",
+        "left": 32.1558,
+        "top": 89.5735,
+        "width": 36.2319,
+        "height": 12.6869,
+        "originX": 50.0,
+        "originY": 60.0
+      }
+    ]
+  },
+  "page-07-om-temple": {
+    "base": "page-07-om-temple-base.jpg",
+    "width": 736,
+    "height": 1308,
+    "layers": [
+      {
+        "kind": "couple",
+        "src": "page-07-om-temple-couple.webp",
+        "left": 43.8859,
+        "top": 65.5199,
+        "width": 48.6219,
+        "height": 33.7646,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -144,22 +216,22 @@
       {
         "kind": "tail",
         "src": "page-08-arch-peacocks-tail-1.webp",
-        "left": 81.7778,
-        "top": 51.0833,
-        "width": 19.2593,
-        "height": 23.25,
-        "originX": 41.5385,
-        "originY": 8.2437
-      },
-      {
-        "kind": "tail",
-        "src": "page-08-arch-peacocks-tail-2.webp",
         "left": 51.1111,
         "top": 81.6667,
         "width": 25.3333,
         "height": 19.1667,
         "originX": 90.6433,
         "originY": 16.5217
+      },
+      {
+        "kind": "peacock",
+        "src": "page-08-arch-peacocks-peacock-1.webp",
+        "left": 82.0741,
+        "top": 44.3333,
+        "width": 16.9271,
+        "height": 28.5645,
+        "originX": 55.0,
+        "originY": 30.0
       }
     ]
   },
@@ -169,14 +241,34 @@
     "height": 1200,
     "layers": [
       {
-        "kind": "tail",
-        "src": "page-09-varmala-tail-1.webp",
-        "left": -1.4815,
-        "top": 69.75,
-        "width": 12.8889,
-        "height": 17.75,
-        "originX": 71.2644,
-        "originY": 7.0423
+        "kind": "flower",
+        "src": "page-09-varmala-flower-1.webp",
+        "left": 2.061,
+        "top": 23.7142,
+        "width": 13.6296,
+        "height": 13.0506,
+        "originX": 44.66,
+        "originY": 99.67
+      },
+      {
+        "kind": "peacock",
+        "src": "page-09-varmala-peacock-1.webp",
+        "left": -2.8925,
+        "top": 65.4167,
+        "width": 18.48,
+        "height": 23.975,
+        "originX": 60.0,
+        "originY": 30.0
+      },
+      {
+        "kind": "couple",
+        "src": "page-09-varmala-couple.webp",
+        "left": 22.3704,
+        "top": 65.25,
+        "width": 44.6796,
+        "height": 34.7588,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -188,22 +280,22 @@
       {
         "kind": "tail",
         "src": "page-10-pavilion-tail-1.webp",
-        "left": 74.963,
-        "top": 75.1667,
-        "width": 26.5185,
-        "height": 25.0,
-        "originX": 18.9944,
-        "originY": 6.6667
-      },
-      {
-        "kind": "tail",
-        "src": "page-10-pavilion-tail-2.webp",
         "left": -1.4815,
         "top": 75.25,
         "width": 11.5556,
         "height": 6.6667,
         "originX": 83.3333,
         "originY": 26.25
+      },
+      {
+        "kind": "peacock",
+        "src": "page-10-pavilion-peacock-1.webp",
+        "left": 37.1079,
+        "top": 69.0833,
+        "width": 62.8444,
+        "height": 35.7,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   }

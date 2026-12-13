@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
  *   direction  1 → advancing (next page enters from the right)
  *   direction -1 → going back (previous page returns from the left)
  *
- * Inputs: buttons/dots (goTo/goNext/goPrev), swipe (useSwipeGesture),
+ * Inputs: page buttons (Enter Patrika, Back to the start), swipe (useSwipeGesture),
  * keyboard (ArrowRight/PageDown = next, ArrowLeft/PageUp = previous, Home/End),
  * and the URL hash (#page-3) so any page can be deep-linked.
  */
@@ -83,7 +83,7 @@ export function usePatrikaNavigation({ pageCount, labels = [] }) {
   }, [index]);
 
   // Follow manual hash edits / in-page links like <a href="#page-4">; other hashes
-  // (e.g. the skip link's #patrika-nav) are not page links and are ignored.
+  // are not page links and are ignored.
   useEffect(() => {
     const onHashChange = () => {
       if (HASH_PATTERN.test(window.location.hash)) goTo(readIndexFromHash(pageCount));

@@ -1,13 +1,13 @@
 """
-Builds the layered artwork used for the 3D pop-out couples, swaying lanterns and
-moving peacock tails.
+Builds the layered artwork used for the 3D pop-out couples and peacocks, floating
+lotuses, swinging lanterns and swaying peacock tails.
 
     python scripts/build-motion-layers.py            # needs: pip install opencv-python-headless numpy pillow
-    python scripts/build-motion-layers.py --debug    # also writes mask previews to scripts/.layer-debug/
+    python scripts/build-motion-layers.py --debug    # also writes mask / placement previews to scripts/.layer-debug/
 
 Inputs  (src/assets/patrika/):
     page-XX-*.jpg                      the flat page artwork
-    Gemini_Generated_Image_*.png       transparent cut-outs of the couples (see CUTOUTS)
+    Gemini_Generated_Image_*.png       transparent cut-outs (couples, peacocks, lotuses, a lantern; see CUTOUTS)
 
 Outputs (src/assets/patrika/layers/):
     <page>-base.jpg      the page with every moving part painted out (inpainted), so a
@@ -16,8 +16,10 @@ Outputs (src/assets/patrika/layers/):
     <page>-<layer>.webp  each moving part as a transparent image
     layers.json          where each layer sits, as % of the page artwork, and its pivot
 
-The cut-outs are re-drawn versions of the couples, so each one is located on its page
-by masked multi-scale template matching rather than by hand.
+The cut-outs are re-drawn versions of parts of the pages, so each one is located on its
+page by masked multi-scale template matching rather than by hand. `region` limits the
+search to a box of the page (x0, y0, x1, y1, page pixels) when a page holds several
+similar things (two peacocks, six lanterns).
 """
 
 import json
@@ -34,17 +36,58 @@ OUT = ART / 'layers'
 DEBUG = ROOT / 'scripts' / '.layer-debug'
 DEBUG_ON = '--debug' in sys.argv
 
-# Couple cut-out per page. `watermarks`: (x, y) centres, in cut-out pixels, of stray
-# generator marks to erase.
+G = 'Gemini_Generated_Image_'
+
+# Cut-outs per page, painted back to front in the order given.
+#   kind      couple | peacock  pops off the page in 3D (lift, cast shadow, slow turn, mouse tilt)
+#             lotus             floats on the water (gentle bob)
+#             flower            sways on its stem, pivoting where the stem ends
+#   pivot     (x, y) as fractions of the cut-out: the point the 3D turn pivots on (default: feet)
+#   width     rough width on the page (page pixels): the search tries 1/spread … spread times it
+#   overhang  how far (fraction of its size) the cut-out may run off the page or region
+#   watermarks  (x, y) centres, in cut-out pixels, of stray generator marks to erase (marks
+#             lying apart from the figure are removed automatically)
 CUTOUTS = {
-    'page-01-welcome': {'file': 'Gemini_Generated_Image_xyx4yxyx4yxyx4yx.png', 'watermarks': []},
-    'page-02-sangeet': {'file': 'Gemini_Generated_Image_xyx4yxyx4yxyx4yx (1).png', 'watermarks': [(636, 1222)]},
-    'page-03-celebration': {'file': 'Gemini_Generated_Image_xyx4yxyx4yxyx4yx (2).png', 'watermarks': []},
-    'page-04-engagement': {'file': 'Gemini_Generated_Image_xyx4yxyx4yxyx4yx (3).png', 'watermarks': [(1222, 636)]},
+    'page-01-welcome': [{'file': f'{G}xyx4yxyx4yxyx4yx.png', 'kind': 'couple'}],
+    'page-02-sangeet': [{'file': f'{G}xyx4yxyx4yxyx4yx (1).png', 'kind': 'couple', 'watermarks': [(636, 1222)]}],
+    'page-03-celebration': [{'file': f'{G}xyx4yxyx4yxyx4yx (2).png', 'kind': 'couple'}],
+    'page-04-engagement': [{'file': f'{G}xyx4yxyx4yxyx4yx (3).png', 'kind': 'couple', 'watermarks': [(1222, 636)]}],
+    'page-05-haldi': [{'file': f'{G}d8vmw8d8vmw8d8vm.png', 'kind': 'couple', 'width': 335}],
+    'page-06-haldi-lotus': [
+        {'file': f'{G}ck3rd6ck3rd6ck3r.png', 'kind': 'couple', 'width': 580},
+        # The floating lotuses are re-drawn in a different style, so they are placed by hand
+        # (`at`: centre x, centre y and width of the flower, page pixels) over the painted
+        # ones, which `paint_out` (every non-water pixel in the box) removes from the base.
+        {'file': f'{G}2h673x2h673x2h67 (2).png', 'kind': 'lotus', 'at': (150, 1262, 155), 'paint_out': (62, 1188, 240, 1308)},
+        {'file': f'{G}2h673x2h673x2h67 (2).png', 'kind': 'lotus', 'at': (370, 1238, 120), 'paint_out': (300, 1184, 442, 1292), 'flip': True},
+    ],
+    'page-07-om-temple': [{'file': f'{G}ck3rd6ck3rd6ck3r (1).png', 'kind': 'couple', 'width': 500}],
+    'page-08-arch-peacocks': [
+        {'file': f'{G}hnl3uyhnl3uyhnl3 (1).png', 'kind': 'peacock', 'region': (480, 480, 675, 1000), 'pivot': (0.55, 0.3)},
+    ],
+    # The remaining peacocks and the pink lotus are re-drawn with other proportions than the
+    # painted ones, so they are placed by hand: `crest` (page pixels) is where the top of the
+    # cut-out goes, at `scale`. `paint_out_poly` outlines the painted bird for removal
+    # (GrabCut trims it); painted tails under a peacock cut-out are removed automatically.
+    'page-09-varmala': [
+        {'file': f'{G}2h673x2h673x2h67.png', 'kind': 'flower', 'at': (52, 322, 92), 'anchor': (0.414, 0.239, 1.0),
+         'paint_out': (16, 280, 96, 372), 'paint_out_mode': 'petals'},
+        {'file': f'{G}hnl3uyhnl3uyhnl3 (2).png', 'kind': 'peacock', 'flip': True, 'crest': (88, 785), 'scale': 0.42, 'pivot': (0.6, 0.3),
+         'paint_out_poly': [(68, 774), (102, 774), (106, 830), (102, 878), (38, 888), (26, 860), (52, 834), (66, 808)]},
+        # The re-drawn groom is slimmer than the painted one: erase the painted groom whole.
+        {'file': f'{G}ck3rd6ck3rd6ck3r (2).png', 'kind': 'couple', 'width': 327,
+         'paint_out_poly': [(392, 766), (424, 764), (448, 790), (472, 830), (484, 900), (482, 1000), (474, 1100), (470, 1200), (366, 1200), (356, 1000), (360, 900), (378, 830)]},
+    ],
+    'page-10-pavilion': [
+        {'file': f'{G}hnl3uyhnl3uyhnl3 (3).png', 'kind': 'peacock', 'crest': (493, 829), 'scale': 0.6, 'pivot': (0.5, 1.0),
+         'paint_out_poly': [(468, 812), (498, 812), (505, 850), (524, 895), (534, 952), (505, 962), (482, 915), (460, 876), (456, 840)]},
+    ],
 }
 CUTOUT_SCALE = 2.0  # cut-outs are exported at 2x page resolution for sharp retina screens
 
-# Hanging lanterns on the Haldi page: string x, first y below the garland, body box.
+# The Haldi lanterns, re-drawn from one lantern cut-out. Per lantern: the x of its string,
+# the first y below the garland, and a box around the lantern body to search in.
+LANTERN_CUTOUT = f'{G}2h673x2h673x2h67 (1).png'
 LANTERNS = {
     'page-05-haldi': [
         {'x': 90, 'top': 60, 'box': (64, 245, 116, 330)},
@@ -56,8 +99,9 @@ LANTERNS = {
     ],
 }
 
-# Peacock tails: a generous outline around the tail, and the pivot where it joins the
-# body. GrabCut trims the outline down to the feathers.
+# Peacock tails painted on the page: a generous outline around the tail, and the pivot
+# where it joins the body. GrabCut trims the outline down to the feathers. A tail whose
+# pivot is covered by a peacock cut-out is painted out instead (the whole bird moves).
 TAILS = {
     'page-02-sangeet': [
         {'pivot': (100, 884), 'poly': [(106, 870), (80, 876), (55, 898), (34, 938), (14, 984), (4, 1032), (52, 1036), (72, 1004), (92, 964), (107, 924), (112, 892)]},
@@ -87,7 +131,7 @@ def debug_write(name, img):
 
 
 def pct(v, total):
-    return round(100 * v / total, 4)
+    return round(100 * float(v) / total, 4)
 
 
 def save_webp(path, bgra, quality=84):
@@ -95,83 +139,258 @@ def save_webp(path, bgra, quality=84):
     Image.fromarray(rgba).save(path, 'WEBP', quality=quality, method=6, alpha_quality=90)
 
 
-# ───────────────────────────── Couples ─────────────────────────────
+# ───────────────────────────── Cut-outs ─────────────────────────────
 
-def clean_cutout(cut, watermarks):
-    """Erase stray generator marks and fully-transparent junk around the cut-out."""
+def clean_cutout(cut, watermarks=()):
+    """Erase stray generator marks and specks lying apart from the figure."""
     alpha = cut[:, :, 3]
     n, labels, stats, cents = cv2.connectedComponentsWithStats((alpha > 0).astype(np.uint8), 8)
+    main = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    mx0, my0 = stats[main, cv2.CC_STAT_LEFT] - 12, stats[main, cv2.CC_STAT_TOP] - 12
+    mx1 = mx0 + stats[main, cv2.CC_STAT_WIDTH] + 24
+    my1 = my0 + stats[main, cv2.CC_STAT_HEIGHT] + 24
     for i in range(1, n):
+        if i == main:
+            continue
+        x, y, w, h = stats[i, :4]
         cx, cy = cents[i]
-        near_mark = any(abs(cx - mx) < 90 and abs(cy - my) < 90 for mx, my in watermarks)
-        if near_mark or stats[i, cv2.CC_STAT_AREA] < 40:
+        near_mark = any(abs(cx - wx) < 90 and abs(cy - wy) < 90 for wx, wy in watermarks)
+        apart = x > mx1 or y > my1 or x + w < mx0 or y + h < my0
+        if near_mark or apart or stats[i, cv2.CC_STAT_AREA] < 40:
             alpha[labels == i] = 0
     cut[:, :, 3] = alpha
     return cut
 
 
-def match_cutout(cut, page):
-    """Scale and offset at which the cut-out best covers its original on the page."""
+def trim(cut):
+    """Crop to the visible pixels; returns the crop and its offset in the original."""
+    ys, xs = np.nonzero(cut[:, :, 3] > 8)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    return cut[y0:y1, x0:x1], x0, y0
+
+
+def feathers(cut):
+    """Alpha restricted to a peacock's teal, green and blue feathers: what is drawn around
+    the bird (a ledge, a planter, flowers) differs from the page and would mislead matching."""
+    hsv = cv2.cvtColor(cut[:, :, :3], cv2.COLOR_BGR2HSV)
+    h, sat = hsv[:, :, 0], hsv[:, :, 1]
+    return np.where((h >= 35) & (h <= 130) & (sat > 50), cut[:, :, 3], 0).astype(np.uint8)
+
+
+def match_cutout(cut, page, region=None, width=None, spread=1.4, overhang=0.25, only_feathers=False):
+    """Scale and page offset at which the (trimmed) cut-out best covers its original."""
+    H, W = page.shape[:2]
+    rx0, ry0, rx1, ry1 = region or (0, 0, W, H)
     rgb = cut[:, :, :3].astype(np.float32)
-    a = cut[:, :, 3]
+    a = feathers(cut) if only_feathers else cut[:, :, 3]
+    area = page[ry0:ry1, rx0:rx1].astype(np.float32)
 
     def search(pg, scales):
         best = None
         for s in scales:
             w, h = int(round(cut.shape[1] * s)), int(round(cut.shape[0] * s))
+            if w < 8 or h < 8:
+                continue
             t = cv2.resize(rgb, (w, h), interpolation=cv2.INTER_AREA)
-            m = cv2.erode((cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA) > 250).astype(np.uint8), np.ones((5, 5), np.uint8))
-            pad = max(w, h)
+            k = 5 if min(w, h) > 60 else 3
+            m = cv2.erode((cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA) > 250).astype(np.uint8), np.ones((k, k), np.uint8))
+            if m.sum() < 20:
+                continue
+            # Parts may run a little off the page / region (a couple cut by the bottom edge).
+            pad = int(max(w, h) * overhang)
             pp = cv2.copyMakeBorder(pg, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(-1000, -1000, -1000))
-            r = cv2.matchTemplate(pp, t, cv2.TM_SQDIFF, mask=np.dstack([m] * 3).astype(np.float32)) / max(m.sum(), 1)
+            if pp.shape[0] < h or pp.shape[1] < w:
+                continue
+            r = cv2.matchTemplate(pp, t, cv2.TM_SQDIFF, mask=np.dstack([m] * 3).astype(np.float32)) / max(m.sum() * 3, 1)
             err, _, loc, _ = cv2.minMaxLoc(r)
             if best is None or err < best[0]:
                 best = (err, s, loc[0] - pad, loc[1] - pad)
         return best
 
-    page = page.astype(np.float32)
-    f = 0.35
-    coarse = search(cv2.resize(page, None, fx=f, fy=f, interpolation=cv2.INTER_AREA), np.arange(0.12, 0.6, 0.01))
+    # Coarse: the cut-out may cover anything from a sliver to the whole region.
+    f = 0.35 if max(area.shape[:2]) > 600 else 0.6
+    small = cv2.resize(area, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+    if width:
+        s_min, s_max = width / spread / cut.shape[1], width * spread / cut.shape[1]
+    else:
+        s_max = min(area.shape[1] * 1.3 / cut.shape[1], area.shape[0] * 1.3 / cut.shape[0])
+        s_min = s_max / 12
+    coarse = search(small, np.geomspace(s_min * f, s_max * f, 70))
     s0 = coarse[1] / f
-    _, s, x, y = search(page, np.arange(s0 - 0.02, s0 + 0.02, 0.002))
-    return s, x, y
+    err, s, x, y = search(area, np.linspace(s0 * 0.95, s0 * 1.05, 26))
+    return s, x + rx0, y + ry0, float(np.sqrt(err))
 
 
-def build_couple(name, spec, page, base_mask, manifest):
-    cut = clean_cutout(cv2.imread(str(ART / spec['file']), cv2.IMREAD_UNCHANGED), spec['watermarks'])
-    s, x, y = match_cutout(cut, page)
+def place(cut, s, x, y, page_shape):
+    """The cut-out's alpha laid onto a page-sized mask."""
+    H, W = page_shape[:2]
+    pw, ph = int(round(cut.shape[1] * s)), int(round(cut.shape[0] * s))
+    on_page = cv2.resize(cut[:, :, 3], (pw, ph), interpolation=cv2.INTER_AREA)
+    m = np.zeros((H, W), np.uint8)
+    ix, iy = int(round(x)), int(round(y))
+    sx0, sy0 = max(ix, 0), max(iy, 0)
+    sx1, sy1 = min(ix + pw, W), min(iy + ph, H)
+    if sx1 > sx0 and sy1 > sy0:
+        m[sy0:sy1, sx0:sx1] = on_page[sy0 - iy:sy1 - iy, sx0 - ix:sx1 - ix] > 8
+    return m
+
+
+def pivot_of(cut, kind, spec):
+    """Pivot of a cut-out, as fractions of its trimmed size."""
+    if 'pivot' in spec:
+        return spec['pivot']
+    if kind == 'flower':
+        # The end of the stem: the lowest opaque point.
+        ys, xs = np.nonzero(cut[:, :, 3] > 128)
+        i = int(np.argmax(ys))
+        return xs[i] / cut.shape[1], ys[i] / cut.shape[0]
+    if kind == 'lotus':
+        return 0.5, 0.6
+    return 0.5, 1.0
+
+
+def paint_out_mask(page, box, mode='water'):
+    """The painted original inside the box: with mode 'water' everything that is not water
+    (a lotus and its leaves), with 'petals' the pink and orange petals and the flower heart."""
     H, W = page.shape[:2]
+    x0, y0, x1, y1 = box
+    hsv = cv2.cvtColor(page[y0:y1, x0:x1], cv2.COLOR_BGR2HSV)
+    h, sat, val = hsv[:, :, 0].astype(int), hsv[:, :, 1].astype(int), hsv[:, :, 2].astype(int)
+    if mode == 'petals':
+        keep = ((h >= 140) | (h <= 25)) & (sat > 55) & (val > 140)
+    else:
+        keep = ~((h >= 82) & (h <= 108) & (sat > 70))
+    m = np.zeros((H, W), np.uint8)
+    m[y0:y1, x0:x1] = keep
+    m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+    keep = np.zeros(n, bool)
+    keep[1:] = stats[1:, cv2.CC_STAT_AREA] > 60
+    return keep[labels].astype(np.uint8)
 
-    # Trim to the visible pixels, then express placement in page pixels.
-    ys, xs = np.nonzero(cut[:, :, 3] > 8)
-    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    cut = cut[y0:y1, x0:x1]
-    px, py = x + x0 * s, y + y0 * s
-    pw, ph = (x1 - x0) * s, (y1 - y0) * s
 
+def build_cutout(name, idx, spec, page, base_mask, manifest, overlay):
+    kind = spec['kind']
+    cut = clean_cutout(cv2.imread(str(ART / spec['file']), cv2.IMREAD_UNCHANGED), spec.get('watermarks', ()))
+    cut, _, _ = trim(cut)
+    if spec.get('flip'):
+        cut = np.ascontiguousarray(cut[:, ::-1])
+    if 'at' in spec:
+        # `anchor`: where the flower's centre sits in the cut-out (fractions) and how much of
+        # the cut-out's width the flower takes. Default: the lotus on its leaf.
+        cx, cy, fw = spec['at']
+        ax, ay, span = spec.get('anchor', (0.5, 0.4, 0.45))
+        s = fw / span / cut.shape[1]
+        px, py, rmse = cx - ax * cut.shape[1] * s, cy - ay * cut.shape[0] * s, float('nan')
+    elif 'crest' in spec:
+        ys, xs = np.nonzero(cut[:6, :, 3] > 128)
+        s = spec['scale']
+        px, py, rmse = spec['crest'][0] - xs.mean() * s, spec['crest'][1], float('nan')
+    else:
+        s, px, py, rmse = match_cutout(cut, page, spec.get('region'), spec.get('width'), spec.get('spread', 1.4), spec.get('overhang', 0.25), kind == 'peacock')
+    H, W = page.shape[:2]
+    pw, ph = cut.shape[1] * s, cut.shape[0] * s
+
+    layer_name = f'{name}-{kind}' if kind == 'couple' else f'{name}-{kind}-{idx}'
     out_w, out_h = int(round(pw * CUTOUT_SCALE)), int(round(ph * CUTOUT_SCALE))
     layer = cv2.resize(cut, (out_w, out_h), interpolation=cv2.INTER_AREA)
-    save_webp(OUT / f'{name}-couple.webp', layer)
+    save_webp(OUT / f'{layer_name}.webp', layer)
 
-    # Paint out everything under the cut-out (and a margin), so a lifted, tilting couple
+    # Paint out everything under the cut-out (and a margin), so a lifted, tilting figure
     # never reveals the flat original behind it.
-    on_page = cv2.resize(cut[:, :, 3], (int(round(pw)), int(round(ph))), interpolation=cv2.INTER_AREA)
-    m = np.zeros((H, W), np.uint8)
-    ix, iy = int(round(px)), int(round(py))
-    sx0, sy0 = max(ix, 0), max(iy, 0)
-    sx1, sy1 = min(ix + on_page.shape[1], W), min(iy + on_page.shape[0], H)
-    m[sy0:sy1, sx0:sx1] = on_page[sy0 - iy:sy1 - iy, sx0 - ix:sx1 - ix] > 8
-    base_mask |= cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19)))
+    m = place(cut, s, px, py, page.shape)
+    grow = {'couple': 19, 'peacock': 19, 'flower': 5}.get(kind, 11)
+    base_mask |= cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (grow, grow)))
+    removed = np.zeros_like(base_mask)
+    if 'paint_out' in spec:
+        removed |= cv2.dilate(paint_out_mask(page, spec['paint_out'], spec.get('paint_out_mode', 'water')), np.ones((7, 7), np.uint8))
+    if 'paint_out_poly' in spec:
+        removed |= cv2.dilate(tail_mask(page, {'poly': spec['paint_out_poly']}), np.ones((9, 9), np.uint8))
+    base_mask |= removed
+    overlay.append((m, (px, py, pw, ph), layer_name))
 
+    ox, oy = pivot_of(cut, kind, spec)
     manifest.append({
-        'kind': 'couple',
-        'src': f'{name}-couple.webp',
+        'kind': kind,
+        'src': f'{layer_name}.webp',
         'left': pct(px, W), 'top': pct(py, H), 'width': pct(pw, W), 'height': pct(ph, H),
+        'originX': round(100 * ox, 2), 'originY': round(100 * oy, 2),
     })
-    print(f'  couple  scale {s:.4f}  at ({px:.1f}, {py:.1f})  size {pw:.1f}x{ph:.1f}')
+    print(f'  {kind:8s} {spec["file"][len(G):]:30s} scale {s:.4f}  at ({px:6.1f}, {py:6.1f})  size {pw:6.1f}x{ph:6.1f}  rmse {rmse:5.1f}')
+    return m, removed
 
 
-# ─────────────────────── Lanterns & peacock tails ───────────────────────
+# ───────────────────────────── Lanterns ─────────────────────────────
+
+def lantern_mask(page, spec):
+    """The lantern as painted on the page: its body plus the string above it."""
+    H, W = page.shape[:2]
+    hsv = cv2.cvtColor(page, cv2.COLOR_BGR2HSV)
+    sat, val = hsv[:, :, 1].astype(int), hsv[:, :, 2].astype(int)
+    x0, y0, x1, y1 = spec['box']
+    body = np.zeros((H, W), np.uint8)
+    region = (sat[y0:y1, x0:x1] > 115) | (val[y0:y1, x0:x1] < 150)
+    body[y0:y1, x0:x1] = region
+    body = cv2.morphologyEx(body, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(body, 8)
+    keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
+    body = (labels == keep).astype(np.uint8)
+    filled = body.copy()
+    cnts, _ = cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(filled, cnts, -1, 1, cv2.FILLED)
+    sx, top = spec['x'], spec['top']
+    filled[top:y0 + 12, sx - 2:sx + 2] = 1
+    return filled
+
+
+def lantern_parts(cut):
+    """Split the lantern cut-out into its string (thin rows on top) and its body."""
+    widths = (cut[:, :, 3] > 128).sum(axis=1)
+    body_top = int(np.argmax(widths > cut.shape[1] * 0.08))
+    return body_top
+
+
+def build_lantern(name, idx, spec, page, cut, body_top, base_mask, manifest, overlay):
+    """Matches the lantern body on the page, then extends its string up to the garland."""
+    H, W = page.shape[:2]
+    body = cut[body_top:]
+    x0, y0, x1, y1 = spec['box']
+    pad = 30
+    region = (max(x0 - pad, 0), max(y0 - pad, 0), min(x1 + pad, W), min(y1 + pad, H))
+    s, bx, by, rmse = match_cutout(body, page, region)
+
+    # In page pixels: the whole cut-out (string included) starts body_top * s above the body.
+    cut_top_y = by - body_top * s
+    top_y = min(spec['top'], cut_top_y)
+    extra = int(round((cut_top_y - top_y) / s))  # string rows to add, in cut-out pixels
+    # The string at the very top of the cut-out, repeated upwards.
+    string_row = cut[:1].copy()
+    full = np.concatenate([np.repeat(string_row, extra, axis=0), cut], axis=0) if extra > 0 else cut
+    full, tx, _ = trim(full)
+    px, py = bx + tx * s, top_y
+    pw, ph = full.shape[1] * s, full.shape[0] * s
+
+    layer_name = f'{name}-lantern-{idx}'
+    layer = cv2.resize(full, (int(round(pw * CUTOUT_SCALE)), int(round(ph * CUTOUT_SCALE))), interpolation=cv2.INTER_AREA)
+    save_webp(OUT / f'{layer_name}.webp', layer)
+
+    m = place(full, s, px, py, page.shape) | lantern_mask(page, spec)
+    base_mask |= cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    overlay.append((m, (px, py, pw, ph), layer_name))
+
+    # Swing from the top of the string.
+    ys, xs = np.nonzero(full[:3, :, 3] > 64)
+    ox = (xs.mean() / full.shape[1]) if len(xs) else 0.5
+    manifest.append({
+        'kind': 'lantern',
+        'src': f'{layer_name}.webp',
+        'left': pct(px, W), 'top': pct(py, H), 'width': pct(pw, W), 'height': pct(ph, H),
+        'originX': round(100 * ox, 2), 'originY': 0.0,
+    })
+    print(f'  lantern  #{idx}  scale {s:.4f}  at ({px:6.1f}, {py:6.1f})  size {pw:5.1f}x{ph:5.1f}  rmse {rmse:5.1f}')
+
+
+# ───────────────────────────── Peacock tails ─────────────────────────────
 
 def cut_layer(page, mask, pivot, name, kind, base_mask, manifest, pad=10):
     """Crop a masked part of the page into its own transparent layer."""
@@ -195,34 +414,11 @@ def cut_layer(page, mask, pivot, name, kind, base_mask, manifest, pad=10):
     })
 
 
-def lantern_mask(page, spec):
-    H, W = page.shape[:2]
-    hsv = cv2.cvtColor(page, cv2.COLOR_BGR2HSV)
-    sat, val = hsv[:, :, 1].astype(int), hsv[:, :, 2].astype(int)
-    x0, y0, x1, y1 = spec['box']
-    body = np.zeros((H, W), np.uint8)
-    region = (sat[y0:y1, x0:x1] > 115) | (val[y0:y1, x0:x1] < 150)
-    body[y0:y1, x0:x1] = region
-    body = cv2.morphologyEx(body, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    n, labels, stats, _ = cv2.connectedComponentsWithStats(body, 8)
-    keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-    body = (labels == keep).astype(np.uint8)
-    # Fill holes (the lantern is solid).
-    filled = body.copy()
-    cnts, _ = cv2.findContours(body, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    cv2.drawContours(filled, cnts, -1, 1, cv2.FILLED)
-    # The string: a 4px column from below the garland down to the lantern.
-    sx, top = spec['x'], spec['top']
-    filled[top:y0 + 12, sx - 2:sx + 2] = 1
-    return filled
-
-
 def tail_mask(page, spec):
     H, W = page.shape[:2]
     poly = np.array(spec['poly'], np.int32)
     gc = np.full((H, W), cv2.GC_BGD, np.uint8)
     cv2.fillPoly(gc, [poly], cv2.GC_PR_FGD)
-    # The core of the outline is certainly tail.
     inner = np.zeros((H, W), np.uint8)
     cv2.fillPoly(inner, [poly], 1)
     inner = cv2.erode(inner, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23)))
@@ -236,7 +432,6 @@ def tail_mask(page, spec):
     pink = ((h >= 150) | (h <= 6)) & (s > 60) & (v > 120)
     m[cv2.dilate(pink.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0] = 0
     if spec.get('no_warm'):
-        # A teal tail with peach peonies in front of it: drop every warm, light pixel too.
         warm = (h <= 25) & (s > 35) & (v > 150)
         m[cv2.dilate(warm.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0] = 0
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
@@ -244,39 +439,105 @@ def tail_mask(page, spec):
     n, labels, stats, _ = cv2.connectedComponentsWithStats(m, 8)
     keep = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
     m = (labels == keep).astype(np.uint8)
-    # Fill holes (eye-spots caught by the colour filters): only flowers on the edge stay out.
     cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     cv2.drawContours(m, cnts, -1, 1, cv2.FILLED)
     return m
 
 
-def preview(name, page, base_mask):
+# ───────────────────────────── Debug previews ─────────────────────────────
+
+def preview(name, page, base_mask, overlay):
+    if not DEBUG_ON:
+        return
     over = page.copy()
     over[base_mask > 0] = (0.45 * over[base_mask > 0] + 0.55 * np.array([255, 0, 255])).astype(np.uint8)
+    for m, (x, y, w, h), label in overlay:
+        cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(over, cnts, -1, (0, 255, 0), 1)
+        cv2.rectangle(over, (int(x), int(y)), (int(x + w), int(y + h)), (0, 200, 255), 1)
     debug_write(f'{name}-mask.png', over)
+
+
+def composite(name, base, layers):
+    """The rebuilt page at rest (base + every layer), to compare with the original."""
+    if not DEBUG_ON:
+        return
+    H, W = base.shape[:2]
+    canvas = base.astype(np.float32)
+    for layer in layers:
+        img = cv2.imread(str(OUT / layer['src']), cv2.IMREAD_UNCHANGED)
+        x, y = layer['left'] * W / 100, layer['top'] * H / 100
+        w, h = layer['width'] * W / 100, layer['height'] * H / 100
+        img = cv2.resize(img, (max(int(round(w)), 1), max(int(round(h)), 1)), interpolation=cv2.INTER_AREA)
+        ix, iy = int(round(x)), int(round(y))
+        sx0, sy0, sx1, sy1 = max(ix, 0), max(iy, 0), min(ix + img.shape[1], W), min(iy + img.shape[0], H)
+        part = img[sy0 - iy:sy1 - iy, sx0 - ix:sx1 - ix].astype(np.float32)
+        a = part[:, :, 3:4] / 255
+        canvas[sy0:sy1, sx0:sx1] = canvas[sy0:sy1, sx0:sx1] * (1 - a) + part[:, :, :3] * a
+    debug_write(f'{name}-composite.png', canvas.astype(np.uint8))
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    manifest = {}
     names = sorted(set(CUTOUTS) | set(LANTERNS) | set(TAILS))
+    # --only page-09-varmala,page-10-pavilion rebuilds just those pages.
+    only = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--only=')), None)
+    manifest = {}
+    if only:
+        manifest = json.loads((OUT / 'layers.json').read_text(encoding='utf-8'))
+        names = [n for n in names if n in only]
+    for old in OUT.glob('*.webp'):
+        if not only or any(old.name.startswith(n) for n in names):
+            old.unlink()
+    lantern = clean_cutout(cv2.imread(str(ART / LANTERN_CUTOUT), cv2.IMREAD_UNCHANGED))
+    lantern, _, _ = trim(lantern)
+    lantern_body_top = lantern_parts(lantern)
+
     for name in names:
         print(name)
         page = read_rgb(ART / f'{name}.jpg')
         H, W = page.shape[:2]
         base_mask = np.zeros((H, W), np.uint8)
-        layers = []
-        if name in CUTOUTS:
-            build_couple(name, CUTOUTS[name], page, base_mask, layers)
+        covered = np.zeros((H, W), np.uint8)
+        layers, overlay = [], []
+        counts = {}
+        drawn = np.zeros((H, W), np.uint8)   # what the cut-outs cover at rest
+        removed = np.zeros((H, W), np.uint8)  # painted originals erased from the base
+        for spec in CUTOUTS.get(name, []):
+            counts[spec['kind']] = counts.get(spec['kind'], 0) + 1
+            m, r = build_cutout(name, counts[spec['kind']], spec, page, base_mask, layers, overlay)
+            drawn |= m
+            removed |= r
+            if spec['kind'] == 'peacock':
+                covered |= cv2.dilate(m, np.ones((25, 25), np.uint8))
         for i, spec in enumerate(LANTERNS.get(name, [])):
-            cut_layer(page, lantern_mask(page, spec), (spec['x'], spec['top']), f'{name}-lantern-{i + 1}', 'lantern', base_mask, layers, pad=4)
-        for i, spec in enumerate(TAILS.get(name, [])):
-            cut_layer(page, tail_mask(page, spec), spec['pivot'], f'{name}-tail-{i + 1}', 'tail', base_mask, layers)
+            build_lantern(name, i + 1, spec, page, lantern, lantern_body_top, base_mask, layers, overlay)
+        tails = []
+        for spec in TAILS.get(name, []):
+            px, py = spec['pivot']
+            if covered[min(py, H - 1), min(px, W - 1)]:
+                # The whole bird is a cut-out now: paint the old tail out from under it.
+                gone = cv2.dilate(tail_mask(page, spec), np.ones((9, 9), np.uint8))
+                base_mask |= gone
+                removed |= gone
+                print(f'  tail at {spec["pivot"]} painted out: its peacock is a cut-out')
+                continue
+            tails.append(spec)
+        # Painted tails sit behind the cut-outs: they are part of the scenery.
+        tail_layers = []
+        for i, spec in enumerate(tails):
+            cut_layer(page, tail_mask(page, spec), spec['pivot'], f'{name}-tail-{i + 1}', 'tail', base_mask, tail_layers)
+        layers = tail_layers + layers
 
+        # Erased originals the new cut-outs do not cover show as inpainting even at rest.
+        bare = int((removed & ~drawn).sum())
+        if removed.any():
+            print(f'  erased but uncovered: {bare} px ({100 * bare / max(int(removed.sum()), 1):.0f}% of what was erased)')
         base = cv2.inpaint(page, base_mask, 7, cv2.INPAINT_TELEA)
         cv2.imwrite(str(OUT / f'{name}-base.jpg'), base, [cv2.IMWRITE_JPEG_QUALITY, 88])
-        preview(name, page, base_mask)
+        preview(name, page, base_mask, overlay)
         debug_write(f'{name}-base.png', base)
+        composite(name, base, layers)
         manifest[name] = {'base': f'{name}-base.jpg', 'width': W, 'height': H, 'layers': layers}
 
     (OUT / 'layers.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')

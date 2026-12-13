@@ -57,8 +57,8 @@
     filter: blur(28px) saturate(1.1) brightness(0.55);
   }
 
-  /* Sized in px by logic/useStageLayout (always the artwork's aspect ratio, or artwork +
-     side panel on landscape phones). Controls are positioned relative to this wrapper. */
+  /* Sized in px by logic/useStageLayout: the whole screen on phones, the artwork's aspect
+     ratio at full height on wide screens. The music button is positioned relative to it. */
   .pk-frame-wrap {
     position: relative;
   }
@@ -70,10 +70,6 @@
     overflow: hidden;
     background: var(--pk-color-parchment);
     box-shadow: var(--pk-shadow-frame);
-  }
-
-  .pk-frame--card {
-    border-radius: var(--pk-frame-radius);
   }
 
   /* Landscape phones: a gold rule between the artwork and the text panel. */
@@ -109,22 +105,43 @@
     backface-visibility: hidden;
   }
 
-  /* ── Layered artwork: 3D couple, swaying lanterns & peacock tails ── */
-  /* The artwork column; its layer box below matches the picture exactly (object-contain). */
+  /* ── Layered artwork: 3D couples & peacocks, lotuses, lanterns, tails ── */
+  /* The artwork column. The picture is shown whole (contain) or, on phones, fills the
+     screen (cover); the layer box below always matches the picture exactly. */
   .pk-art {
     container-type: size;
   }
 
+  .pk-art__flat {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+  }
+
+  [data-fit='cover'] .pk-art__flat {
+    object-fit: cover;
+  }
+
   .pk-art__box {
+    --pk-fit-w: min(100cqw, 100cqh * var(--pk-art-ar));
+    --pk-fit-h: min(100cqh, 100cqw / var(--pk-art-ar));
     position: absolute;
     left: 50%;
     top: 50%;
-    width: min(100cqw, 100cqh * var(--pk-art-ar));
-    height: min(100cqh, 100cqw / var(--pk-art-ar));
+    width: var(--pk-fit-w);
+    height: var(--pk-fit-h);
     translate: -50% -50%;
     perspective: calc(var(--pk-u, 4px) * 180);
     opacity: 0;
     transition: opacity 0.25s ease-out;
+  }
+
+  [data-fit='cover'] .pk-art__box {
+    --pk-fit-w: max(100cqw, 100cqh * var(--pk-art-ar));
+    --pk-fit-h: max(100cqh, 100cqw / var(--pk-art-ar));
   }
 
   .pk-art__box[data-ready] {
@@ -138,12 +155,13 @@
     height: 100%;
   }
 
-  /* Couple cut-out. Outer: mouse-parallax tilt. Lift: pops off the page once, pivoting on
-     the couple's feet. Inside: a soft cast shadow that drifts against the figure's sway,
-     which is what reads as depth. */
+  /* 3D cut-outs (couples, peacocks, lotuses). Outer: mouse-parallax tilt. Lift: pops off
+     the page once, pivoting on the figure's feet (--pk-pop-ox / -oy). Inside: a soft cast
+     shadow that drifts against the figure's turn, and the figure itself with a sheen of
+     light gliding across it as it turns: together they read as depth. */
   .pk-pop {
     position: absolute;
-    transform-origin: 50% 100%;
+    transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
     transform: rotateX(calc(var(--pk-ty, 0) * -5deg)) rotateY(calc(var(--pk-tx, 0) * 7deg));
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -152,33 +170,52 @@
   .pk-pop__lift {
     position: absolute;
     inset: 0;
-    transform-origin: 50% 100%;
-    transform: scale(1.03);
+    transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
+    transform: scale(1.04);
     perspective: calc(var(--pk-u, 4px) * 140);
-    perspective-origin: 50% 100%;
+    perspective-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
   }
 
   .pk-pop__shadow,
-  .pk-pop__figure {
+  .pk-pop__body,
+  .pk-pop__figure,
+  .pk-pop__sheen {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    transform-origin: 50% 100%;
+    max-width: none;
+    transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
     backface-visibility: hidden;
   }
 
   .pk-pop__shadow {
     filter: brightness(0) blur(calc(var(--pk-u, 4px) * 0.9));
-    opacity: 0.34;
-    transform: translate(2.2%, 1.4%);
+    opacity: 0.36;
+    transform: translate(2.4%, 1.5%);
     translate: calc(var(--pk-tx, 0) * -2.5%) calc(var(--pk-ty, 0) * -1.5%);
     transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  .pk-pop__body {
+    will-change: transform;
+  }
+
   .pk-pop__figure {
     filter: drop-shadow(0 0 calc(var(--pk-u, 4px) * 0.35) var(--pk-color-pop-edge));
-    will-change: transform;
+  }
+
+  /* Masked to the figure's own outline, so only the figure catches the light. */
+  .pk-pop__sheen {
+    -webkit-mask: var(--pk-pop-src) center / 100% 100% no-repeat;
+    mask: var(--pk-pop-src) center / 100% 100% no-repeat;
+    background: linear-gradient(105deg, transparent 38%, var(--pk-color-pop-sheen) 50%, transparent 62%) 120% 0 / 300% 100% no-repeat;
+    mix-blend-mode: soft-light;
+    opacity: 0;
+  }
+
+  .pk-pop--peacock .pk-pop__shadow {
+    opacity: 0.26;
   }
 
   [data-ready] .pk-pop__lift {
@@ -189,28 +226,215 @@
     animation: pk-pop-shadow-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
   }
 
-  [data-ready][data-motion='full'] .pk-pop__figure {
-    animation: pk-pop-sway 8s ease-in-out 1.2s infinite;
+  [data-ready][data-motion='full'] .pk-pop__body {
+    animation: pk-pop-sway var(--pk-pop-dur, 8s) ease-in-out calc(1.2s + var(--pk-pop-delay, 0s)) infinite;
+  }
+
+  [data-ready][data-motion='full'] .pk-pop--peacock .pk-pop__body {
+    animation-name: pk-pop-sway-soft;
+  }
+
+  [data-ready][data-motion='full'] .pk-pop--lotus .pk-pop__body {
+    animation-name: pk-pop-bob;
+  }
+
+  [data-ready][data-motion='full'] .pk-pop__sheen {
+    opacity: 1;
+    animation: pk-pop-sheen var(--pk-pop-dur, 8s) ease-in-out calc(1.2s + var(--pk-pop-delay, 0s)) infinite;
   }
 
   [data-ready][data-motion='full'] .pk-pop__shadow {
     animation:
       pk-pop-shadow-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both,
-      pk-pop-shadow-drift 8s ease-in-out 1.2s infinite;
+      pk-pop-shadow-drift var(--pk-pop-dur, 8s) ease-in-out calc(1.2s + var(--pk-pop-delay, 0s)) infinite;
   }
 
-  /* Lanterns swing on their strings; peacock tails sway from where they meet the body. */
+  [data-ready][data-motion='full'] .pk-pop--lotus .pk-pop__shadow {
+    animation: pk-pop-shadow-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+
+  /* Lanterns swing on their strings, lotus flowers on their stems; peacock tails sway from
+     where they meet the body. */
   .pk-sway {
     position: absolute;
     max-width: none;
   }
 
-  [data-ready]:is([data-motion='full'], [data-motion='lite']) .pk-sway--lantern {
+  [data-ready]:is([data-motion='full'], [data-motion='lite']) :is(.pk-sway--lantern, .pk-sway--flower) {
     animation: pk-swing var(--pk-sway-dur) infinite;
+  }
+
+  .pk-sway--lantern {
+    filter: drop-shadow(calc(var(--pk-u, 4px) * 0.5) calc(var(--pk-u, 4px) * 0.6) calc(var(--pk-u, 4px) * 0.5) var(--pk-color-pop-edge));
   }
 
   [data-ready]:is([data-motion='full'], [data-motion='lite']) .pk-sway--tail {
     animation: pk-tail-sway var(--pk-sway-dur) infinite;
+  }
+
+  /* ── Sangeet disco lights (ui/primitives/DiscoLights) ──────────── */
+  /* Sized in % / cq units of the artwork column, so the rig scales with the page. */
+  .pk-disco {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* A faint dusk at the edges, so the coloured light reads as light on the pale page. */
+  .pk-disco__dim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 65% at 50% 42%, transparent 40%, var(--pk-color-disco-dim) 100%);
+    mix-blend-mode: multiply;
+  }
+
+  /* The dance floor glows, magenta fading to cyan and back. */
+  .pk-disco__floor {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: 0;
+    height: 42%;
+  }
+
+  .pk-disco__floor::before,
+  .pk-disco__floor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: soft-light;
+    background: radial-gradient(ellipse 55% 62% at 50% 100%, var(--pk-color-disco-0), transparent 72%);
+  }
+
+  .pk-disco__floor::after {
+    background: radial-gradient(ellipse 55% 62% at 50% 100%, var(--pk-color-disco-1), transparent 72%);
+    opacity: 0;
+  }
+
+  .pk-disco[data-motion='full'] .pk-disco__floor::before {
+    animation: pk-disco-fade 3.2s ease-in-out infinite alternate;
+  }
+
+  .pk-disco[data-motion='full'] .pk-disco__floor::after {
+    animation: pk-disco-fade 3.2s ease-in-out infinite alternate-reverse;
+  }
+
+  .pk-disco__rig {
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .pk-disco__string {
+    position: absolute;
+    left: -0.15cqw;
+    top: 0;
+    width: 0.3cqw;
+    height: var(--drop);
+    background: var(--pk-color-disco-string);
+  }
+
+  /* Mirror ball: a lit sphere under a grid of facets; the vertical facet lines slide
+     sideways to make it turn. */
+  .pk-disco__ball {
+    position: absolute;
+    left: -4.5cqw;
+    top: var(--drop);
+    width: 9cqw;
+    height: 9cqw;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 28%, var(--pk-color-disco-ball-light) 0 7%, transparent 24%),
+      repeating-linear-gradient(0deg, var(--pk-color-disco-facet) 0 0.25cqw, transparent 0.25cqw 1.5cqw),
+      repeating-linear-gradient(90deg, var(--pk-color-disco-facet) 0 0.25cqw, transparent 0.25cqw 1.5cqw),
+      radial-gradient(circle at 40% 35%, var(--pk-color-disco-ball-light), var(--pk-color-disco-ball-mid) 45%, var(--pk-color-disco-ball-dark));
+    background-position: 0 0;
+    box-shadow:
+      0 0 2.5cqw var(--pk-color-disco-spark-4),
+      0 0 7cqw var(--pk-color-disco-2);
+  }
+
+  /* A glint on the ball. */
+  .pk-disco__ball::after {
+    content: '';
+    position: absolute;
+    left: 14%;
+    top: 10%;
+    width: 40%;
+    height: 40%;
+    background:
+      linear-gradient(var(--pk-color-disco-spark-4), var(--pk-color-disco-spark-4)) center / 100% 9% no-repeat,
+      linear-gradient(var(--pk-color-disco-spark-4), var(--pk-color-disco-spark-4)) center / 9% 100% no-repeat;
+    border-radius: 50%;
+  }
+
+  .pk-disco:is([data-motion='full'], [data-motion='lite']) .pk-disco__ball {
+    animation: pk-disco-spin 2.6s linear infinite;
+  }
+
+  .pk-disco[data-motion='full'] .pk-disco__ball::after {
+    animation: pk-disco-twinkle 1.8s ease-in-out infinite;
+  }
+
+  /* Beams hang from the centre of each ball: a soft cone of colour that fades with distance. */
+  .pk-disco__beams {
+    position: absolute;
+    left: 0;
+    top: calc(var(--drop) + 4.5cqw);
+    width: 0;
+    height: 0;
+  }
+
+  .pk-disco__beam {
+    position: absolute;
+    left: -60cqw;
+    top: 0;
+    width: 120cqw;
+    height: 115cqh;
+    transform-origin: 50% 0;
+    rotate: var(--mid);
+    background: conic-gradient(from 173deg at 50% 0, transparent 0deg, var(--c) 4.5deg, var(--c) 9.5deg, transparent 14deg);
+    -webkit-mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
+    mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
+    will-change: rotate;
+  }
+
+  .pk-disco[data-motion='lite'] .pk-disco__beam {
+    animation: pk-disco-sweep var(--dur) ease-in-out var(--delay) infinite alternate;
+  }
+
+  .pk-disco[data-motion='full'] .pk-disco__beam {
+    animation:
+      pk-disco-sweep var(--dur) ease-in-out var(--delay) infinite alternate,
+      pk-disco-flash calc(var(--dur) * 0.37) ease-in-out var(--delay) infinite alternate;
+  }
+
+  /* Reflections: a dot of light with a four-pointed glint. */
+  .pk-disco__spark {
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--pk-color-disco-spark-4) 0 22%, var(--c) 40%, transparent 72%);
+    box-shadow: 0 0 calc(var(--size) * 1.4) var(--c);
+    opacity: 0.8;
+  }
+
+  .pk-disco__spark::after {
+    content: '';
+    position: absolute;
+    inset: -100%;
+    background:
+      linear-gradient(var(--c), var(--c)) center / 100% 6% no-repeat,
+      linear-gradient(var(--c), var(--c)) center / 6% 100% no-repeat;
+    opacity: 0.8;
+  }
+
+  .pk-disco:is([data-motion='full'], [data-motion='lite']) .pk-disco__spark {
+    animation: pk-disco-twinkle var(--dur) ease-in-out var(--delay) infinite;
   }
 
   /* ── Text zone ─────────────────────────────────────────────────── */
@@ -246,26 +470,13 @@
   }
 
   /* ── Controls ──────────────────────────────────────────────────── */
-  /* Music button: above the card when there is room, otherwise over its top-right corner;
-     on landscape phones, at the end of the navigation row (or top-right of the panel). */
+  /* Music button: over the page's top-right corner (top-right of the text panel on
+     landscape phones), clear of notches. */
   .pk-toolbar {
     position: absolute;
     z-index: 30;
-    right: var(--pk-control-gap);
-  }
-
-  .pk-toolbar--overlay,
-  .pk-toolbar--panel-top {
-    top: var(--pk-control-gap);
-  }
-
-  .pk-toolbar--above {
-    right: 0;
-    bottom: calc(100% + var(--pk-control-gap));
-  }
-
-  .pk-toolbar--panel-end {
-    bottom: calc(var(--pk-control-gap) + 5px);
+    top: calc(var(--pk-control-gap) + var(--pk-safe-top, 0px));
+    right: calc(var(--pk-control-gap) + var(--pk-safe-right, 0px));
   }
 
   .pk-control {
@@ -304,75 +515,6 @@
     box-shadow: var(--pk-shadow-control);
   }
 
-  /* Page navigation: below the card when there is room, otherwise floating over its
-     bottom edge; on landscape phones, centred under the text panel. */
-  .pk-nav {
-    position: absolute;
-    z-index: 30;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 0.125rem;
-    padding: 0.25rem;
-    border-radius: 9999px;
-    background: var(--pk-color-control-surface);
-    border: 1px solid var(--pk-color-control-border);
-    box-shadow: var(--pk-shadow-control);
-  }
-
-  .pk-nav--overlay,
-  .pk-nav--panel {
-    bottom: var(--pk-control-gap);
-  }
-
-  .pk-nav--below {
-    top: calc(100% + var(--pk-control-gap));
-  }
-
-  .pk-nav--panel {
-    left: calc(var(--pk-art) + (100% - var(--pk-art)) / 2);
-  }
-
-  .pk-nav .pk-control {
-    box-shadow: none;
-    border-color: transparent;
-    background: transparent;
-  }
-
-  .pk-nav .pk-control:hover {
-    background: var(--pk-color-control-surface-hover);
-  }
-
-  .pk-nav-counter {
-    min-width: 4rem;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .pk-dot {
-    display: inline-grid;
-    place-items: center;
-    width: 1.5rem;
-    height: var(--pk-control-size);
-    border-radius: 9999px;
-    cursor: pointer;
-  }
-
-  .pk-dot-mark {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
-    background: var(--pk-color-dot-inactive);
-    transition: transform 200ms ease, background-color 200ms ease;
-  }
-
-  .pk-dot[aria-current='page'] .pk-dot-mark {
-    background: var(--pk-color-dot-active);
-    transform: scale(1.5);
-  }
-
   .pk-button {
     display: inline-flex;
     align-items: center;
@@ -399,7 +541,7 @@
     min-height: 1.5rem;
   }
 
-  /* ── Loader & skip link ────────────────────────────────────────── */
+  /* ── Loader ────────────────────────────────────────────────────── */
   .pk-loader {
     position: fixed;
     inset: 0;
@@ -412,40 +554,13 @@
     text-align: center;
     background: var(--pk-color-loader-surface);
   }
-
-  .pk-skip-link {
-    position: fixed;
-    z-index: 60;
-    top: 0.5rem;
-    left: 0.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    background: var(--pk-color-maroon-deep);
-    color: var(--pk-color-parchment);
-    font-family: var(--pk-font-ui);
-    font-size: var(--pk-fs-ui);
-    transform: translateY(-200%);
-  }
-
-  .pk-skip-link:focus {
-    transform: none;
-  }
 }
 
-/* Windows High Contrast / forced colours: keep controls and dots visible. */
+/* Windows High Contrast / forced colours: keep controls visible. */
 @media (forced-colors: active) {
   .pk-control,
-  .pk-button,
-  .pk-nav {
+  .pk-button {
     border: 1px solid ButtonText;
-  }
-
-  .pk-dot-mark {
-    background: GrayText;
-  }
-
-  .pk-dot[aria-current='page'] .pk-dot-mark {
-    background: Highlight;
   }
 
   .pk-text-zone {
@@ -467,30 +582,72 @@
   }
 }
 
-/* A slow turn of the figure; the shadow slides the other way. Starts and ends at rest. */
+/* A slow turn of the figure; the shadow slides the other way and the sheen follows the
+   turn. Starts and ends at rest. */
 @keyframes pk-pop-sway {
   0%,
   100% {
     transform: rotateY(0deg) rotateX(0deg);
   }
   30% {
-    transform: rotateY(5deg) rotateX(1.2deg);
+    transform: rotateY(7deg) rotateX(1.5deg);
   }
   70% {
-    transform: rotateY(-5deg) rotateX(-0.6deg);
+    transform: rotateY(-7deg) rotateX(-0.8deg);
+  }
+}
+
+/* Peacocks: the same turn, gentler. */
+@keyframes pk-pop-sway-soft {
+  0%,
+  100% {
+    transform: rotateY(0deg) rotate(0deg);
+  }
+  30% {
+    transform: rotateY(5deg) rotate(0.6deg);
+  }
+  70% {
+    transform: rotateY(-4deg) rotate(-0.5deg);
+  }
+}
+
+/* Lotuses ride a slow swell: up, a little tip, and down again. */
+@keyframes pk-pop-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(0deg) rotate(0deg);
+  }
+  35% {
+    transform: translateY(-2.2%) rotateX(6deg) rotate(-1.4deg);
+  }
+  70% {
+    transform: translateY(0.8%) rotateX(-3deg) rotate(1deg);
+  }
+}
+
+@keyframes pk-pop-sheen {
+  0%,
+  100% {
+    background-position: 75% 0;
+  }
+  30% {
+    background-position: 30% 0;
+  }
+  70% {
+    background-position: 70% 0;
   }
 }
 
 @keyframes pk-pop-shadow-drift {
   0%,
   100% {
-    transform: translate(2.2%, 1.4%);
+    transform: translate(2.4%, 1.5%);
   }
   30% {
-    transform: translate(0.6%, 1.1%);
+    transform: translate(0.4%, 1.1%);
   }
   70% {
-    transform: translate(3.8%, 1.6%);
+    transform: translate(4.4%, 1.8%);
   }
 }
 
@@ -532,20 +689,74 @@
   }
 }
 
+/* ── Disco keyframes ── */
+@keyframes pk-disco-sweep {
+  from {
+    rotate: var(--from);
+  }
+  to {
+    rotate: var(--to);
+  }
+}
+
+@keyframes pk-disco-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes pk-disco-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pk-disco-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* The facet lines slide one facet sideways: the ball turns, seamlessly. */
+@keyframes pk-disco-spin {
+  to {
+    background-position: 0 0, 0 0, 1.5cqw 0, 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pk-control,
-  .pk-button,
-  .pk-dot-mark {
+  .pk-button {
     transition: none;
   }
 
-  /* Still layered and lifted (it keeps its depth), but nothing moves. */
+  /* Still layered and lifted (it keeps its depth), but nothing moves. The disco lights
+     stay on, standing still. */
   .pk-pop,
   .pk-pop__lift,
   .pk-pop__shadow,
-  .pk-pop__figure,
-  .pk-sway {
+  .pk-pop__body,
+  .pk-pop__sheen,
+  .pk-sway,
+  .pk-disco *,
+  .pk-disco *::after {
     animation: none !important;
     transition: none;
+  }
+
+  .pk-pop__sheen {
+    opacity: 0 !important;
   }
 }

@@ -25,23 +25,36 @@ npm run build     # production files in dist/
    | 9 | `page-09-varmala.jpg` | Breakfast and Baarat, Tue 2 Feb |
    | 10 | `page-06-haldi-lotus.jpg` | Closing: "Awaiting You", names, and a button back to the start |
 
-   To swap a design, replace the file under the same name. To reorder pages, reorder `PATRIKA_PAGES` in `weddingData.js`. The frame adopts the artwork's aspect ratio automatically.
+   To swap a design, replace the file under the same name. To reorder pages, reorder `PATRIKA_PAGES` in `weddingData.js`. On phones each page fills the whole screen; on tablets and desktops it runs the full height of the screen in the artwork's own shape, with a blurred echo of it on either side.
 2. **Names, dates, venues.** Edit `src/constants/weddingData.js`. Every value marked `PLACEHOLDER` needs replacing (the couple's names). The Nandurbar events and the Baarat have no venue yet: fill in `venue` on those pages if you want one shown.
 3. **Music.** Put a calm instrumental file into `src/assets/audio/` (mp3 recommended, ideally `sober-instrumental.mp3`) and delete the placeholder `.wav` file. Use only music you have the rights to share. If there is no audio file, the music button hides itself.
 4. **Text placement.** Open the site with `?zones` (for example `http://localhost:5173/?zones`) to outline where each page's text sits. Adjust each page's `textZone` in `weddingData.js` until the text sits in the open cream area of the real artwork.
 
-## Moving artwork (3D couples, lanterns, peacock tails)
+## Moving artwork (3D couples and peacocks, lotuses, lanterns, disco lights)
 
-The couple cut-outs (`src/assets/patrika/Gemini_Generated_Image_*.png`) sit exactly over the couples on pages 01–04 and pop off the page in 3D: a lift, a cast shadow, a slow turn, and a tilt that follows the mouse on desktop. The Haldi lanterns swing and the peacock tails (pages 02, 08, 09, 10) sway.
+The transparent cut-outs in `src/assets/patrika/Gemini_Generated_Image_*.png` are laid exactly over the art they redraw, and move:
+
+| Page | Cut-outs |
+|---|---|
+| Welcome, Pooja, Randal & Kankotri, Mehandi, Haldi, Sangeet, Baarat, closing | every bride & groom pops off the page in 3D: a lift, a cast shadow, a slow turn with light gliding across them, and a tilt that follows the mouse on desktop |
+| Mandap Muhurat, Mameru, Baarat | the peacocks pop out in 3D too, more gently |
+| Closing (Haldi lotus pond) | the two floating lotuses bob on the water |
+| Baarat | the pink lotus sways on its stem |
+| Haldi | all six lanterns are redrawn from the lantern cut-out and swing on their strings |
+
+The painted peacock tails on the Sangeet and Mandap Muhurat pages, and the small distant peacock on the Mameru page, still sway (no cut-out matches them). The second "peacock on a ledge" cut-out (`Gemini_Generated_Image_hnl3uyhnl3uyhnl3.png`) is not used: it does not match any peacock on the pages.
+
+The **Sangeet** page has disco lights: two mirror balls hanging from the top corners, coloured beams sweeping the dance floor, twinkling reflections and a glowing floor. Turn them off by removing `disco: true` from that page in `weddingData.js`; tune the rig in `src/animations/discoLights.js` and the colours (`disco…`) in `theme.js`.
 
 These layers are generated. After changing a page image or a cut-out, rebuild them:
 
 ```bash
 pip install opencv-python-headless numpy pillow
-python scripts/build-motion-layers.py          # add --debug to preview the masks
+python scripts/build-motion-layers.py          # add --debug to preview the masks and the rebuilt pages
+python scripts/build-motion-layers.py --only=page-09-varmala   # rebuild one page
 ```
 
-The script locates each cut-out on its page, saves every moving part as its own image, and writes a `-base.jpg` for each page with those parts painted out, all into `src/assets/patrika/layers/`. To tune how far things swing, edit `MOTION` in `src/constants/artworkLayers.js`. To show a page flat, remove its `layers:` line in `weddingData.js`. Under reduced motion the layers stay lifted but nothing moves.
+The script locates each cut-out on its page (cut-outs drawn in a different style are placed by hand, see `CUTOUTS` in the script), saves every moving part as its own image, and writes a `-base.jpg` for each page with those parts painted out, all into `src/assets/patrika/layers/`. To tune how far things swing, edit `MOTION` in `src/constants/artworkLayers.js`. To show a page flat, remove its `layers:` line in `weddingData.js`. Under reduced motion the layers stay lifted and the disco lights stay on, but nothing moves.
 
 ## Where things live
 
@@ -56,4 +69,4 @@ The script locates each cut-out on its page, saves every moving part as its own 
 - `#page-3` deep-links to a page.
 - `?motion=full|lite|none` forces a motion level: lite is the low-end device mode, none is the reduced-motion mode.
 - Keyboard: ← / → (also PageUp / PageDown) and Home / End.
-- Navigation shows one dot per page where they fit, and a compact "3 / 10" counter on narrow screens and in the landscape side panel.
+- There is no navigation bar: guests swipe (or drag with the mouse), and the welcome and closing pages have Enter / Back-to-the-start buttons. Each page turn is announced to screen readers.

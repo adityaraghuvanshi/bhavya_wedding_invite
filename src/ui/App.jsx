@@ -12,9 +12,6 @@ export default function App() {
   return (
     <LazyMotion {...lazyMotionProps}>
       <MotionConfig {...motionConfigProps}>
-        <a href="#patrika-nav" className="pk-skip-link">
-          Skip to page navigation
-        </a>
         <main aria-busy={!loader.ready}>
           <PatrikaDeck patrika={patrika} />
         </main>

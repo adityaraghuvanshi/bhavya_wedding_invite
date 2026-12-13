@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
  * Keeps keyboard and screen-reader users oriented after a page turn.
  * If focus was on something inside the page that is leaving (e.g. the "Open Patrika"
  * button) or has fallen back to <body>, it moves to the new page's heading.
- * Focus on persistent controls (Next/Previous, dots, music) is left alone.
+ * Focus on persistent controls (the music button) is left alone.
  *
  * Pages mark themselves with data-page-active="true|false"; headings with data-page-heading.
  */

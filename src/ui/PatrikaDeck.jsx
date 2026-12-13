@@ -12,7 +12,6 @@ import CeremonyPatrikaPage from './pages/CeremonyPatrikaPage';
 import ClosingPatrikaPage from './pages/ClosingPatrikaPage';
 import FlowerPetalLayer from './primitives/FlowerPetalLayer';
 import AudioControlButton from './primitives/AudioControlButton';
-import PageNavigation from './primitives/PageNavigation';
 import PatrikaBackdrop from './primitives/PatrikaBackdrop';
 
 /** One page of the deck; flags itself as leaving while its exit animation runs. */
@@ -38,16 +37,16 @@ function PageSlide({ variants, direction, label, position, total, children }) {
 }
 
 /**
- * The swipeable right-to-left patrika: a frame that matches the artwork's aspect ratio
- * (full-screen on phones, a framed card on iPad / desktop), page turns, ambient petals,
- * music toggle and accessible page navigation.
+ * The swipeable right-to-left patrika: full-screen on phones (a full-height page on wide
+ * screens, see logic/useStageLayout), page turns, ambient petals and the music toggle.
+ * There is no navigation bar: pages turn by swipe or mouse drag, ← / → and the Enter /
+ * Back-to-start buttons, and every turn is announced to screen readers.
  */
 export default function PatrikaDeck({ patrika }) {
   const { pages, nav, perf, audio, layout, showZones, enterPatrika, restart, invocation, couple, welcome, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
   const pageVariants = useMemo(() => getPageTurnVariants(perf.motionLevel), [perf.motionLevel]);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
-  const labels = useMemo(() => pages.map((p) => p.navLabel), [pages]);
 
   const drag = useDragFollow(perf.motionLevel, ambient.dragFollow);
   const swipe = useSwipeGesture({
@@ -73,29 +72,30 @@ export default function PatrikaDeck({ patrika }) {
     artworkPct: layout.artworkPct,
     motionLevel: perf.motionLevel,
   };
-  const { padding } = layout;
+  const { safe } = layout;
 
   return (
-    <div className="pk-stage" style={{ padding: `${padding.top}px ${padding.right}px ${padding.bottom}px ${padding.left}px` }}>
-      <PatrikaBackdrop image={page.image} enabled={!perf.lowEnd && perf.motionLevel !== 'none'} />
+    <div className="pk-stage">
+      {layout.backdrop && <PatrikaBackdrop image={page.image} enabled={!perf.lowEnd && perf.motionLevel !== 'none'} />}
 
-      {/* The card plus any controls placed outside it, centred together on screen. */}
+      {/* The page (and the music button over it), centred on screen. */}
       <div
         className={`pk-frame-wrap pk-frame-wrap--${layout.mode}`}
         style={{
           width: layout.boxW,
           height: layout.boxH,
-          marginTop: layout.musicPos === 'above' ? layout.bands.music : 0,
-          marginBottom: layout.navPos === 'below' ? layout.bands.nav : 0,
           '--pk-u': `${layout.typeUnit}px`,
           '--pk-art': `${layout.artworkPct}%`,
+          '--pk-safe-top': `${safe.top}px`,
+          '--pk-safe-right': `${safe.right}px`,
         }}
       >
         <section
           ref={frameRef}
           aria-roledescription="carousel"
           aria-label="Wedding patrika"
-          className={`pk-frame ${layout.rounded ? 'pk-frame--card' : ''} ${layout.mode === 'spread' ? 'pk-frame--spread' : ''}`}
+          data-fit={layout.fit}
+          className={`pk-frame ${layout.mode === 'spread' ? 'pk-frame--spread' : ''}`}
         >
           <div className="pk-swipe-surface" {...swipe}>
             <m.div className="absolute inset-0" style={{ x: drag.x }}>
@@ -123,18 +123,6 @@ export default function PatrikaDeck({ patrika }) {
             title={audioTitle}
           />
         </div>
-
-        <PageNavigation
-          labels={labels}
-          index={nav.index}
-          isFirst={nav.isFirst}
-          isLast={nav.isLast}
-          onPrev={nav.goPrev}
-          onNext={nav.goNext}
-          onGoTo={nav.goTo}
-          placement={layout.navPos}
-          compact={layout.navCompact}
-        />
       </div>
 
       <p className="sr-only" aria-live="polite" aria-atomic="true">

@@ -94,8 +94,11 @@ export const ARTWORK = {
  * add `venue` when it differs from the page's `venue`, and `highlight: true` for
  * the page's main ceremony.
  *
- * layers: the artwork's moving parts (3D couple cut-out, lanterns, peacock tails), from
- * constants/artworkLayers.js. Remove the line to show a page's artwork flat.
+ * layers: the artwork's moving parts (3D couple and peacock cut-outs, floating lotuses,
+ * lanterns, swaying flowers and peacock tails), from constants/artworkLayers.js. Remove the
+ * line to show a page's artwork flat.
+ *
+ * disco: true lights the page with disco lights (mirror balls, sweeping coloured beams).
  */
 export const PATRIKA_PAGES = [
   {
@@ -113,6 +116,7 @@ export const PATRIKA_PAGES = [
     kind: 'ceremony',
     navLabel: 'Panchkalyanak Pooja',
     image: omTempleArt,
+    layers: artworkLayers('page-07-om-temple'),
     imageAlt:
       'A white carved temple arch with a golden ॐ medallion at the top and pale gold flowers along its sides; below, the couple in bridal red and cream sit together beside lotuses and a small Nandi figure.',
     title: 'Panchkalyanak Pooja',
@@ -247,6 +251,7 @@ export const PATRIKA_PAGES = [
     navLabel: 'Sangeet Sandhya',
     image: sangeetArt,
     layers: artworkLayers('page-02-sangeet'),
+    disco: true,
     imageAlt:
       'Pastel floral border and golden scalloped arch with “संगीत” written near the top; below, the couple in a teal lehenga and navy bandhgala stand beside domed pavilions with a peacock on the left.',
     title: 'Sangeet Sandhya',
@@ -291,6 +296,7 @@ export const PATRIKA_PAGES = [
     kind: 'closing',
     navLabel: 'With Love',
     image: haldiLotusArt,
+    layers: artworkLayers('page-06-haldi-lotus'),
     imageAlt:
       'Scalloped arch draped with golden-yellow hanging blossoms, distant trees and a lattice railing, turquoise water with floating pink lotuses, and the couple in yellow seated on open lotus blooms.',
     title: 'Awaiting You',

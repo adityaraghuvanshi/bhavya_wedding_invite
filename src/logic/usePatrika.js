@@ -32,7 +32,7 @@ export function usePatrika() {
     timeoutMs: ARTWORK.loaderTimeoutMs,
   });
   usePreloadNeighbours(PAGE_ASSETS, nav.index);
-  const layout = useStageLayout(loader.aspectRatio, PAGES.length);
+  const layout = useStageLayout(loader.aspectRatio);
   const [showZones] = useState(readShowZones);
 
   const { startIfWelcome } = audio;
