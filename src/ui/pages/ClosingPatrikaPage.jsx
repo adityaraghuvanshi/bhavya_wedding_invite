@@ -9,12 +9,12 @@ import OrnamentDivider from '../primitives/OrnamentDivider';
  * Last page: a warm closing invitation (Hindi heading) with “Groom weds Bride” and a
  * sign-off from both families.
  */
-export default function ClosingPatrikaPage({ page, couple, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
+export default function ClosingPatrikaPage({ page, couple, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel, focus }) {
   const [first, second] = couple.order.map((who) => couple[who].name);
 
   return (
     <>
-      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} layers={page.layers} motionLevel={motionLevel} />
+      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel} />
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">
         <m.h2 variants={reveal.item} data-page-heading tabIndex={-1} lang="hi" className="flex flex-col items-center rounded-lg px-2">
           <PatrikaText as="span" variant="eventTitleHindi">

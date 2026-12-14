@@ -5,6 +5,8 @@ import PatrikaTextZone from '../primitives/PatrikaTextZone';
 import PatrikaText from '../primitives/PatrikaText';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 import DiscoLights from '../primitives/LazyDiscoLights';
+import LiveTag from '../primitives/LiveTag';
+import { itemKey } from '../../logic/eventTimeline';
 
 const PinIcon = () => (
   <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" fill="currentColor" className="inline-block shrink-0 align-[-0.125em]">
@@ -16,11 +18,20 @@ const PinIcon = () => (
  * Reusable renderer for every ceremony page: Hindi title, then a day-by-day schedule
  * (time · ceremony · venue), all inside the page's textZone so the artwork's own
  * title, couple illustration and motifs stay uncovered.
+ *
+ * On the wedding days (IST, from `live`): the date is tagged "Today" or "Tomorrow", and
+ * today's items are marked: the one happening now highlighted with a "Now" tag, the next
+ * one "Up next", and those already over softly dimmed.
  */
-export default function CeremonyPatrikaPage({ page, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
+export default function CeremonyPatrikaPage({ page, live, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel, focus }) {
+  const dayTag = (date) => (date === live?.today ? 'today' : date === live?.tomorrow ? 'tomorrow' : null);
+  const itemStatus = (date, item) => live?.status.get(itemKey(date, item)) ?? null;
+  // Only "now" and "next" get a tag; "done" is shown by dimming alone.
+  const itemTag = (status) => (status === 'now' || status === 'next' ? status : null);
+
   return (
     <>
-      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} layers={page.layers} motionLevel={motionLevel}>
+      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel}>
         {page.disco && <DiscoLights motionLevel={motionLevel} />}
       </PatrikaArtwork>
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">
@@ -50,22 +61,35 @@ export default function CeremonyPatrikaPage({ page, reveal, flicker, showZones, 
           <m.div key={day.date} variants={reveal.item} className="flex w-full flex-col items-center gap-[calc(var(--pk-s)*1.6)] not-first-of-type:mt-[calc(var(--pk-s)*2.5)]">
             <PatrikaText as="h3" variant="scheduleDate">
               <time dateTime={day.date}>{day.dateLabel}</time>
+              <LiveTag kind={dayTag(day.date)} />
             </PatrikaText>
             {day.timeOnly ? (
-              <PatrikaText variant="scheduleNameHighlight">
+              <PatrikaText
+                variant="scheduleNameHighlight"
+                className="pk-sched-row px-[0.3em]"
+                data-status={itemStatus(day.date, day.items[0]) ?? undefined}
+                aria-current={itemStatus(day.date, day.items[0]) === 'now' ? 'time' : undefined}
+              >
                 <span className="sr-only">{day.items[0].name} at </span>
                 {day.items[0].time}
+                <LiveTag kind={itemTag(itemStatus(day.date, day.items[0]))} />
               </PatrikaText>
             ) : (
             <ul className="grid max-w-full grid-cols-[auto_minmax(0,auto)] gap-x-[calc(var(--pk-s)*3)] gap-y-[calc(var(--pk-s)*1.6)] text-left">
               {day.items.map((item) => (
-                <li key={`${item.time}-${item.name}`} className="col-span-2 grid grid-cols-subgrid items-baseline">
+                <li
+                  key={`${item.time}-${item.name}`}
+                  className="pk-sched-row col-span-2 grid grid-cols-subgrid items-baseline"
+                  data-status={itemStatus(day.date, item) ?? undefined}
+                  aria-current={itemStatus(day.date, item) === 'now' ? 'time' : undefined}
+                >
                   <PatrikaText as="span" variant="scheduleTime" className="text-right">
                     {item.time}
                   </PatrikaText>
                   <span className="flex flex-col">
                     <PatrikaText as="span" variant={item.highlight ? 'scheduleNameHighlight' : 'scheduleName'}>
                       {item.name}
+                      <LiveTag kind={itemTag(itemStatus(day.date, item))} />
                     </PatrikaText>
                     {item.venue && (
                       <PatrikaText as="span" variant="scheduleVenue">

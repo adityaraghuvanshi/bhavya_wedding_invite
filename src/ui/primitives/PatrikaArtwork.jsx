@@ -62,9 +62,12 @@ function ArtworkLayer({ item }) {
  * Until the picture has downloaded, `preview` (a tiny blurred copy, inlined) stands in for it,
  * so a page never appears empty; the picture then fades in over it.
  *
+ * On phones the artwork is wider than the screen: `focus` (0 left … 0.5 centre … 1 right,
+ * from logic/coverFocus) slides the crop so the couple is never cut off.
+ *
  * `children` are drawn over the artwork, in the same box (e.g. the Sangeet disco lights).
  */
-export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, preview = null, layers = null, motionLevel = 'full', children = null }) {
+export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, preview = null, layers = null, motionLevel = 'full', children = null }) {
   const ready = useImagesReady(layers ? layerImages(layers) : null);
   const flatRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
@@ -76,7 +79,7 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
   }, []);
 
   return (
-    <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%` }} data-loaded={loaded || undefined}>
+    <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%`, '--pk-focus': focus }} data-loaded={loaded || undefined}>
       {preview && <div aria-hidden="true" className="pk-art__preview" style={{ backgroundImage: `url("${preview}")` }} />}
       <img
         ref={flatRef}

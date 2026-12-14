@@ -50,6 +50,15 @@ export const WELCOME = {
   message: 'We joyfully welcome you to our wedding.',
 };
 
+/* ─────────────────────────────── Event times ─────────────────────────────── */
+// Every schedule time below is India Standard Time (IST), wherever the guest opens the link.
+// On a wedding day the patrika opens on the page of the occasion happening now (or next),
+// tags "Today" / "Tomorrow" on the dates, and marks today's items "Now" / "Up next".
+export const EVENT_TIME = {
+  /** How long an item lasts when its time has no end and the next item starts much later. */
+  defaultDurationMin: 120,
+};
+
 /* ─────────────────────────────── Music ─────────────────────────────── */
 // Any file dropped into src/assets/audio/ is picked up automatically (mp3 preferred).
 // If the folder is empty or the file fails to load, the music control hides itself.
@@ -86,13 +95,19 @@ export const ARTWORK = {
  * schedule: one entry per day. `date` is ISO (YYYY-MM-DD); the weekday and
  * "22 January 2027" label are generated from it. Each item has a time and name;
  * add `venue` when it differs from the page's `venue`, and `highlight: true` for
- * the page's main ceremony.
+ * the page's main ceremony. Times are IST. Give a range ("7:00–8:30 AM") or
+ * `ends: '11:30 PM'` when an item's end matters for the live "Now" marker; otherwise it
+ * runs until the next item that day starts (at most EVENT_TIME.defaultDurationMin).
  *
  * layers: the artwork's moving parts (3D couple and peacock cut-outs, floating lotuses,
  * lanterns, swaying flowers and peacock tails), from constants/artworkLayers.js. Remove the
  * line to show a page's artwork flat.
  *
  * disco: true lights the page with disco lights (sweeping coloured beams, sparkles).
+ *
+ * cropFocus: phones show the artwork a little cropped at the sides; by default the crop
+ * slides to keep the couple whole (see logic/coverFocus.js). Set 0 (keep the left edge),
+ * 0.5 (centred) or 1 (keep the right edge) to fix it for a page.
  */
 export const PATRIKA_PAGES = [
   {
@@ -111,6 +126,9 @@ export const PATRIKA_PAGES = [
     navLabel: 'Panchkalyanak Pooja',
     image: omTempleArt,
     layers: artworkLayers('page-07-om-temple'),
+    // Phones crop this page centred: the couple's faces are well inside, only the sari
+    // reaches the edge, and the ॐ medallion stays centred above the title.
+    cropFocus: 0.5,
     imageAlt:
       'A white carved temple arch with a golden ॐ medallion at the top and pale gold flowers along its sides; below, the couple in bridal red and cream sit together beside lotuses and a small Nandi figure.',
     title: 'Panchkalyanak Pooja',

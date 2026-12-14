@@ -15,6 +15,7 @@ import AudioControlButton from './primitives/AudioControlButton';
 import PatrikaBackdrop from './primitives/PatrikaBackdrop';
 import NextPageHint from './primitives/NextPageHint';
 import { loadDiscoLights } from './primitives/discoLightsLoader';
+import { coverFocus } from '../logic/coverFocus';
 
 /** One page of the deck; flags itself as leaving while its exit animation runs. */
 function PageSlide({ variants, direction, label, position, total, children }) {
@@ -23,7 +24,7 @@ function PageSlide({ variants, direction, label, position, total, children }) {
     <m.div
       className="pk-page"
       custom={direction}
-      variants={variants}
+      variants={variants.page}
       initial="enter"
       animate="center"
       exit="exit"
@@ -34,6 +35,8 @@ function PageSlide({ variants, direction, label, position, total, children }) {
       data-page-active={isPresent}
     >
       {children}
+      {/* Darkens this page while another page covers it during a turn. */}
+      <m.div aria-hidden="true" className="pk-page__scrim" custom={direction} variants={variants.scrim} />
     </m.div>
   );
 }
@@ -45,7 +48,7 @@ function PageSlide({ variants, direction, label, position, total, children }) {
  * and a subtle next-page arrow; every turn is announced to screen readers.
  */
 export default function PatrikaDeck({ patrika }) {
-  const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, audioTitle } = patrika;
+  const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
   const pageVariants = useMemo(() => getPageTurnVariants(perf.motionLevel), [perf.motionLevel]);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
@@ -78,13 +81,15 @@ export default function PatrikaDeck({ patrika }) {
     layoutZone: layout.spreadZone,
     artworkPct: layout.artworkPct,
     motionLevel: perf.motionLevel,
+    // Phones: where to crop this page's artwork so its couple stays whole.
+    focus: layout.fit === 'cover' && page.cropFocus != null ? page.cropFocus : coverFocus(page.subject, layout, page.aspect ?? patrika.loader.aspectRatio),
   };
   const { safe } = layout;
 
   return (
     <div className="pk-stage">
       {layout.backdrop && (
-        <PatrikaBackdrop image={page.image} paper={page.kind === 'welcome'} enabled={!perf.lowEnd && perf.motionLevel !== 'none'} />
+        <PatrikaBackdrop image={page.kind === 'welcome' ? page.image : (page.preview ?? page.image)} paper={page.kind === 'welcome'} enabled={!perf.lowEnd && perf.motionLevel !== 'none'} />
       )}
 
       {/* The page (and the music button over it), centred on screen. */}
@@ -111,9 +116,9 @@ export default function PatrikaDeck({ patrika }) {
               <AnimatePresence initial={false} custom={nav.direction}>
                 <PageSlide key={page.id} variants={pageVariants} direction={nav.direction} label={page.navLabel} position={nav.index + 1} total={pages.length}>
                   {page.kind === 'welcome' && (
-                    <WelcomeFirstPage page={page} invocation={invocation} couple={couple} welcome={welcome} {...shared} />
+                    <WelcomeFirstPage page={page} invocation={invocation} couple={couple} welcome={welcome} live={live} onGoTo={nav.goTo} {...shared} />
                   )}
-                  {page.kind === 'ceremony' && <CeremonyPatrikaPage page={page} {...shared} />}
+                  {page.kind === 'ceremony' && <CeremonyPatrikaPage page={page} live={live} {...shared} />}
                   {page.kind === 'closing' && <ClosingPatrikaPage page={page} couple={couple} {...shared} />}
                 </PageSlide>
               </AnimatePresence>

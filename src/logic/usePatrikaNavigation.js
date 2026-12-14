@@ -8,15 +8,47 @@ import { useCallback, useEffect, useState } from 'react';
  * Inputs: the edge arrows (NextPageHint), swipe (useSwipeGesture),
  * keyboard (ArrowRight/PageDown = next, ArrowLeft/PageUp = previous, Home/End),
  * and the URL hash (#page-3) so any page can be deep-linked.
+ *
+ * Without a page in the link, the patrika opens on `fallbackIndex` (on wedding days, the
+ * page of the occasion happening today; see eventTimeline.js). The hash this hook writes
+ * itself as guests turn pages is remembered with the day it was written: reopened on a
+ * later day (a tab the phone kept), it is ignored so the guest lands on that day's page.
+ * A hash in a shared link (#page-4) is always honoured.
  */
 const HASH_PATTERN = /^#page-(\d+)$/;
+const OWN_HASH_KEY = 'pk-own-hash';
+
+function readOwnHash() {
+  try {
+    return JSON.parse(localStorage.getItem(OWN_HASH_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+function rememberOwnHash(hash, day) {
+  try {
+    localStorage.setItem(OWN_HASH_KEY, JSON.stringify({ hash, day }));
+  } catch {
+    /* storage unavailable: the hash is simply honoured next time */
+  }
+}
 
 export const clampIndex = (value, pageCount) => Math.min(Math.max(value, 0), pageCount - 1);
 
 function readIndexFromHash(pageCount) {
-  if (typeof window === 'undefined') return 0;
+  if (typeof window === 'undefined') return null;
   const match = window.location.hash.match(HASH_PATTERN);
-  return match ? clampIndex(Number(match[1]) - 1, pageCount) : 0;
+  return match ? clampIndex(Number(match[1]) - 1, pageCount) : null;
+}
+
+/** The page to open on: the link's page, unless it is our own hash from an earlier day. */
+function readInitialIndex(pageCount, fallbackIndex, today) {
+  const fromHash = readIndexFromHash(pageCount);
+  if (fromHash === null) return clampIndex(fallbackIndex, pageCount);
+  const own = readOwnHash();
+  const stale = own && own.hash === window.location.hash && today && own.day !== today;
+  return stale ? clampIndex(fallbackIndex, pageCount) : fromHash;
 }
 
 function isEditableTarget(target) {
@@ -24,8 +56,8 @@ function isEditableTarget(target) {
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-export function usePatrikaNavigation({ pageCount, labels = [] }) {
-  const [state, setState] = useState(() => ({ index: readIndexFromHash(pageCount), direction: 0 }));
+export function usePatrikaNavigation({ pageCount, labels = [], fallbackIndex = 0, today = '' }) {
+  const [state, setState] = useState(() => ({ index: readInitialIndex(pageCount, fallbackIndex, today), direction: 0 }));
   const { index, direction } = state;
 
   const goTo = useCallback(
@@ -80,13 +112,15 @@ export function usePatrikaNavigation({ pageCount, labels = [] }) {
     const url = new URL(window.location.href);
     url.hash = index === 0 ? '' : `page-${index + 1}`;
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
-  }, [index]);
+    if (url.hash) rememberOwnHash(url.hash, today);
+  }, [index, today]);
 
   // Follow manual hash edits / in-page links like <a href="#page-4">; other hashes
   // are not page links and are ignored.
   useEffect(() => {
     const onHashChange = () => {
-      if (HASH_PATTERN.test(window.location.hash)) goTo(readIndexFromHash(pageCount));
+      const fromHash = readIndexFromHash(pageCount);
+      if (fromHash !== null) goTo(fromHash);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);

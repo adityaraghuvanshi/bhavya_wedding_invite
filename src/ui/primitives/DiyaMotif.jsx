@@ -1,36 +1,24 @@
 import { useId } from 'react';
-import { m } from 'motion/react';
 import { colors } from '../../constants/theme';
-import { diyaFlameVariants, diyaGlowVariants } from '../../animations/motifVariants';
 
 /**
  * A clay diya with a living flame. Built from HTML layers so the glow and flame animate
- * on the compositor (opacity + scale only). Decorative: hidden from assistive tech.
+ * on the compositor: plain CSS keyframes (opacity + scale only, see .pk-diya in index.css),
+ * so they never cost the page any script work. Decorative: hidden from assistive tech.
  */
 export default function DiyaMotif({ size = '2.5rem', flicker = true, className = '' }) {
   const clayId = useId();
   const flameId = useId();
-  const state = flicker ? 'flicker' : 'still';
-
   return (
-    <span aria-hidden="true" className={`relative inline-block shrink-0 ${className}`} style={{ width: size, height: size }}>
-      <m.span
-        className="absolute rounded-full"
+    <span aria-hidden="true" className={`pk-diya relative inline-block shrink-0 ${className}`} data-flicker={flicker || undefined} style={{ width: size, height: size }}>
+      <span
+        className="pk-diya__glow absolute rounded-full"
         style={{
           inset: '-30% -40% 10% -40%',
           background: `radial-gradient(circle at 50% 55%, ${colors.diyaGlow} 0%, ${colors.diyaGlowEdge} 68%)`,
         }}
-        variants={diyaGlowVariants}
-        initial="still"
-        animate={state}
       />
-      <m.span
-        className="absolute block"
-        style={{ left: '39%', width: '22%', top: '6%', height: '50%', transformOrigin: '50% 100%' }}
-        variants={diyaFlameVariants}
-        initial="still"
-        animate={state}
-      >
+      <span className="pk-diya__flame absolute block" style={{ left: '39%', width: '22%', top: '6%', height: '50%', transformOrigin: '50% 100%' }}>
         <svg viewBox="0 0 20 40" className="block h-full w-full" focusable="false">
           <defs>
             <linearGradient id={flameId} x1="0" y1="1" x2="0" y2="0">
@@ -42,7 +30,7 @@ export default function DiyaMotif({ size = '2.5rem', flicker = true, className =
           <path d="M10 13 C12.5 19 15 24 14 30 C13 35 11.5 37 10 37 C8.5 37 7 35 6 30 C5 24 7.5 19 10 13 Z" fill={colors.flameInner} />
           <ellipse cx="10" cy="32" rx="2.6" ry="4" fill={colors.flameCore} />
         </svg>
-      </m.span>
+      </span>
       <svg viewBox="0 0 64 32" className="absolute bottom-0 left-0 block w-full" style={{ height: '50%' }} focusable="false">
         <defs>
           <linearGradient id={clayId} x1="0" y1="0" x2="0" y2="1">

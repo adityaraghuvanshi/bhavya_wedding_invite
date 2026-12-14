@@ -27,6 +27,11 @@ export const colors = {
   backdropText: '#FBE9D0',
   loaderSurface: '#FFF3E2',
 
+  // Live schedule (wedding days): today's occasion highlighted, tags
+  liveWash: 'rgba(233, 199, 123, 0.34)', // soft gold behind the occasion happening now
+  liveTagWash: 'rgba(233, 199, 123, 0.45)', // "Today" / "Tomorrow" tag
+  liveDot: '#D9480F', //                       the pulsing dot in the "Now" tag
+
   // Focus & state
   focusRing: '#3D0C16',
   focusRingHalo: '#FFF8EC',
@@ -105,6 +110,7 @@ export const fontSizes = {
   small: fluid('0.875rem', 3.5, '1.125rem'),
   scheduleDate: fluid('0.875rem', 3.7, '1.25rem'),
   scheduleHighlight: fluid('0.9375rem', 4, '1.375rem'),
+  liveTag: fluid('0.625rem', 2.6, '0.8125rem'), //  "Now" / "Up next" / "Today" tags
   // Controls & loader: fixed, never shrunk by auto-fit.
   ui: '0.875rem',
   uiLarge: '1rem',
@@ -278,6 +284,15 @@ export const textStyles = {
     fontStyle: 'italic',
     color: colors.ink,
     lineHeight: lineHeights.tight,
+  },
+  liveTag: {
+    fontFamily: fontFamilies.body,
+    fontSize: fontSizes.liveTag,
+    fontWeight: fontWeights.semibold,
+    lineHeight: 1,
+    letterSpacing: '0.08em',
+    textTransform: 'uppercase',
+    whiteSpace: 'nowrap',
   },
   small: {
     fontFamily: fontFamilies.body,

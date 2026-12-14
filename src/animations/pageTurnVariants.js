@@ -16,21 +16,36 @@ export function getPageTurnVariants(level) {
   if (level === 'none') {
     const transition = { duration: DURATION.fade, ease: 'linear' };
     return {
-      enter: { opacity: 0 },
-      center: { opacity: 1, transition },
-      exit: { opacity: 0, transition },
+      page: {
+        enter: { opacity: 0 },
+        center: { opacity: 1, transition },
+        exit: { opacity: 0, transition },
+      },
+      scrim: { enter: { opacity: 0 }, center: { opacity: 0 }, exit: { opacity: 0 } },
     };
   }
 
+  // Only `transform` (as one string) and `opacity` are animated: motion hands those to the
+  // browser's compositor, so the turn stays smooth even while the new page is being set up.
+  // The page underneath is not faded (that would make the browser re-composite the whole
+  // page every frame); a plain dark scrim over it fades in instead.
   const lite = level === 'lite';
   const transition = { duration: lite ? DURATION.pageTurnLite : DURATION.pageTurn, ease: EASE.patrika };
-  const under = { x: UNDER_OFFSET, scale: lite ? 1 : 0.95, opacity: lite ? 0.85 : 0.55, zIndex: 0 };
-  const onTop = { x: '100%', scale: 1, opacity: 1, zIndex: 2 };
+  const under = { transform: `translateX(${UNDER_OFFSET}) scale(${lite ? 1 : 0.95})`, zIndex: 0 };
+  const onTop = { transform: 'translateX(100%) scale(1)', zIndex: 2 };
+  const dim = lite ? 0.15 : 0.45;
 
   return {
-    enter: (direction) => (direction >= 0 ? onTop : under),
-    center: { x: 0, scale: 1, opacity: 1, transition },
-    exit: (direction) => ({ ...(direction >= 0 ? under : onTop), transition }),
+    page: {
+      enter: (direction) => (direction >= 0 ? onTop : under),
+      center: { transform: 'translateX(0%) scale(1)', transition },
+      exit: (direction) => ({ ...(direction >= 0 ? under : onTop), transition }),
+    },
+    scrim: {
+      enter: (direction) => ({ opacity: direction >= 0 ? 0 : dim }),
+      center: { opacity: 0, transition },
+      exit: (direction) => ({ opacity: direction >= 0 ? dim : 0, transition }),
+    },
   };
 }
 

@@ -13,7 +13,7 @@ export default function AudioControlButton({ isAvailable, isPlaying, isBlocked, 
     <div className="flex items-center gap-2">
       {isBlocked && (
         <span role="status" className="pk-chip" style={textStyles.ui}>
-          Tap to play music
+          Tap anywhere for music
         </span>
       )}
       <button type="button" className="pk-control" onClick={onToggle} aria-pressed={isPlaying} aria-label={title} title={actionHint}>

@@ -5,18 +5,22 @@ import PatrikaTextZone from '../primitives/PatrikaTextZone';
 import PatrikaText from '../primitives/PatrikaText';
 import DiyaMotif from '../primitives/DiyaMotif';
 import OrnamentDivider from '../primitives/OrnamentDivider';
+import LiveTag from '../primitives/LiveTag';
 
 /**
  * Page 0 — the landing patrika: a small जय जिनेन्द्र at the top, then "Groom weds Bride",
  * one line of welcome and the dates, centred in the open space below. There is no button:
  * the edge arrow, a swipe or the arrow keys turn the page, and leaving it starts the music.
+ *
+ * On a wedding day (IST) it also offers a button to that day's occasion: the one happening
+ * now, else the next one today, else today's last (`live.focus`).
  */
-export default function WelcomeFirstPage({ page, invocation, couple, welcome, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
+export default function WelcomeFirstPage({ page, invocation, couple, welcome, live, onGoTo, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel, focus }) {
   const [first, second] = couple.order.map((who) => couple[who].name);
 
   return (
     <>
-      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} layers={page.layers} motionLevel={motionLevel} />
+      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel} />
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} fill>
         <m.div variants={reveal.item} className="flex items-center justify-center gap-[calc(var(--pk-s)*1.2)]">
           <DiyaMotif size={motifSizes.diyaSmall} flicker={flicker} />
@@ -51,6 +55,19 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, re
                 </span>
               ))}
             </PatrikaText>
+          )}
+
+          {live?.focus && (
+            <m.button type="button" variants={reveal.item} className="pk-today-link mt-[calc(var(--pk-s)*1.6)]" style={textStyles.detailStrong} onClick={() => onGoTo(live.focus.entry.pageIndex)}>
+              <LiveTag kind={live.focus.status === 'done' ? 'today' : live.focus.status} />
+              <span>
+                {live.focus.status === 'done' ? 'Today: ' : ''}
+                {live.focus.entry.name} · {live.focus.entry.time}
+              </span>
+              <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h13M13 6l6 6-6 6" />
+              </svg>
+            </m.button>
           )}
         </div>
       </PatrikaTextZone>

@@ -62,6 +62,7 @@ export function usePatrikaLoader({ firstImage, fallbackAspectRatio, timeoutMs })
 export function usePreloadNeighbours(images, index) {
   useEffect(() => {
     const neighbours = [images[index + 1], images[index - 1]].filter(Boolean).flat();
-    neighbours.forEach(startImage);
+    // Fetch and decode ahead: the picture is ready to draw the moment the page turns in.
+    neighbours.forEach((source) => startImage(source).decode?.().catch(() => {}));
   }, [images, index]);
 }

@@ -55,7 +55,9 @@
     height: 100%;
     object-fit: cover;
     transform: scale(1.15);
-    filter: blur(28px) saturate(1.1) brightness(0.55);
+    /* Drawn from the page's tiny preview (already soft), so a light blur is enough: a large
+       blur over a full-size picture is costly to redraw as pages change. */
+    filter: blur(12px) saturate(1.1) brightness(0.55);
   }
 
   /* First page: its own paper, stretched and softened, fills the screen around it. */
@@ -113,7 +115,15 @@
     background: var(--pk-color-parchment);
     box-shadow: var(--pk-shadow-page-edge);
     will-change: transform;
-    backface-visibility: hidden;
+  }
+
+  .pk-page__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: var(--pk-color-backdrop-top);
+    opacity: 0;
+    pointer-events: none;
   }
 
   /* ── Layered artwork: 3D couples & peacocks, lotuses, lanterns, tails ── */
@@ -134,6 +144,7 @@
 
   [data-fit='cover'] .pk-art__flat {
     object-fit: cover;
+    object-position: calc(var(--pk-focus, 0.5) * 100%) 50%;
   }
 
   /* Until the picture arrives: its tiny blurred preview, then the picture fades in over it. */
@@ -156,6 +167,7 @@
 
   [data-fit='cover'] .pk-art__preview {
     background-size: cover;
+    background-position: calc(var(--pk-focus, 0.5) * 100%) 50%;
   }
 
   /* Hidden (not drawn) once the picture has faded in. */
@@ -168,11 +180,12 @@
     --pk-fit-w: min(100cqw, 100cqh * var(--pk-art-ar));
     --pk-fit-h: min(100cqh, 100cqw / var(--pk-art-ar));
     position: absolute;
-    left: 50%;
+    /* Centred, or slid by --pk-focus so a cropped page keeps its couple in view. */
+    left: calc((100cqw - var(--pk-fit-w)) * var(--pk-focus, 0.5));
     top: 50%;
     width: var(--pk-fit-w);
     height: var(--pk-fit-h);
-    translate: -50% -50%;
+    translate: 0 -50%;
     perspective: calc(var(--pk-u, 4px) * 180);
     opacity: 0;
     transition: opacity 0.25s ease-out;
@@ -230,7 +243,6 @@
     height: 100%;
     max-width: none;
     transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
-    backface-visibility: hidden;
   }
 
   .pk-pop__shadow {
@@ -249,13 +261,25 @@
     filter: drop-shadow(0 0 calc(var(--pk-u, 4px) * 0.35) var(--pk-color-pop-edge));
   }
 
-  /* Masked to the figure's own outline, so only the figure catches the light. */
+  /* Masked to the figure's own outline, so only the figure catches the light. The band of
+     light is a wide strip that slides across (a transform: never repainted per frame). */
   .pk-pop__sheen {
+    overflow: hidden;
     -webkit-mask: var(--pk-pop-src) center / 100% 100% no-repeat;
     mask: var(--pk-pop-src) center / 100% 100% no-repeat;
-    background: linear-gradient(105deg, transparent 38%, var(--pk-color-pop-sheen) 50%, transparent 62%) 120% 0 / 300% 100% no-repeat;
     mix-blend-mode: soft-light;
     opacity: 0;
+  }
+
+  .pk-pop__sheen::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 300%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent 38%, var(--pk-color-pop-sheen) 50%, transparent 62%);
+    transform: translateX(-80%);
   }
 
   .pk-pop--peacock .pk-pop__shadow {
@@ -280,6 +304,9 @@
 
   [data-ready][data-motion='full'] .pk-pop__sheen {
     opacity: 1;
+  }
+
+  [data-ready][data-motion='full'] .pk-pop__sheen::before {
     animation: pk-pop-sheen var(--pk-pop-dur, 8s) ease-in-out calc(1.2s + var(--pk-pop-delay, 0s)) infinite;
   }
 
@@ -319,6 +346,17 @@
     inset: 0;
     overflow: hidden;
     pointer-events: none;
+    /* The lights come on once the page has turned in, and go off as it turns away: never
+       carried along during a page turn (the most expensive thing on the page to move). */
+    animation: pk-disco-on 0.7s ease-out 0.55s both;
+  }
+
+  [data-page-active='false'] .pk-disco {
+    animation: pk-disco-off 0.18s ease-in both;
+  }
+
+  [data-page-active='false'] .pk-disco * {
+    animation-play-state: paused;
   }
 
   /* A faint dusk at the edges, so the coloured light reads as light on the pale page. */
@@ -379,7 +417,6 @@
     background: conic-gradient(from 173deg at 50% 0, transparent 0deg, var(--c) 4.5deg, var(--c) 9.5deg, transparent 14deg);
     -webkit-mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
     mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
-    will-change: rotate;
   }
 
   .pk-disco[data-motion='lite'] .pk-disco__beam {
@@ -489,6 +526,102 @@
 
   .pk-next-hint:hover {
     opacity: 1;
+  }
+
+  /* Diya: the glow breathes and the flame flickers (opacity + scale only). */
+  .pk-diya__glow {
+    opacity: 0.7;
+  }
+
+  .pk-diya[data-flicker] .pk-diya__glow {
+    animation: pk-diya-glow 2.7s ease-in-out infinite;
+  }
+
+  .pk-diya[data-flicker] .pk-diya__flame {
+    animation: pk-diya-flame 1.9s ease-in-out infinite;
+  }
+
+  /* Petals: each falls the full height of the page (its wrapper is page-tall), swaying and
+     spinning on the way down. */
+  .pk-petal {
+    animation: pk-petal-fall var(--dur) linear var(--delay) infinite;
+  }
+
+  .pk-petal__leaf {
+    animation:
+      pk-petal-sway calc(var(--dur) / 3) ease-in-out var(--delay) infinite,
+      pk-petal-spin var(--dur) linear var(--delay) infinite;
+  }
+
+  /* Live schedule (wedding days, IST): tags and today's rows. */
+  .pk-live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin-inline-start: 0.55em;
+    padding: 0.32em 0.6em 0.28em;
+    border-radius: 9999px;
+    vertical-align: 0.18em;
+    text-shadow: none;
+  }
+
+  .pk-live-tag--now {
+    background: var(--pk-color-maroon);
+    color: var(--pk-color-parchment);
+  }
+
+  .pk-live-tag--next {
+    border: 1px solid var(--pk-color-gold);
+    color: var(--pk-color-gold-deep);
+  }
+
+  .pk-live-tag--today,
+  .pk-live-tag--tomorrow {
+    background: var(--pk-color-live-tag-wash);
+    color: var(--pk-color-maroon);
+  }
+
+  .pk-live-tag__dot {
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 9999px;
+    background: var(--pk-color-live-dot);
+    box-shadow: 0 0 0 0 var(--pk-color-live-dot);
+    animation: pk-live-pulse 1.8s ease-out infinite;
+  }
+
+  .pk-sched-row[data-status='now'] {
+    border-radius: 0.5em;
+    background: var(--pk-color-live-wash);
+    box-shadow: 0 0 0 0.4em var(--pk-color-live-wash);
+  }
+
+  .pk-sched-row[data-status='done'] {
+    opacity: 0.55;
+  }
+
+  /* Welcome page on wedding days: a button to today's occasion. */
+  .pk-today-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    min-height: var(--pk-control-size);
+    padding: 0.45em 1.1em;
+    border-radius: 9999px;
+    border: 1px solid var(--pk-color-control-border);
+    background: var(--pk-color-control-surface);
+    box-shadow: var(--pk-shadow-control);
+    color: var(--pk-color-maroon);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .pk-today-link:hover {
+    background: var(--pk-color-control-surface-hover);
+  }
+
+  .pk-today-link .pk-live-tag {
+    margin-inline-start: 0;
   }
 
   .pk-control {
@@ -615,13 +748,13 @@
 @keyframes pk-pop-sheen {
   0%,
   100% {
-    background-position: 75% 0;
+    transform: translateX(-50%);
   }
   30% {
-    background-position: 30% 0;
+    transform: translateX(-20%);
   }
   70% {
-    background-position: 70% 0;
+    transform: translateX(-46.67%);
   }
 }
 
@@ -677,6 +810,87 @@
 }
 
 /* The next-page arrow drifts right and fades, then returns. */
+@keyframes pk-diya-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  25% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.02);
+  }
+  75% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes pk-diya-flame {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+  25% {
+    opacity: 0.88;
+    transform: scale(0.93, 1.12);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04, 0.95);
+  }
+  75% {
+    opacity: 0.93;
+    transform: scale(0.97, 1.07);
+  }
+}
+
+@keyframes pk-petal-fall {
+  from {
+    transform: translateY(0%);
+  }
+  to {
+    transform: translateY(112%);
+  }
+}
+
+@keyframes pk-petal-sway {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  33% {
+    translate: var(--sway) 0;
+  }
+  66% {
+    translate: calc(var(--sway) * -0.6) 0;
+  }
+}
+
+@keyframes pk-petal-spin {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: var(--spin);
+  }
+}
+
+@keyframes pk-live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--pk-color-live-dot);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.5em transparent;
+  }
+}
+
 @keyframes pk-prev-drift {
   0%,
   100% {
@@ -702,6 +916,24 @@
 }
 
 /* ── Disco keyframes ── */
+@keyframes pk-disco-on {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pk-disco-off {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes pk-disco-sweep {
   from {
     rotate: var(--from);
@@ -752,6 +984,13 @@
 
   .pk-art__flat {
     transition: none;
+  }
+
+  .pk-live-tag__dot,
+  .pk-diya__glow,
+  .pk-diya__flame,
+  .pk-disco {
+    animation: none !important;
   }
 
   /* Still layered and lifted (it keeps its depth), but nothing moves. The disco lights

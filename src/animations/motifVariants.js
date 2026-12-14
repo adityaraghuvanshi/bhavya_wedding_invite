@@ -1,25 +1,7 @@
 import { DURATION, EASE } from './motionConfig';
 
 /* ───────────────────────────── Diya ───────────────────────────── */
-// Flame flickers with scale + opacity only; transform-origin sits at the wick.
-export const diyaFlameVariants = {
-  still: { scaleX: 1, scaleY: 1, opacity: 1 },
-  flicker: {
-    scaleX: [1, 0.93, 1.04, 0.97, 1],
-    scaleY: [1, 1.12, 0.95, 1.07, 1],
-    opacity: [1, 0.88, 1, 0.93, 1],
-    transition: { duration: 1.9, repeat: Infinity, ease: 'easeInOut' },
-  },
-};
-
-export const diyaGlowVariants = {
-  still: { opacity: 0.7, scale: 1 },
-  flicker: {
-    opacity: [0.55, 0.85, 0.62, 0.8, 0.55],
-    scale: [1, 1.08, 1.02, 1.06, 1],
-    transition: { duration: 2.7, repeat: Infinity, ease: 'easeInOut' },
-  },
-};
+// Diya flame and glow flicker: CSS keyframes in index.css (.pk-diya), compositor-only.
 
 /* ───────────────────────── Text reveal ───────────────────────── */
 export function getTextRevealContainer(ambient) {
@@ -31,8 +13,9 @@ export function getTextRevealContainer(ambient) {
 
 export function getTextRevealItem(ambient) {
   return {
-    hidden: { opacity: 0, y: ambient.textRise },
-    visible: { opacity: 1, y: 0, transition: { duration: ambient.reveal, ease: EASE.patrika } },
+    // A full `transform` string (not `y`), so the rise runs on the compositor.
+    hidden: { opacity: 0, transform: `translateY(${ambient.textRise}px)` },
+    visible: { opacity: 1, transform: 'translateY(0px)', transition: { duration: ambient.reveal, ease: EASE.patrika } },
   };
 }
 
@@ -65,30 +48,7 @@ export function buildPetals(count, paletteSize, seed = 1729) {
   });
 }
 
-/** Outer wrapper: falls the full height of the frame (its own height = frame height). */
-export function getPetalFall(petal) {
-  return {
-    initial: { y: '0%' },
-    animate: {
-      y: ['0%', '112%'],
-      transition: { duration: petal.duration, delay: petal.delay, repeat: Infinity, ease: 'linear' },
-    },
-  };
-}
-
-/** Inner petal: sways side to side and spins gently while falling. */
-export function getPetalSway(petal) {
-  return {
-    animate: {
-      x: [0, petal.sway, -petal.sway * 0.6, 0],
-      rotate: [0, petal.spin * 0.5, petal.spin],
-      transition: {
-        x: { duration: petal.duration / 3, delay: petal.delay, repeat: Infinity, ease: 'easeInOut' },
-        rotate: { duration: petal.duration, delay: petal.delay, repeat: Infinity, ease: 'linear' },
-      },
-    },
-  };
-}
+// Their fall, sway and spin: CSS keyframes in index.css (.pk-petal), compositor-only.
 
 /* ─────────────────────── Loader & backdrop ─────────────────────── */
 export const loaderVariants = {
