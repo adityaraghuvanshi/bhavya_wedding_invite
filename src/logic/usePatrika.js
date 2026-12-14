@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ARTWORK, AUDIO_CONFIG, COUPLE, INVOCATION, PATRIKA_PAGES, WELCOME } from '../constants/weddingData';
 import { layerImages } from '../constants/artworkLayers';
 import { useAudioPlayer } from './useAudioPlayer';
@@ -43,14 +43,29 @@ export function usePatrika() {
   const [showZones] = useState(readShowZones);
 
   const { startIfWelcome } = audio;
-  const { goNext } = nav;
-  /** "Enter Patrika": the guest's first deliberate gesture unlocks music, takes the patrika
-   * full screen (where the browser allows it) and turns the page. */
-  const enterPatrika = useCallback(() => {
-    startIfWelcome();
-    enterFullscreen();
+  const { goNext, isFirst } = nav;
+
+  // The guest's first tap, click or key press anywhere unlocks the music.
+  useEffect(() => {
+    const unlock = () => startIfWelcome();
+    const opts = { capture: true, once: true };
+    window.addEventListener('pointerup', unlock, opts);
+    window.addEventListener('keydown', unlock, opts);
+    return () => {
+      window.removeEventListener('pointerup', unlock, opts);
+      window.removeEventListener('keydown', unlock, opts);
+    };
+  }, [startIfWelcome]);
+
+  /** Next page. Leaving the welcome page also starts the music and takes the patrika full
+   * screen (where the browser allows it). */
+  const next = useCallback(() => {
+    if (isFirst) {
+      startIfWelcome();
+      enterFullscreen();
+    }
     goNext();
-  }, [startIfWelcome, goNext]);
+  }, [isFirst, startIfWelcome, goNext]);
 
   return {
     pages: PAGES,
@@ -64,6 +79,6 @@ export function usePatrika() {
     loader,
     layout,
     showZones,
-    enterPatrika,
+    next,
   };
 }

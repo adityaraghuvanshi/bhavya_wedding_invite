@@ -45,7 +45,10 @@ export const COUPLE = {
 export const WELCOME = {
   /** Shown joined by “ · ”; a narrow screen breaks the line only between these parts. Set to [] to hide. */
   datesLine: ['22 January – 2 February 2027', 'Nandurbar & Vadodara'],
-  enterLabel: 'Enter Patrika',
+  /** Written between the names on the welcome page: “Bhavya weds Shreya”. */
+  joiner: 'weds',
+  /** One line of welcome under the names. */
+  message: 'We joyfully welcome you to our wedding.',
 };
 
 /* ─────────────────────────────── Music ─────────────────────────────── */

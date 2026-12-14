@@ -94,8 +94,8 @@ export const fontSizes = {
   invocationDevanagari: fluid('1.125rem', 5.4, '1.875rem'),
   invocation: fluid('1.25rem', 6.2, '2.375rem'),
   kicker: fluid('0.875rem', 3.7, '1.25rem'),
-  names: fluid('2.25rem', 11.5, '4.25rem'),
-  ampersand: fluid('1.25rem', 6, '2.25rem'),
+  names: fluid('2rem', 10, '3.5rem'), //          welcome page: Groom weds Bride on one line
+  weds: fluid('1rem', 4.6, '1.625rem'),
   namesInline: fluid('1.75rem', 8.5, '3rem'), //  closing page: both names on one line
   eventTitle: fluid('1.625rem', 8, '3rem'),
   eventTitleHindi: fluid('1.875rem', 9.5, '3.5rem'), // page headings are in Hindi
@@ -105,7 +105,6 @@ export const fontSizes = {
   small: fluid('0.875rem', 3.5, '1.125rem'),
   scheduleDate: fluid('0.875rem', 3.7, '1.25rem'),
   scheduleHighlight: fluid('0.9375rem', 4, '1.375rem'),
-  button: fluid('0.9375rem', 3.9, '1.125rem'),
   // Controls & loader: fixed, never shrunk by auto-fit.
   ui: '0.875rem',
   uiLarge: '1rem',
@@ -113,7 +112,7 @@ export const fontSizes = {
 
 /** Sizes of decorative motifs; they scale and auto-fit together with the text. */
 export const motifSizes = {
-  diyaInline: fluid('1.5rem', 7.5, '2.5rem'),
+  diyaSmall: fluid('1.125rem', 5.4, '1.75rem'),
   diyaDivider: fluid('1.75rem', 8, '2.75rem'),
   ornamentWidth: fluid('7rem', 40, '12rem'),
   diyaLoader: '3.5rem',
@@ -181,10 +180,11 @@ export const textStyles = {
     color: colors.maroon,
     lineHeight: lineHeights.tight,
   },
-  ampersand: {
-    fontFamily: fontFamilies.display,
-    fontSize: fontSizes.ampersand,
+  weds: {
+    fontFamily: fontFamilies.body,
+    fontSize: fontSizes.weds,
     fontWeight: fontWeights.semibold,
+    fontStyle: 'italic',
     color: colors.goldDeep,
     lineHeight: lineHeights.tight,
   },
@@ -293,14 +293,6 @@ export const textStyles = {
     fontStyle: 'italic',
     color: colors.goldDeep,
     lineHeight: lineHeights.snug,
-  },
-  button: {
-    fontFamily: fontFamilies.display,
-    fontSize: fontSizes.button,
-    fontWeight: fontWeights.semibold,
-    color: colors.parchment,
-    letterSpacing: letterSpacings.wide,
-    lineHeight: lineHeights.tight,
   },
   ui: {
     fontFamily: fontFamilies.ui,

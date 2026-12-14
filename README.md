@@ -14,7 +14,7 @@ npm run build     # production files in dist/
 
    | Page | File | Content |
    |---|------|------|
-   | 1 | `page-01-welcome.jpg` | Welcome: ॥ जय जिनेन्द्र ॥, Bhavya & Shreya, dates and the Enter button |
+   | 1 | `page-01-welcome.jpg` | Welcome: a small ॥ जय जिनेन्द्र ॥, “Bhavya weds Shreya”, one line of welcome and the dates |
    | 2 | `page-07-om-temple.jpg` | Panchkalyanak Pooja, Fri 22 Jan, Nandurbar |
    | 3 | `page-04-engagement.jpg` | Randal, Kankotri and Lunch, Sat 23 Jan, Nandurbar |
    | 4 | `page-03-celebration.jpg` | Mehandi, Sun 31 Jan, Vadodara |
@@ -26,7 +26,7 @@ npm run build     # production files in dist/
    | 10 | `page-06-haldi-lotus.jpg` | Closing: "Awaiting You", Bhavya & Shreya, and a button back to the start |
 
    To swap a design, replace the file under the same name. To reorder pages, reorder `PATRIKA_PAGES` in `weddingData.js`. On phones each page fills the whole screen; on tablets and desktops it runs the full height of the screen in the artwork's own shape, with a blurred echo of it on either side.
-2. **Names, dates, venues.** Edit `src/constants/weddingData.js`. The couple (Bhavya & Shreya) is named on the welcome and closing pages; the welcome page carries ॥ जय जिनेन्द्र ॥, the names, the dates and the Enter button, which also asks the browser for fullscreen. Every page heading is shown in Hindi only; Sangeet's title is painted in the artwork, so its heading is kept for screen readers only. The Nandurbar events and the Baarat have no venue yet: fill in `venue` on those pages if you want one shown.
+2. **Names, dates, venues.** Edit `src/constants/weddingData.js`. The couple (Bhavya & Shreya) is named on the welcome and closing pages; the welcome page carries a small ॥ जय जिनेन्द्र ॥, “Bhavya weds Shreya” (`WELCOME.joiner`), one line of welcome (`WELCOME.message`) and the dates. There is no Enter button: the guest's first tap starts the music, and leaving the welcome page also asks the browser for full screen. Every page heading is shown in Hindi only; Sangeet's title is painted in the artwork, so its heading is kept for screen readers only. The Nandurbar events and the Baarat have no venue yet: fill in `venue` on those pages if you want one shown.
 3. **Music.** Put a calm instrumental file into `src/assets/audio/` (mp3 recommended, ideally `sober-instrumental.mp3`) and delete the placeholder `.wav` file. Use only music you have the rights to share. If there is no audio file, the music button hides itself.
 4. **Text placement.** Open the site with `?zones` (for example `http://localhost:5173/?zones`) to outline where each page's text sits. Adjust each page's `textZone` in `weddingData.js` until the text sits in the open cream area of the real artwork.
 
@@ -36,7 +36,7 @@ The transparent cut-outs in `src/assets/patrika/Gemini_Generated_Image_*.png` ar
 
 | Page | Cut-outs |
 |---|---|
-| Welcome, Pooja, Randal & Kankotri, Mehandi, Haldi, Sangeet, Baarat, closing | every bride & groom is in 3D: at rest exactly on the painted couple, with a cast shadow, a slow turn with light gliding across them, and a tilt that follows the mouse on desktop and the phone's motion sensor on phones (iOS asks for permission on the first tap) |
+| Welcome, Pooja, Randal & Kankotri, Mehandi, Haldi, Sangeet, Baarat, closing | every bride & groom is in 3D: at rest exactly on the painted couple, with a cast shadow, a slow turn with light gliding across them, and a tilt that follows the mouse on desktop and the phone's motion sensor on phones (iPhones ask for permission on the first tap) |
 | Mandap Muhurat, Mameru, Baarat | the peacocks pop out in 3D too, more gently |
 | Closing (Haldi lotus pond) | the two floating lotuses bob on the water |
 | Baarat | the pink lotus sways on its stem |
@@ -69,4 +69,4 @@ The script locates each cut-out on its page (by matching, or from two hand-measu
 - `#page-3` deep-links to a page.
 - `?motion=full|lite|none` forces a motion level: lite is the low-end device mode, none is the reduced-motion mode.
 - Keyboard: ← / → (also PageUp / PageDown) and Home / End.
-- There is no navigation bar: guests swipe (or drag with the mouse). A faint double arrow at the right edge drifts left to right as a hint, and also turns the page when tapped; it is hidden on the last page. The welcome page has the Enter button; the closing page has no button. Each page turn is announced to screen readers.
+- There is no navigation bar: guests swipe (or drag with the mouse). Faint double arrows sit at the edges and also turn the page when tapped: the next arrow (right edge, drifting left to right) is hidden on the last page; the previous arrow (left edge, drifting right to left) is hidden on the first. Neither the welcome nor the closing page has a button. Each page turn is announced to screen readers.

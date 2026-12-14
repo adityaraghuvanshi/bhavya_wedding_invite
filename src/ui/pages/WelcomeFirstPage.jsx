@@ -7,29 +7,39 @@ import DiyaMotif from '../primitives/DiyaMotif';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 
 /**
- * Page 0 — the landing patrika: जय जिनेन्द्र, the couple's names, the dates, and the
- * "Enter Patrika" button that unlocks music (and full screen) and turns to the first ceremony.
+ * Page 0 — the landing patrika: a small जय जिनेन्द्र, "Groom weds Bride" on one line, one
+ * line of welcome and the dates. There is no button: the edge arrow, a swipe or the arrow
+ * keys turn the page, and leaving this page starts the music.
  */
-export default function WelcomeFirstPage({ page, invocation, couple, welcome, onEnter, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
+export default function WelcomeFirstPage({ page, invocation, couple, welcome, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
   const [first, second] = couple.order.map((who) => couple[who].name);
 
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel} />
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*1.1)]">
-        <m.div variants={reveal.item} className="flex max-w-full items-center justify-center gap-[calc(var(--pk-s)*2)] px-[calc(var(--pk-s)*3.1)]">
-          <DiyaMotif size={motifSizes.diyaInline} flicker={flicker} />
-          <PatrikaText as="h1" variant="eventTitleHindi" lang={invocation.lang} data-page-heading tabIndex={-1} className="whitespace-nowrap rounded-lg">
+        <m.div variants={reveal.item} className="flex items-center justify-center gap-[calc(var(--pk-s)*1.2)]">
+          <DiyaMotif size={motifSizes.diyaSmall} flicker={flicker} />
+          <PatrikaText as="p" variant="invocationDevanagari" lang={invocation.lang} className="whitespace-nowrap">
             {invocation.devanagari}
           </PatrikaText>
-          <DiyaMotif size={motifSizes.diyaInline} flicker={flicker} />
+          <DiyaMotif size={motifSizes.diyaSmall} flicker={flicker} />
         </m.div>
 
-        <PatrikaText as="p" variant="names" revealVariants={reveal.item} className="flex flex-col items-center px-2">
-          <span>{first}</span>
-          <span style={textStyles.ampersand}>{couple.joiner}</span>
-          <span>{second}</span>
+        {/* Groom weds Bride, side by side; it wraps around "weds" only on very narrow screens. */}
+        <PatrikaText as="h1" variant="names" revealVariants={reveal.item} data-page-heading tabIndex={-1} className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] rounded-lg px-2">
+          <span className="whitespace-nowrap">{first}</span>
+          <span style={textStyles.weds}>{welcome.joiner}</span>
+          <span className="whitespace-nowrap">{second}</span>
         </PatrikaText>
+
+        {welcome.message && (
+          <PatrikaText variant="tagline" revealVariants={reveal.item} className="px-[calc(var(--pk-s)*2)]">
+            {welcome.message}
+          </PatrikaText>
+        )}
+
+        <OrnamentDivider revealVariants={reveal.item} />
 
         {welcome.datesLine?.length > 0 && (
           <PatrikaText variant="scheduleDate" revealVariants={reveal.item} className="flex flex-wrap justify-center gap-x-[0.4em]">
@@ -41,15 +51,6 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, on
             ))}
           </PatrikaText>
         )}
-
-        <OrnamentDivider revealVariants={reveal.item} />
-
-        <m.button type="button" variants={reveal.item} className="pk-button" style={textStyles.button} onClick={onEnter}>
-          {welcome.enterLabel}
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12h13M13 6l6 6-6 6" />
-          </svg>
-        </m.button>
       </PatrikaTextZone>
     </>
   );

@@ -431,13 +431,12 @@
     right: calc(var(--pk-control-gap) + var(--pk-safe-right, 0px));
   }
 
-  /* Next-page hint: a small arrow at the right edge, drifting left to right. Over the
-     artwork's middle on phones; over the text panel's edge on landscape phones. */
+  /* Page hints: small arrows at the edges. Next (right edge) drifts left to right; previous
+     (left edge) drifts right to left, and is fainter so "forward" reads first. */
   .pk-next-hint {
     position: absolute;
     z-index: 30;
     top: 50%;
-    right: calc(var(--pk-safe-right, 0px) + 2px);
     display: grid;
     place-items: center;
     width: var(--pk-control-size);
@@ -448,6 +447,15 @@
     filter: drop-shadow(0 0 3px var(--pk-color-parchment)) drop-shadow(0 0 1px var(--pk-color-parchment));
     cursor: pointer;
     animation: pk-next-drift 2.2s ease-in-out infinite;
+  }
+
+  .pk-next-hint--next {
+    right: calc(var(--pk-safe-right, 0px) + 2px);
+  }
+
+  .pk-next-hint--prev {
+    left: 2px;
+    animation-name: pk-prev-drift;
   }
 
   .pk-next-hint:hover {
@@ -490,24 +498,6 @@
     box-shadow: var(--pk-shadow-control);
   }
 
-  .pk-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: var(--pk-control-size);
-    margin-top: var(--pk-s);
-    padding: 0.625rem 1.5rem;
-    border-radius: 9999px;
-    border: 1px solid var(--pk-color-gold);
-    background: var(--pk-color-maroon);
-    box-shadow: var(--pk-shadow-control);
-    cursor: pointer;
-    transition: background-color 150ms ease;
-  }
-
-  .pk-button:hover {
-    background: var(--pk-color-maroon-deep);
-  }
 
   .pk-link {
     color: var(--pk-color-maroon);
@@ -533,8 +523,7 @@
 
 /* Windows High Contrast / forced colours: keep controls visible. */
 @media (forced-colors: active) {
-  .pk-control,
-  .pk-button {
+  .pk-control {
     border: 1px solid ButtonText;
   }
 
@@ -659,6 +648,18 @@
 }
 
 /* The next-page arrow drifts right and fades, then returns. */
+@keyframes pk-prev-drift {
+  0%,
+  100% {
+    transform: translateX(5px);
+    opacity: 0.3;
+  }
+  55% {
+    transform: translateX(-4px);
+    opacity: 0.7;
+  }
+}
+
 @keyframes pk-next-drift {
   0%,
   100% {
@@ -712,8 +713,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-control,
-  .pk-button {
+  .pk-control {
     transition: none;
   }
 

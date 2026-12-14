@@ -44,7 +44,7 @@ function PageSlide({ variants, direction, label, position, total, children }) {
  * and a subtle next-page arrow; every turn is announced to screen readers.
  */
 export default function PatrikaDeck({ patrika }) {
-  const { pages, nav, perf, audio, layout, showZones, enterPatrika, invocation, couple, welcome, audioTitle } = patrika;
+  const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
   const pageVariants = useMemo(() => getPageTurnVariants(perf.motionLevel), [perf.motionLevel]);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
@@ -53,7 +53,7 @@ export default function PatrikaDeck({ patrika }) {
   const swipe = useSwipeGesture({
     canNext: !nav.isLast,
     canPrev: !nav.isFirst,
-    onNext: nav.goNext,
+    onNext: next,
     onPrev: nav.goPrev,
     onDragMove: drag.follow,
     onDragEnd: drag.release,
@@ -105,7 +105,7 @@ export default function PatrikaDeck({ patrika }) {
               <AnimatePresence initial={false} custom={nav.direction}>
                 <PageSlide key={page.id} variants={pageVariants} direction={nav.direction} label={page.navLabel} position={nav.index + 1} total={pages.length}>
                   {page.kind === 'welcome' && (
-                    <WelcomeFirstPage page={page} invocation={invocation} couple={couple} welcome={welcome} onEnter={enterPatrika} {...shared} />
+                    <WelcomeFirstPage page={page} invocation={invocation} couple={couple} welcome={welcome} {...shared} />
                   )}
                   {page.kind === 'ceremony' && <CeremonyPatrikaPage page={page} {...shared} />}
                   {page.kind === 'closing' && <ClosingPatrikaPage page={page} couple={couple} {...shared} />}
@@ -117,7 +117,8 @@ export default function PatrikaDeck({ patrika }) {
           <FlowerPetalLayer count={ambient.petals} />
         </section>
 
-        {!nav.isLast && <NextPageHint onNext={nav.goNext} />}
+        {!nav.isFirst && <NextPageHint direction="prev" onClick={nav.goPrev} />}
+        {!nav.isLast && <NextPageHint direction="next" onClick={next} />}
 
         <div className={`pk-toolbar pk-toolbar--${layout.musicPos}`}>
           <AudioControlButton

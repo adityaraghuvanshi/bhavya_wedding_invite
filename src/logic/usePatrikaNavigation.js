@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
  *   direction  1 → advancing (next page enters from the right)
  *   direction -1 → going back (previous page returns from the left)
  *
- * Inputs: page buttons (Enter Patrika, Back to the start), swipe (useSwipeGesture),
+ * Inputs: the edge arrows (NextPageHint), swipe (useSwipeGesture),
  * keyboard (ArrowRight/PageDown = next, ArrowLeft/PageUp = previous, Home/End),
  * and the URL hash (#page-3) so any page can be deep-linked.
  */

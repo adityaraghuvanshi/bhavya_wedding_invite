@@ -17,7 +17,7 @@ const clamp = (v) => Math.max(-1, Math.min(1, v));
  *   desktop  follows the mouse over the page
  *   phones   follows the phone's own movement (motion sensors), relative to however the
  *            guest is holding it, eased every frame so the figures glide, never jitter.
- *            iPhones ask for motion access on the guest's first tap (e.g. Enter Patrika).
+ *            iPhones ask for motion access on the guest's first tap (e.g. on the page arrow).
  * Writes CSS variables directly, so neither ever re-renders React.
  */
 export function useArtworkTilt(frameRef, enabled) {
