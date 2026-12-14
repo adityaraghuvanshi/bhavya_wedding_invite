@@ -7,6 +7,15 @@ import DiyaMotif from '../primitives/DiyaMotif';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 import LiveTag from '../primitives/LiveTag';
 
+const NBSP = '\u00A0';
+/** Each part stays on one line, except that a date range may break after its dash
+ * ("22 January –" / "2 February 2027") on the narrowest phones. */
+const keepTogether = (text) =>
+  text
+    .split(' – ')
+    .map((piece) => piece.replaceAll(' ', NBSP))
+    .join(`${NBSP}– `);
+
 /**
  * Page 0 — the landing patrika: a small जय जिनेन्द्र at the top, then "Groom weds Bride",
  * one line of welcome and the dates, centred in the open space below. There is no button:
@@ -49,9 +58,9 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, li
           {welcome.datesLine?.length > 0 && (
             <PatrikaText variant="scheduleDate" revealVariants={reveal.item} className="mt-[calc(var(--pk-s)*1.6)] flex flex-wrap justify-center gap-x-[0.4em] gap-y-[calc(var(--pk-s)*0.8)]">
               {welcome.datesLine.map((part, i) => (
-                <span key={part} className="whitespace-nowrap">
-                  {i > 0 && <span aria-hidden="true">· </span>}
-                  {part}
+                <span key={part}>
+                  {i > 0 && <span aria-hidden="true">·{NBSP}</span>}
+                  {keepTogether(part)}
                 </span>
               ))}
             </PatrikaText>

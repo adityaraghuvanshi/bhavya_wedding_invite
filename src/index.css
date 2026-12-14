@@ -130,6 +130,19 @@
     animation-play-state: paused;
   }
 
+  /* While a finger drags or a page turns, the ornaments on the pages hold still and the
+     cut-outs' glint (a blended, masked layer: costly to redraw) is set aside, so moving the
+     pages is all the graphics chip has to do. Too brief to notice. */
+  .pk-frame[data-turning] .pk-page
+    :is(.pk-pop__shadow, .pk-pop__body, .pk-sway, .pk-diya__glow, .pk-diya__flame, .pk-live-tag__dot),
+  .pk-frame[data-turning] .pk-page .pk-pop__sheen::before {
+    animation-play-state: paused;
+  }
+
+  .pk-frame[data-turning] .pk-page .pk-pop__sheen {
+    visibility: hidden;
+  }
+
   .pk-page__scrim {
     position: absolute;
     inset: 0;
@@ -228,7 +241,7 @@
   .pk-pop {
     position: absolute;
     transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
-    transform: rotateX(calc(var(--pk-ty, 0) * -5deg)) rotateY(calc(var(--pk-tx, 0) * 7deg));
+    /* The tilt (animations/useArtworkTilt) writes the transform. */
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -238,7 +251,7 @@
   }
 
   /* Following the phone's motion sensors: already eased every frame in JS. */
-  [data-tilt='sensor'] :is(.pk-pop, .pk-pop__shadow) {
+  [data-tilt='sensor'] .pk-pop {
     transition: none;
   }
 
@@ -267,8 +280,6 @@
     filter: brightness(0) blur(calc(var(--pk-u, 4px) * 0.9));
     opacity: 0.36;
     transform: translate(2.4%, 1.5%);
-    translate: calc(var(--pk-tx, 0) * -2.5%) calc(var(--pk-ty, 0) * -1.5%);
-    transition: translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .pk-pop__body {
@@ -516,13 +527,20 @@
   }
 
   /* Page hints: small arrows at the edges. Next (right edge) drifts left to right; previous
-     (left edge) drifts right to left, and is fainter so "forward" reads first. */
+     (left edge) drifts right to left, and is fainter so "forward" reads first. The arrow
+     itself sits against the screen edge (clear of notches) and only ever drifts inwards, so
+     it is never cut off; text keeps clear of it (--pk-hint-gutter, see PatrikaTextZone).
+     The tap target stays a full 44 px. */
+  .pk-frame-wrap {
+    --pk-hint-gutter: 40px;
+  }
+
   .pk-next-hint {
     position: absolute;
     z-index: 30;
     top: 50%;
     display: grid;
-    place-items: center;
+    align-items: center;
     width: var(--pk-control-size);
     height: calc(var(--pk-control-size) * 1.4);
     margin-top: calc(var(--pk-control-size) * -0.7);
@@ -535,10 +553,12 @@
 
   .pk-next-hint--next {
     right: calc(var(--pk-safe-right, 0px) + 2px);
+    justify-items: end;
   }
 
   .pk-next-hint--prev {
-    left: 2px;
+    left: calc(var(--pk-safe-left, 0px) + 2px);
+    justify-items: start;
     animation-name: pk-prev-drift;
   }
 
@@ -912,11 +932,11 @@
 @keyframes pk-prev-drift {
   0%,
   100% {
-    transform: translateX(5px);
+    transform: translateX(8px);
     opacity: 0.3;
   }
   55% {
-    transform: translateX(-4px);
+    transform: translateX(0);
     opacity: 0.7;
   }
 }
@@ -924,11 +944,11 @@
 @keyframes pk-next-drift {
   0%,
   100% {
-    transform: translateX(-5px);
+    transform: translateX(-8px);
     opacity: 0.35;
   }
   55% {
-    transform: translateX(4px);
+    transform: translateX(0);
     opacity: 0.85;
   }
 }

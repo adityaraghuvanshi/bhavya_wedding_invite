@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ARTWORK, AUDIO_CONFIG, COUPLE, EVENT_TIME, INVOCATION, PATRIKA_PAGES, WELCOME } from '../constants/weddingData';
-import { buildTimeline, landingPageIndex, liveSchedule } from './eventTimeline';
-import { readIstClock, useIstClock } from './useIstClock';
+import { buildTimeline, liveSchedule } from './eventTimeline';
+import { useIstClock } from './useIstClock';
 import { layerImages } from '../constants/artworkLayers';
 import { previewFor } from '../constants/artworkPreviews';
 import { subjectOf } from './coverFocus';
@@ -43,15 +43,12 @@ const readShowZones = () =>
 export function usePatrika() {
   const perf = useDevicePerf();
   const clock = useIstClock();
-  // On a wedding day, open on the page of what is happening now (IST); otherwise the welcome page.
-  const [landingIndex] = useState(() => landingPageIndex(TIMELINE, readIstClock()) ?? 0);
-  const nav = usePatrikaNavigation({ pageCount: PAGES.length, labels: PAGE_LABELS, fallbackIndex: landingIndex, today: clock.date });
+  // Always opens on the welcome page (on wedding days it offers a button to that day's occasion).
+  const nav = usePatrikaNavigation({ pageCount: PAGES.length, labels: PAGE_LABELS });
   const live = useMemo(() => liveSchedule(TIMELINE, clock), [clock]);
   const audio = useAudioPlayer(AUDIO_CONFIG);
-  // The page the guest lands on (usually the welcome page, or a #page-N deep link).
-  const [landingImage] = useState(() => PAGE_IMAGES[nav.index] ?? PAGE_IMAGES[0]);
   const loader = usePatrikaLoader({
-    firstImage: landingImage,
+    firstImage: PAGE_IMAGES[0],
     fallbackAspectRatio: ARTWORK.fallbackAspectRatio,
     timeoutMs: ARTWORK.loaderTimeoutMs,
   });

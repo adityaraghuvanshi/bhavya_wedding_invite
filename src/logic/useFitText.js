@@ -31,7 +31,8 @@ export function useFitText(zoneRef, contentRef) {
       const cs = getComputedStyle(zone);
       const availH = zone.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
       const heightRatio = availH / Math.max(content.offsetHeight, 1);
-      const widthRatio = content.clientWidth / Math.max(content.scrollWidth, 1);
+      // A couple of pixels of decorative overflow (a diya's glow) is not text that spills.
+      const widthRatio = content.clientWidth / Math.max(content.scrollWidth - 2, 1);
       return Math.min(heightRatio, widthRatio);
     };
 

@@ -41,7 +41,7 @@ self.addEventListener('activate', (event) => {
         const cache = await caches.open(CACHE);
         for (const path of ARTWORK) {
           const url = scoped(path);
-          if (await cache.match(url)) continue;
+          if (await cache.match(url, { ignoreVary: true })) continue;
           try {
             const response = await fetch(url);
             if (response.ok) await cache.put(url, response);
@@ -71,7 +71,7 @@ self.addEventListener('fetch', (event) => {
           if (fresh.ok) cache.put(scoped('./'), fresh.clone());
           return fresh;
         } catch {
-          return (await cache.match(scoped('./'))) ?? Response.error();
+          return (await cache.match(scoped('./'), { ignoreVary: true })) ?? Response.error();
         }
       })(),
     );
@@ -81,7 +81,11 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(request, { ignoreSearch: true });
+      // ignoreVary: the page asks for its scripts with an Origin header that the copies kept
+      // at install did not have; a host that answers "Vary: Origin" would otherwise make
+      // them miss, and the patrika would open blank when offline. Every kept file has a
+      // content hash in its name, so the copy is always the right one.
+      const hit = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
       if (hit) return hit;
       const response = await fetch(request);
       if (response.ok && response.type === 'basic') cache.put(request, response.clone());

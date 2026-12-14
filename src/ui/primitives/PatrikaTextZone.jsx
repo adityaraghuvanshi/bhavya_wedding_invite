@@ -11,6 +11,9 @@ import { PageShownContext } from './pageContext';
  * With `showOutline` (URL ?zones) the box is outlined to help tune placement. With `fill` the
  * content stretches to the zone's full height, so a page can spread its copy over the space.
  */
+const GUTTER_LEFT = 'calc(var(--pk-safe-left, 0px) + var(--pk-hint-gutter, 0px))';
+const GUTTER_RIGHT = 'calc(var(--pk-safe-right, 0px) + var(--pk-hint-gutter, 0px))';
+
 export default function PatrikaTextZone({ zone, revealVariants, showOutline = false, fill = false, className = '', children }) {
   const zoneRef = useRef(null);
   const contentRef = useRef(null);
@@ -21,8 +24,14 @@ export default function PatrikaTextZone({ zone, revealVariants, showOutline = fa
     <m.div
       ref={zoneRef}
       className={`pk-text-zone absolute flex flex-col items-center justify-center text-center ${showOutline ? 'pk-text-zone--debug' : ''}`}
-      // The page runs under notches on phones: the copy never starts above the safe area.
-      style={{ top: `max(${zone.top}, var(--pk-safe-top, 0px))`, left: zone.left, width: zone.width, height: zone.height }}
+      // The page runs under notches on phones: the copy never starts above the safe area, and
+      // keeps clear of the edge arrows (and any notch beside them) on narrow screens.
+      style={{
+        top: `max(${zone.top}, var(--pk-safe-top, 0px))`,
+        left: `max(${zone.left}, ${GUTTER_LEFT})`,
+        width: `calc(min(${zone.left} + ${zone.width}, 100% - ${GUTTER_RIGHT}) - max(${zone.left}, ${GUTTER_LEFT}))`,
+        height: zone.height,
+      }}
       variants={revealVariants}
       initial="hidden"
       animate={shown ? 'visible' : 'hidden'}

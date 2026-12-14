@@ -111,9 +111,12 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
         const end = railStyle(i - to, lvl);
         const fromT = node.page.style.transform;
         const fromO = node.page.style.opacity || '1';
-        if (fromT !== end.transform || fromO !== end.opacity) {
-          animations.push(node.page.animate([{ transform: fromT, opacity: fromO }, { transform: end.transform, opacity: end.opacity }], timing));
-        }
+        // Opacity only when it changes (the reduced-motion fade): animating a whole page's
+        // opacity, even 1 → 1, makes the graphics chip redraw the page off-screen every frame.
+        const frames = [{}, {}];
+        if (fromT !== end.transform) [frames[0].transform, frames[1].transform] = [fromT, end.transform];
+        if (fromO !== end.opacity) [frames[0].opacity, frames[1].opacity] = [fromO, end.opacity];
+        if (Object.keys(frames[0]).length) animations.push(node.page.animate(frames, timing));
         if (node.scrim) {
           const fromDim = node.scrim.style.opacity || '0';
           if (fromDim !== end.dim) animations.push(node.scrim.animate([{ opacity: fromDim }, { opacity: end.dim }], timing));
@@ -184,10 +187,16 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
   /** Turn to page `to` now: called from inside the tap or key press (see usePatrikaNavigation),
    * before React does any work, so the pages start moving at once. */
   const turnTo = useCallback(
-    (to) => {
-      if (to !== target.current) animateTo(to);
+    (to, { instant = false } = {}) => {
+      if (instant) {
+        target.current = to;
+        place(to);
+        latest.current.onSettled?.(to);
+      } else if (to !== target.current) {
+        animateTo(to);
+      }
     },
-    [animateTo],
+    [animateTo, place],
   );
 
   // First render: put the pages in place. (Every later turn arrives through turnTo.)
@@ -204,19 +213,24 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
   useEffect(() => () => stop(), [stop]);
 
   /** Swipe support: follow the finger, then turn (or spring back) on release. */
+  // While a finger drags, the frame is marked as turning too: the tilt and the pages'
+  // ornaments hold still, so following the finger is all the phone has to do.
   const drag = useCallback(
     (dx, width) => {
       if (latest.current.level === 'none') return;
       place(target.current - dx / Math.max(width, 1));
+      if (rootRef.current) rootRef.current.dataset.turning = '';
     },
-    [place],
+    [place, rootRef],
   );
   const release = useCallback(
     (committed) => {
       // A committed swipe has already turned (from where the finger left the pages).
-      if (!committed && pos.current !== target.current) animateTo(target.current, 'cancel');
+      if (committed) return;
+      if (pos.current !== target.current) animateTo(target.current, 'cancel');
+      else delete rootRef.current?.dataset.turning;
     },
-    [animateTo],
+    [animateTo, rootRef],
   );
 
   return { pageRef, turnTo, drag, release };

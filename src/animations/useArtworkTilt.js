@@ -12,13 +12,16 @@ const EASE = 0.08;
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 
 /**
- * Parallax for the 3D cut-outs: writes --pk-tx / --pk-ty (-1 … 1) on the artwork boxes,
- * which CSS turns into a small 3D turn of every couple, peacock and lotus.
+ * Parallax for the 3D cut-outs: a small 3D turn of every couple, peacock and lotus on the
+ * page being looked at.
  *   desktop  follows the mouse over the page
  *   phones   follows the phone's own movement (motion sensors), relative to however the
  *            guest is holding it, eased every frame so the figures glide, never jitter.
  *            iPhones ask for motion access on the guest's first tap (e.g. on the page arrow).
- * Writes CSS variables directly, so neither ever re-renders React.
+ * Cheap enough to run every frame on a phone: it writes one `transform` straight onto the
+ * few cut-outs of the current page (each its own GPU layer), so nothing is restyled or
+ * repainted, and React never re-renders. It stands still while a finger drags or a page
+ * turns: those have the phone's full attention, and the figures catch up when it lands.
  */
 export function useArtworkTilt(frameRef, enabled) {
   useEffect(() => {
@@ -28,22 +31,24 @@ export function useArtworkTilt(frameRef, enabled) {
     let frame = 0;
     const target = { x: 0, y: 0 };
     const shown = { x: 0, y: 0 };
-    // Written on the artwork boxes only (not the whole frame), so each change restyles just
-    // the cut-outs, never the page's text. Skipped while a page turns: the turn has the
-    // phone's full attention, and the figures catch up the moment it lands.
     let pending = false;
+    let lastPage = null;
+    let lastTransform = '';
+    const activePage = () => el.querySelector('[data-page-active="true"]');
     const write = () => {
       if ('turning' in el.dataset) {
         pending = true;
         return;
       }
       pending = false;
-      const x = shown.x.toFixed(3);
-      const y = shown.y.toFixed(3);
-      for (const box of el.querySelectorAll('.pk-art__box')) {
-        box.style.setProperty('--pk-tx', x);
-        box.style.setProperty('--pk-ty', y);
-      }
+      const page = activePage();
+      if (!page) return;
+      // In steps of 0.1° (invisible): a hand's tiny tremors then mostly need no update at all.
+      const transform = `rotateX(${(shown.y * -5).toFixed(1)}deg) rotateY(${(shown.x * 7).toFixed(1)}deg)`;
+      if (page === lastPage && transform === lastTransform) return;
+      lastPage = page;
+      lastTransform = transform;
+      for (const pop of page.querySelectorAll('.pk-pop')) pop.style.transform = transform;
     };
     const cleanup = [];
 
@@ -101,8 +106,8 @@ export function useArtworkTilt(frameRef, enabled) {
           shown.x += sx;
           shown.y += sy;
           write();
-        } else if (pending) {
-          write();
+        } else if (pending || activePage() !== lastPage) {
+          write(); // after a turn, or on the page just turned to
         }
         frame = requestAnimationFrame(tick);
       };
@@ -135,10 +140,7 @@ export function useArtworkTilt(frameRef, enabled) {
     return () => {
       cancelAnimationFrame(frame);
       cleanup.forEach((fn) => fn());
-      for (const box of el.querySelectorAll('.pk-art__box')) {
-        box.style.removeProperty('--pk-tx');
-        box.style.removeProperty('--pk-ty');
-      }
+      for (const pop of el.querySelectorAll('.pk-pop')) pop.style.removeProperty('transform');
     };
   }, [frameRef, enabled]);
 }

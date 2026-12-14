@@ -82,13 +82,18 @@ export default function PatrikaDeck({ patrika }) {
   // `settled`: the page the deck last came to rest on. Its neighbours are the pages kept built.
   const [settled, setSettled] = useState(nav.index);
   const idle = useRef(null);
+  const frameRef = useRef(null);
   const onSettled = useCallback((index) => {
     idle.current?.();
-    idle.current = whenIdle(() => startTransition(() => setSettled(index)));
+    // Build the page after next only once the phone is idle and no finger is on the pages.
+    const build = () => {
+      if (frameRef.current && 'turning' in frameRef.current.dataset) idle.current = whenIdle(build);
+      else startTransition(() => setSettled(index));
+    };
+    idle.current = whenIdle(build);
   }, []);
   useEffect(() => () => idle.current?.(), []);
 
-  const frameRef = useRef(null);
   const rail = usePageRail({ index: nav.index, level: perf.motionLevel, rootRef: frameRef, onSettled, onTurnFrames: perf.reportTurnFrames });
   // Every turn starts the pages moving inside the tap or key press itself.
   const { listen } = nav;
@@ -154,6 +159,7 @@ export default function PatrikaDeck({ patrika }) {
           '--pk-art': `${layout.artworkPct}%`,
           '--pk-safe-top': `${safe.top}px`,
           '--pk-safe-right': `${safe.right}px`,
+          '--pk-safe-left': `${safe.left ?? 0}px`,
         }}
       >
         <section

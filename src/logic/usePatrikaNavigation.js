@@ -5,55 +5,29 @@ import { startTransition, useCallback, useEffect, useRef, useState } from 'react
  *   direction  1 → advancing (next page enters from the right)
  *   direction -1 → going back (previous page returns from the left)
  *
- * Inputs: the edge arrows (NextPageHint), swipe (useSwipeGesture),
- * keyboard (ArrowRight/PageDown = next, ArrowLeft/PageUp = previous, Home/End),
- * and the URL hash (#page-3) so any page can be deep-linked.
+ * Inputs: the edge arrows (NextPageHint), swipe (useSwipeGesture) and the keyboard
+ * (ArrowRight/PageDown = next, ArrowLeft/PageUp = previous, Home/End).
  *
- * Without a page in the link, the patrika opens on `fallbackIndex` (on wedding days, the
- * page of the occasion happening today; see eventTimeline.js). The hash this hook writes
- * itself as guests turn pages is remembered with the day it was written: reopened on a
- * later day (a tab the phone kept), it is ignored so the guest lands on that day's page.
- * A hash in a shared link (#page-4) is always honoured.
+ * The patrika always opens on the welcome page: on every visit, every refresh, and when a
+ * guest comes back to it (the browser's Back button, or a tab the phone kept in memory).
+ * The page number is never put in the address, so a refreshed or shared link opens on the
+ * welcome page too; an old link with #page-4 in it is tidied away.
  *
  * Smoothness: a listener registered with `listen` (the deck's page rail) hears of every turn
  * at once, inside the tap or key press, and starts moving the pages; the state update that
  * re-renders the deck follows as a low-priority (transition) render, so it never holds up
  * the start of the turn.
  */
-const HASH_PATTERN = /^#page-(\d+)$/;
-const OWN_HASH_KEY = 'pk-own-hash';
-
-function readOwnHash() {
-  try {
-    return JSON.parse(localStorage.getItem(OWN_HASH_KEY) ?? 'null');
-  } catch {
-    return null;
-  }
-}
-
-function rememberOwnHash(hash, day) {
-  try {
-    localStorage.setItem(OWN_HASH_KEY, JSON.stringify({ hash, day }));
-  } catch {
-    /* storage unavailable: the hash is simply honoured next time */
-  }
-}
+const OLD_HASH_KEY = 'pk-own-hash'; // written by earlier versions; no longer used
 
 export const clampIndex = (value, pageCount) => Math.min(Math.max(value, 0), pageCount - 1);
 
-function readIndexFromHash(pageCount) {
-  if (typeof window === 'undefined') return null;
-  const match = window.location.hash.match(HASH_PATTERN);
-  return match ? clampIndex(Number(match[1]) - 1, pageCount) : null;
-}
-
-/** The page to open on: the link's page, unless it is our own hash from an earlier day. */
-function readInitialIndex(pageCount, fallbackIndex, today) {
-  const fromHash = readIndexFromHash(pageCount);
-  if (fromHash === null) return clampIndex(fallbackIndex, pageCount);
-  const own = readOwnHash();
-  const stale = own && own.hash === window.location.hash && today && own.day !== today;
-  return stale ? clampIndex(fallbackIndex, pageCount) : fromHash;
+/** Removes a leftover #page-N from the address (from older links or versions). */
+function clearPageHash() {
+  if (typeof window === 'undefined' || !/^#page-\d+$/.test(window.location.hash)) return;
+  const url = new URL(window.location.href);
+  url.hash = '';
+  window.history.replaceState(window.history.state, '', url);
 }
 
 function isEditableTarget(target) {
@@ -61,8 +35,8 @@ function isEditableTarget(target) {
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-export function usePatrikaNavigation({ pageCount, labels = [], fallbackIndex = 0, today = '' }) {
-  const [state, setState] = useState(() => ({ index: readInitialIndex(pageCount, fallbackIndex, today), direction: 0 }));
+export function usePatrikaNavigation({ pageCount, labels = [] }) {
+  const [state, setState] = useState({ index: 0, direction: 0 });
   const { index, direction } = state;
   // The page last asked for (ahead of `index` while its render is still pending).
   const wanted = useRef(state.index);
@@ -113,24 +87,28 @@ export function usePatrikaNavigation({ pageCount, labels = [], fallbackIndex = 0
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [goNext, goPrev, goTo, pageCount]);
 
-  // Keep the URL hash in step (replaceState: page turns do not flood browser history).
+  // Opening: a clean address, and no trace of older versions' saved page.
   useEffect(() => {
-    const url = new URL(window.location.href);
-    url.hash = index === 0 ? '' : `page-${index + 1}`;
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
-    if (url.hash) rememberOwnHash(url.hash, today);
-  }, [index, today]);
+    clearPageHash();
+    try {
+      localStorage.removeItem(OLD_HASH_KEY);
+    } catch {
+      /* storage unavailable: nothing to tidy */
+    }
+  }, []);
 
-  // Follow manual hash edits / in-page links like <a href="#page-4">; other hashes
-  // are not page links and are ignored.
+  // Coming back to the patrika (the Back button, or a tab the browser kept in memory): it
+  // is shown afresh from the welcome page, at once, without a page turn.
   useEffect(() => {
-    const onHashChange = () => {
-      const fromHash = readIndexFromHash(pageCount);
-      if (fromHash !== null) goTo(fromHash);
+    const onPageShow = (event) => {
+      if (!event.persisted || wanted.current === 0) return;
+      wanted.current = 0;
+      listener.current?.(0, { instant: true });
+      setState({ index: 0, direction: 0 });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [goTo, pageCount]);
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   const label = labels[index] ?? '';
   return {
