@@ -61,9 +61,9 @@ const audioFiles = import.meta.glob('../assets/audio/*.{mp3,m4a,ogg,wav}', {
 
 export const AUDIO_CONFIG = {
   /** Preferred file name (without extension) inside src/assets/audio/. */
-  preferredName: 'sober-instrumental',
+  preferredName: 'jashn-e-bahaara-flute',
   sources: audioFiles,
-  title: 'Soft instrumental music',
+  title: 'Jashn-e-Bahaara, flute instrumental',
   volume: 0.35,
   fadeInMs: 1800,
   loop: true,

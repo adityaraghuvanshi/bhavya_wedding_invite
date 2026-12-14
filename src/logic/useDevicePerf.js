@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /**
  * Capability detection that decides how much ambient motion the patrika can afford.
@@ -7,10 +7,17 @@ import { useState, useSyncExternalStore } from 'react';
  *   'lite' → low-end device or Save-Data: fewer petals, static diya glow, simpler turns
  *   'none' → prefers-reduced-motion: no ambient loops, page changes cross-fade
  *
- * Append `?motion=full|lite|none` to the URL to force a level while testing.
+ * Separately, `flat` drops the layered artwork (3D cut-outs, swaying parts) and shows each
+ * page as one flat picture: half the images to download and far less for the phone to
+ * draw. Used on very weak devices (≤ 2 cores or ≤ 2 GB), with Save-Data or a 2G network,
+ * and when the device turns out to be stuttering (see the frame-rate check below).
+ *
+ * Append `?motion=full|lite|none` to the URL to force a level, and `?flat` (or `?flat=0`)
+ * to force flat pages on (off), while testing.
  */
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const LOW_END_LIMITS = { cores: 4, memoryGb: 4 };
+const VERY_LOW_END_LIMITS = { cores: 2, memoryGb: 2 };
 const SLOW_NETWORKS = new Set(['slow-2g', '2g']);
 const LEVELS = new Set(['full', 'lite', 'none']);
 
@@ -24,9 +31,11 @@ export function detectLowEndDevice(nav = typeof navigator === 'undefined' ? {} :
   const memoryGb = nav.deviceMemory;
   const saveData = nav.connection?.saveData === true;
   const slowNetwork = SLOW_NETWORKS.has(nav.connection?.effectiveType);
-  const fewCores = typeof cores === 'number' && cores > 0 && cores <= LOW_END_LIMITS.cores;
-  const lowMemory = typeof memoryGb === 'number' && memoryGb > 0 && memoryGb <= LOW_END_LIMITS.memoryGb;
-  return { lowEnd: fewCores || lowMemory || saveData || slowNetwork, saveData, cores, memoryGb };
+  const atMost = (value, limit) => typeof value === 'number' && value > 0 && value <= limit;
+  const fewCores = atMost(cores, LOW_END_LIMITS.cores);
+  const lowMemory = atMost(memoryGb, LOW_END_LIMITS.memoryGb);
+  const veryLowEnd = atMost(cores, VERY_LOW_END_LIMITS.cores) || atMost(memoryGb, VERY_LOW_END_LIMITS.memoryGb);
+  return { lowEnd: fewCores || lowMemory || saveData || slowNetwork, veryLowEnd: veryLowEnd || saveData || slowNetwork, saveData, cores, memoryGb };
 }
 
 function subscribeReducedMotion(onChange) {
@@ -49,15 +58,90 @@ function readForcedLevel() {
   return LEVELS.has(forced) ? forced : null;
 }
 
+function readForcedFlat() {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('flat')) return null;
+  return params.get('flat') !== '0';
+}
+
+/**
+ * Frame-rate check: shortly after the patrika opens, watch ~2.5 s of animation frames.
+ * A device that cannot hold ~30 fps gets lighter motion; one under ~20 fps also gets flat
+ * pages. The verdict is kept for the visit (sessionStorage), so it does not flip-flop.
+ *   'ok' | 'slow' | 'very-slow' | null (not measured yet)
+ */
+const FPS_PROBE = { delayMs: 1800, durationMs: 2500, slowMs: 34, verySlowMs: 50, key: 'pk-fps' };
+
+function readStoredFps() {
+  try {
+    return sessionStorage.getItem(FPS_PROBE.key);
+  } catch {
+    return null;
+  }
+}
+
+function useFrameRateProbe(enabled) {
+  const [verdict, setVerdict] = useState(readStoredFps);
+
+  useEffect(() => {
+    if (!enabled || verdict) return undefined;
+    let raf = 0;
+    let start = 0;
+    let last = 0;
+    const gaps = [];
+    const finish = () => {
+      gaps.sort((a, b) => a - b);
+      // The 75th percentile: ignores the odd hiccup, catches steady stutter.
+      const typical = gaps[Math.floor(gaps.length * 0.75)] ?? 0;
+      const result = typical > FPS_PROBE.verySlowMs ? 'very-slow' : typical > FPS_PROBE.slowMs ? 'slow' : 'ok';
+      try {
+        sessionStorage.setItem(FPS_PROBE.key, result);
+      } catch {
+        /* private mode: keep it for this page only */
+      }
+      setVerdict(result);
+    };
+    const tick = (now) => {
+      if (document.hidden) {
+        // A hidden tab gets no frames: try again when the guest comes back.
+        start = 0;
+        gaps.length = 0;
+      } else if (!start) {
+        start = now;
+      } else {
+        gaps.push(now - last);
+        if (now - start >= FPS_PROBE.durationMs) return finish();
+      }
+      last = now;
+      raf = requestAnimationFrame(tick);
+      return undefined;
+    };
+    const timer = setTimeout(() => {
+      raf = requestAnimationFrame(tick);
+    }, FPS_PROBE.delayMs);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [enabled, verdict]);
+
+  return verdict;
+}
+
 export function useDevicePerf() {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
   // Save-Data can be toggled while the page is open; hardware never changes.
   const saveData = useSyncExternalStore(subscribeConnection, getSaveData, () => false);
   const [hardware] = useState(() => detectLowEndDevice());
   const [forcedLevel] = useState(readForcedLevel);
+  const [forcedFlat] = useState(readForcedFlat);
+  // Only worth measuring when nothing is forced and the device is not already on the lightest settings.
+  const fps = useFrameRateProbe(!forcedLevel && forcedFlat === null && !reducedMotion && !hardware.veryLowEnd && !saveData);
 
-  const lowEnd = hardware.lowEnd || saveData;
+  const lowEnd = hardware.lowEnd || saveData || fps === 'slow' || fps === 'very-slow';
   const motionLevel = forcedLevel ?? (reducedMotion ? 'none' : lowEnd ? 'lite' : 'full');
+  const flat = forcedFlat ?? (hardware.veryLowEnd || saveData || fps === 'very-slow');
 
-  return { reducedMotion, lowEnd, saveData, motionLevel };
+  return { reducedMotion, lowEnd, saveData, motionLevel, flat };
 }

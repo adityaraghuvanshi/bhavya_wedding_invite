@@ -136,6 +136,34 @@
     object-fit: cover;
   }
 
+  /* Until the picture arrives: its tiny blurred preview, then the picture fades in over it. */
+  .pk-art__flat {
+    opacity: 0;
+    transition: opacity 0.35s ease-out;
+  }
+
+  .pk-art[data-loaded] .pk-art__flat {
+    opacity: 1;
+  }
+
+  .pk-art__preview {
+    position: absolute;
+    inset: 0;
+    background: center / contain no-repeat;
+    filter: blur(10px);
+    transform: scale(1.04);
+  }
+
+  [data-fit='cover'] .pk-art__preview {
+    background-size: cover;
+  }
+
+  /* Hidden (not drawn) once the picture has faded in. */
+  .pk-art[data-loaded] .pk-art__preview {
+    visibility: hidden;
+    transition: visibility 0s linear 0.4s;
+  }
+
   .pk-art__box {
     --pk-fit-w: min(100cqw, 100cqh * var(--pk-art-ar));
     --pk-fit-h: min(100cqh, 100cqw / var(--pk-art-ar));
@@ -720,6 +748,10 @@
 
   .pk-next-hint {
     animation: none;
+  }
+
+  .pk-art__flat {
+    transition: none;
   }
 
   /* Still layered and lifted (it keeps its depth), but nothing moves. The disco lights

@@ -9,11 +9,13 @@ import { layout as L } from '../constants/theme';
  *          the entire screen edge to edge. The artwork covers it like a background, trimming
  *          at most MAX_COVER_CROP of its width (or height), and the text zones are placed
  *          on the screen, so they always stay fully visible.
- *  card    (tablets, desktops and other screens far from the artwork's shape, where covering
- *          would cut off most of the picture): the page runs the full height of the screen
- *          in its own aspect ratio, with a blurred echo of the artwork on either side.
- *  spread  (landscape phones, where a full-height page would be too narrow to read):
- *          artwork on the left at full height, the page's text in a panel filling the rest.
+ *  card    (iPads in portrait, desktops and other screens far from the artwork's shape,
+ *          where covering would cut off most of the picture): the page runs the full height
+ *          of the screen, made up to MAX_CARD_CROP_H wider than the artwork by trimming a
+ *          little off its top and bottom, with a blurred echo of the artwork on either side.
+ *  spread  (landscape phones, where a full-height page would be too narrow to read, and
+ *          landscape touch tablets such as iPads, where it would leave most of the screen
+ *          empty): artwork on the left at full height, the page's text in a panel beside it.
  *
  * The music button floats over the page's top-right corner (inside notch / home-bar safe
  * areas), or at the top of the text panel on landscape phones.
@@ -22,6 +24,9 @@ import { layout as L } from '../constants/theme';
 const MAX_COVER_CROP_W = 0.25;
 /** …and a screen wider than it (the couple stands at the bottom, titles sit at the top). */
 const MAX_COVER_CROP_H = 0.15;
+/** How much of the artwork's height a card may trim to be wider (and its text larger). */
+const MAX_CARD_CROP_H = 0.12;
+const COARSE_POINTER_QUERY = '(pointer: coarse)';
 const MUSIC_BAND_PX = L.controlSizePx + 2 * L.controlGapPx;
 
 function readSafeAreaInsets() {
@@ -43,22 +48,23 @@ function readSafeAreaInsets() {
 }
 
 function readViewport() {
-  if (typeof window === 'undefined') return { vw: 375, vh: 667, insets: { top: 0, right: 0, bottom: 0, left: 0 } };
-  return { vw: window.innerWidth, vh: window.innerHeight, insets: readSafeAreaInsets() };
+  if (typeof window === 'undefined') return { vw: 375, vh: 667, touch: true, insets: { top: 0, right: 0, bottom: 0, left: 0 } };
+  const touch = window.matchMedia?.(COARSE_POINTER_QUERY).matches ?? false;
+  return { vw: window.innerWidth, vh: window.innerHeight, touch, insets: readSafeAreaInsets() };
 }
 
 const sameViewport = (a, b) =>
-  a.vw === b.vw && a.vh === b.vh && ['top', 'right', 'bottom', 'left'].every((k) => a.insets[k] === b.insets[k]);
+  a.vw === b.vw && a.vh === b.vh && a.touch === b.touch && ['top', 'right', 'bottom', 'left'].every((k) => a.insets[k] === b.insets[k]);
 
 /** Pure layout maths, exported for testing. All sizes in CSS pixels. */
-export function computeStageLayout({ vw, vh, insets, aspect }) {
+export function computeStageLayout({ vw, vh, insets, aspect, touch = false }) {
   const screen = vw / vh;
   // backdrop: whether screen shows around the page (filled with a blurred echo of it).
   const base = { safe: insets, spreadZone: null, artworkPct: 100, musicPos: 'overlay', backdrop: false };
 
-  // Landscape phones: artwork + side panel, together filling the screen.
+  // Landscape phones and touch tablets: artwork + side panel, together filling the screen.
   const artW = vh * aspect;
-  if (vw > vh && artW < L.readableFrameMinPx && vw - artW >= L.spreadPanelMinPx) {
+  if (vw > vh && (artW < L.readableFrameMinPx || touch) && vw - artW >= L.spreadPanelMinPx) {
     const panelW = vw - artW;
     const artworkPct = (artW / vw) * 100;
     const gap = 2 * L.controlGapPx;
@@ -88,7 +94,23 @@ export function computeStageLayout({ vw, vh, insets, aspect }) {
     return { ...base, mode: 'single', fit: 'cover', boxW: vw, boxH: vh, typeUnit: vw / 100 };
   }
 
-  // Otherwise the whole page, as large as the screen allows (full height on wide screens).
+  // Wide screens: a full-height card, a little wider than the artwork (trimming up to
+  // MAX_CARD_CROP_H of its height, shared between top and bottom).
+  if (screen > aspect) {
+    const w = Math.min(vw, (vh * aspect) / (1 - MAX_CARD_CROP_H));
+    return {
+      ...base,
+      mode: 'single',
+      fit: 'cover',
+      boxW: w,
+      boxH: vh,
+      typeUnit: w / 100,
+      backdrop: true,
+      safe: { top: insets.top, right: w >= vw - 1 ? insets.right : 0, bottom: 0, left: 0 },
+    };
+  }
+
+  // Very tall, narrow screens: the whole page, as wide as the screen.
   const w = Math.min(vw, vh * aspect);
   const h = w / aspect;
   return {

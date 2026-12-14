@@ -11,6 +11,15 @@ export default [
     rules: js.configs.recommended.rules,
   },
   {
+    // The service worker: built into dist/sw.js, with the file lists filled in.
+    files: ['scripts/sw.template.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'script',
+      globals: { ...globals.serviceworker, __SHELL__: 'readonly', __ARTWORK__: 'readonly' },
+    },
+  },
+  {
     files: ['src/**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 'latest',

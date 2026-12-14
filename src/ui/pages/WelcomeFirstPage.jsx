@@ -16,7 +16,7 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, re
 
   return (
     <>
-      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel} />
+      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} layers={page.layers} motionLevel={motionLevel} />
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} fill>
         <m.div variants={reveal.item} className="flex items-center justify-center gap-[calc(var(--pk-s)*1.2)]">
           <DiyaMotif size={motifSizes.diyaSmall} flicker={flicker} />

@@ -1,11 +1,11 @@
-import { domAnimation } from 'motion/react';
-
 /**
  * Shared motion setup. The app renders <LazyMotion {...lazyMotionProps}> so only the
- * lightweight `domAnimation` feature bundle ships, and `strict` guarantees every animated
- * element uses the slim `m.*` components instead of the full `motion.*` ones.
+ * lightweight `domAnimation` feature bundle ships, loaded as its own file (code-split: it
+ * arrives while the loader shows), and `strict` guarantees every animated element uses the
+ * slim `m.*` components instead of the full `motion.*` ones.
  */
-export const lazyMotionProps = { features: domAnimation, strict: true };
+const loadFeatures = () => import('./motionFeatures').then((mod) => mod.default);
+export const lazyMotionProps = { features: loadFeatures, strict: true };
 
 /** `reducedMotion: 'user'` makes motion itself honour the OS "reduce motion" setting too. */
 export const motionConfigProps = { reducedMotion: 'user' };

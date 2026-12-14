@@ -12,6 +12,10 @@
  * each page gets a `-base.jpg` with the moving parts painted out, plus one transparent
  * image per part. Positions in layers.json are % of the page artwork; origins are % of
  * the layer itself. Tune how much things move with MOTION below.
+ *
+ * Sharper backgrounds: `python scripts/build-hires-artwork.py` adds a `-base@2x.webp` (twice
+ * the size, AI-upscaled) beside each base. When it exists the base is served with a srcset,
+ * so iPads and sharp phone screens get the 2x copy and everything else keeps the 1x JPEG.
  */
 import manifest from '../assets/patrika/layers/layers.json';
 
@@ -55,12 +59,21 @@ function withMotion(layer, i, pageHeight, pageWidth) {
   };
 }
 
+/**
+ * How wide the artwork is drawn, for choosing between the 1x and 2x copies: the screen's
+ * width on phones (capped at the artwork's height-limited width on wide screens and cards).
+ * The page and every preload use this same value, so the browser picks one copy, once.
+ */
+export const ARTWORK_SIZES = 'min(100vw, 64vh)';
+
 /** Layers for one page artwork file (name without extension), or null when it has none. */
 export function artworkLayers(pageFile) {
   const entry = manifest[pageFile];
   if (!entry) return null;
+  const base = url(entry.base);
+  const hires = url(entry.base.replace(/\.jpg$/, '@2x.webp'));
   return {
-    base: url(entry.base),
+    base: hires ? { src: base, srcSet: `${base} ${entry.width}w, ${hires} ${entry.width * 2}w`, sizes: ARTWORK_SIZES } : base,
     aspect: entry.width / entry.height,
     items: entry.layers.map((layer, i) => ({ ...withMotion(layer, i, entry.height, entry.width), src: url(layer.src) })),
   };

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, m, useIsPresent } from 'motion/react';
 import { useSwipeGesture } from '../logic/useSwipeGesture';
 import { usePageFocus } from '../logic/usePageFocus';
@@ -14,6 +14,7 @@ import FlowerPetalLayer from './primitives/FlowerPetalLayer';
 import AudioControlButton from './primitives/AudioControlButton';
 import PatrikaBackdrop from './primitives/PatrikaBackdrop';
 import NextPageHint from './primitives/NextPageHint';
+import { loadDiscoLights } from './primitives/discoLightsLoader';
 
 /** One page of the deck; flags itself as leaving while its exit animation runs. */
 function PageSlide({ variants, direction, label, position, total, children }) {
@@ -59,9 +60,14 @@ export default function PatrikaDeck({ patrika }) {
     onDragEnd: drag.release,
   });
 
+  // Fetch the (code-split) disco lights while their page is the current one or next door.
+  useEffect(() => {
+    if ([pages[nav.index - 1], pages[nav.index], pages[nav.index + 1]].some((p) => p?.disco)) loadDiscoLights();
+  }, [pages, nav.index]);
+
   const frameRef = useRef(null);
   usePageFocus(frameRef, nav.index);
-  useArtworkTilt(frameRef, perf.motionLevel !== 'none');
+  useArtworkTilt(frameRef, perf.motionLevel !== 'none' && !perf.flat);
 
   const page = pages[nav.index];
   const shared = {

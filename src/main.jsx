@@ -16,6 +16,14 @@ import App from './ui/App';
 // Sync every theme token to CSS custom properties before the first paint.
 applyThemeCssVariables();
 
+// Offline copy and instant reopening (built site only; see scripts/sw.template.js). Registered
+// after the page has loaded, so it never competes with the first artwork.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+  });
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

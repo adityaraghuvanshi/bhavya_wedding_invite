@@ -4,7 +4,7 @@ import PatrikaArtwork from '../primitives/PatrikaArtwork';
 import PatrikaTextZone from '../primitives/PatrikaTextZone';
 import PatrikaText from '../primitives/PatrikaText';
 import OrnamentDivider from '../primitives/OrnamentDivider';
-import DiscoLights from '../primitives/DiscoLights';
+import DiscoLights from '../primitives/LazyDiscoLights';
 
 const PinIcon = () => (
   <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false" fill="currentColor" className="inline-block shrink-0 align-[-0.125em]">
@@ -20,7 +20,7 @@ const PinIcon = () => (
 export default function CeremonyPatrikaPage({ page, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
   return (
     <>
-      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel}>
+      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} layers={page.layers} motionLevel={motionLevel}>
         {page.disco && <DiscoLights motionLevel={motionLevel} />}
       </PatrikaArtwork>
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">

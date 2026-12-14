@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { startImage } from './useImagesReady';
 
 const MIN_LOADER_MS = 450; // long enough to avoid a jarring flash, short enough to never feel slow
 
@@ -55,15 +56,12 @@ export function usePatrikaLoader({ firstImage, fallbackAspectRatio, timeoutMs })
 
 /**
  * Warms the cache for the pages either side of the current one so swipes never wait.
- * Each entry is one page's image URL, or a list of URLs (artwork plus its motion layers).
+ * Each entry is one page's image, or a list of them (artwork plus its motion layers); an
+ * image is a URL or `{ src, srcSet, sizes }` (see startImage).
  */
 export function usePreloadNeighbours(images, index) {
   useEffect(() => {
     const neighbours = [images[index + 1], images[index - 1]].filter(Boolean).flat();
-    neighbours.forEach((src) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-    });
+    neighbours.forEach(startImage);
   }, [images, index]);
 }

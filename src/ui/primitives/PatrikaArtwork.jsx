@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useImagesReady } from '../../logic/useImagesReady';
 import { layerImages, POP_KINDS } from '../../constants/artworkLayers';
 
@@ -58,24 +59,43 @@ function ArtworkLayer({ item }) {
  * popped off the page in 3D, floating lotuses, and swaying lanterns / flowers / tails. Until
  * then (or if a layer fails to load) the flat artwork shows, which looks identical at rest.
  *
+ * Until the picture has downloaded, `preview` (a tiny blurred copy, inlined) stands in for it,
+ * so a page never appears empty; the picture then fades in over it.
+ *
  * `children` are drawn over the artwork, in the same box (e.g. the Sangeet disco lights).
  */
-export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, layers = null, motionLevel = 'full', children = null }) {
+export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, preview = null, layers = null, motionLevel = 'full', children = null }) {
   const ready = useImagesReady(layers ? layerImages(layers) : null);
+  const flatRef = useRef(null);
+  const [loaded, setLoaded] = useState(false);
+
+  // Already in the browser's cache (e.g. preloaded as a neighbour): no fade needed.
+  useLayoutEffect(() => {
+    const img = flatRef.current;
+    if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+  }, []);
 
   return (
-    <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%` }}>
+    <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%` }} data-loaded={loaded || undefined}>
+      {preview && <div aria-hidden="true" className="pk-art__preview" style={{ backgroundImage: `url("${preview}")` }} />}
       <img
+        ref={flatRef}
         src={src}
         alt={alt}
         draggable={false}
         decoding="async"
         fetchPriority={priority ? 'high' : 'auto'}
         className="pk-art__flat"
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(true)}
       />
       {layers && (
         <div aria-hidden="true" className="pk-art__box" data-ready={ready || undefined} data-motion={motionLevel} style={{ '--pk-art-ar': layers.aspect }}>
-          <img src={layers.base} alt="" draggable={false} decoding="async" className="pk-art__base" />
+          {typeof layers.base === 'string' ? (
+            <img src={layers.base} alt="" draggable={false} decoding="async" className="pk-art__base" />
+          ) : (
+            <img src={layers.base.src} srcSet={layers.base.srcSet} sizes={layers.base.sizes} alt="" draggable={false} decoding="async" className="pk-art__base" />
+          )}
           {layers.items.map((item) => (
             <ArtworkLayer key={item.src} item={item} />
           ))}

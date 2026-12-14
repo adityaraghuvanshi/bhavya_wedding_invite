@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ARTWORK, AUDIO_CONFIG, COUPLE, INVOCATION, PATRIKA_PAGES, WELCOME } from '../constants/weddingData';
 import { layerImages } from '../constants/artworkLayers';
+import { previewFor } from '../constants/artworkPreviews';
 import { useAudioPlayer } from './useAudioPlayer';
 import { useDevicePerf } from './useDevicePerf';
 import { usePatrikaLoader, usePreloadNeighbours } from './usePatrikaLoader';
@@ -8,9 +9,11 @@ import { usePatrikaNavigation } from './usePatrikaNavigation';
 import { withScheduleLabels } from './formatSchedule';
 import { useStageLayout } from './useStageLayout';
 
-const PAGES = PATRIKA_PAGES.map(withScheduleLabels);
+const PAGES = PATRIKA_PAGES.map(withScheduleLabels).map((page) => ({ ...page, preview: previewFor(page.image) }));
 const PAGE_LABELS = PAGES.map((page) => page.navLabel);
 const PAGE_IMAGES = PAGES.map((page) => page.image);
+/** Flat pages (weak devices, Save-Data): the plain artwork only, no motion layers. */
+const FLAT_PAGES = PAGES.map((page) => ({ ...page, layers: null }));
 const PAGE_ASSETS = PAGES.map((page) => [page.image, ...layerImages(page.layers)]);
 
 /** Full screen on browsers that allow it (not iPhone Safari); silently skipped otherwise. */
@@ -38,7 +41,7 @@ export function usePatrika() {
     fallbackAspectRatio: ARTWORK.fallbackAspectRatio,
     timeoutMs: ARTWORK.loaderTimeoutMs,
   });
-  usePreloadNeighbours(PAGE_ASSETS, nav.index);
+  usePreloadNeighbours(perf.flat ? PAGE_IMAGES : PAGE_ASSETS, nav.index);
   const layout = useStageLayout(loader.aspectRatio);
   const [showZones] = useState(readShowZones);
 
@@ -68,7 +71,7 @@ export function usePatrika() {
   }, [isFirst, startIfWelcome, goNext]);
 
   return {
-    pages: PAGES,
+    pages: perf.flat ? FLAT_PAGES : PAGES,
     invocation: INVOCATION,
     couple: COUPLE,
     welcome: WELCOME,
