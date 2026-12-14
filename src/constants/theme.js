@@ -94,8 +94,8 @@ export const fontSizes = {
   invocationDevanagari: fluid('1.125rem', 5.4, '1.875rem'),
   invocation: fluid('1.25rem', 6.2, '2.375rem'),
   kicker: fluid('0.875rem', 3.7, '1.25rem'),
-  names: fluid('2rem', 10, '3.5rem'), //          welcome page: Groom weds Bride on one line
-  weds: fluid('1rem', 4.6, '1.625rem'),
+  names: fluid('2.25rem', 11.5, '3.875rem'), //          welcome page: Groom weds Bride on one line
+  weds: fluid('1.0625rem', 5, '1.75rem'),
   namesInline: fluid('1.75rem', 8.5, '3rem'), //  closing page: both names on one line
   eventTitle: fluid('1.625rem', 8, '3rem'),
   eventTitleHindi: fluid('1.875rem', 9.5, '3.5rem'), // page headings are in Hindi

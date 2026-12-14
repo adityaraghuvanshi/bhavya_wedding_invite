@@ -6,9 +6,10 @@ import { useFitText } from '../../logic/useFitText';
  * Positions a page's copy inside the open area of its artwork (zone values from
  * weddingData.js, or the side panel on landscape phones), auto-fits it to that space
  * and runs the staggered text reveal for its children.
- * With `showOutline` (URL ?zones) the box is outlined to help tune placement.
+ * With `showOutline` (URL ?zones) the box is outlined to help tune placement. With `fill` the
+ * content stretches to the zone's full height, so a page can spread its copy over the space.
  */
-export default function PatrikaTextZone({ zone, revealVariants, showOutline = false, className = '', children }) {
+export default function PatrikaTextZone({ zone, revealVariants, showOutline = false, fill = false, className = '', children }) {
   const zoneRef = useRef(null);
   const contentRef = useRef(null);
   useFitText(zoneRef, contentRef);
@@ -23,7 +24,7 @@ export default function PatrikaTextZone({ zone, revealVariants, showOutline = fa
       initial="hidden"
       animate="visible"
     >
-      <div ref={contentRef} data-fit-content className={`flex w-full shrink-0 flex-col items-center ${className}`}>
+      <div ref={contentRef} data-fit-content className={`flex w-full shrink-0 flex-col items-center ${fill ? 'min-h-full' : ''} ${className}`}>
         {children}
       </div>
     </m.div>

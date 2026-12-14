@@ -30,8 +30,9 @@
     box-shadow: 0 0 0 6px var(--pk-color-focus-ring-halo);
   }
 
-  /* Headings receive focus programmatically after a page turn; only ring it for keyboard users. */
-  [data-page-heading]:focus:not(:focus-visible) {
+  /* Headings receive focus programmatically after a page turn (so screen readers start
+     there); they are not controls, so they never show a focus ring. */
+  [data-page-heading]:focus {
     outline: none;
     box-shadow: none;
   }

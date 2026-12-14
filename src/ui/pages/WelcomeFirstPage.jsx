@@ -7,9 +7,9 @@ import DiyaMotif from '../primitives/DiyaMotif';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 
 /**
- * Page 0 — the landing patrika: a small जय जिनेन्द्र, "Groom weds Bride" on one line, one
- * line of welcome and the dates. There is no button: the edge arrow, a swipe or the arrow
- * keys turn the page, and leaving this page starts the music.
+ * Page 0 — the landing patrika: a small जय जिनेन्द्र at the top, then "Groom weds Bride",
+ * one line of welcome and the dates, centred in the open space below. There is no button:
+ * the edge arrow, a swipe or the arrow keys turn the page, and leaving it starts the music.
  */
 export default function WelcomeFirstPage({ page, invocation, couple, welcome, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
   const [first, second] = couple.order.map((who) => couple[who].name);
@@ -17,7 +17,7 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, re
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel} />
-      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*1.1)]">
+      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} fill>
         <m.div variants={reveal.item} className="flex items-center justify-center gap-[calc(var(--pk-s)*1.2)]">
           <DiyaMotif size={motifSizes.diyaSmall} flicker={flicker} />
           <PatrikaText as="p" variant="invocationDevanagari" lang={invocation.lang} className="whitespace-nowrap">
@@ -26,31 +26,33 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, re
           <DiyaMotif size={motifSizes.diyaSmall} flicker={flicker} />
         </m.div>
 
-        {/* Groom weds Bride, side by side; it wraps around "weds" only on very narrow screens. */}
-        <PatrikaText as="h1" variant="names" revealVariants={reveal.item} data-page-heading tabIndex={-1} className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] rounded-lg px-2">
-          <span className="whitespace-nowrap">{first}</span>
-          <span style={textStyles.weds}>{welcome.joiner}</span>
-          <span className="whitespace-nowrap">{second}</span>
-        </PatrikaText>
-
-        {welcome.message && (
-          <PatrikaText variant="tagline" revealVariants={reveal.item} className="px-[calc(var(--pk-s)*2)]">
-            {welcome.message}
+        <div className="flex w-full flex-1 flex-col items-center justify-center gap-[calc(var(--pk-s)*3)] py-[calc(var(--pk-s)*3)]">
+          {/* Groom weds Bride, side by side; it wraps around "weds" only on very narrow screens. */}
+          <PatrikaText as="h1" variant="names" revealVariants={reveal.item} data-page-heading tabIndex={-1} className="flex flex-wrap items-baseline justify-center gap-x-[0.3em] px-2">
+            <span className="whitespace-nowrap">{first}</span>
+            <span style={textStyles.weds}>{couple.joiner}</span>
+            <span className="whitespace-nowrap">{second}</span>
           </PatrikaText>
-        )}
 
-        <OrnamentDivider revealVariants={reveal.item} />
+          {welcome.message && (
+            <PatrikaText variant="tagline" revealVariants={reveal.item} className="mt-[calc(var(--pk-s)*1.6)] px-[calc(var(--pk-s)*2)]">
+              {welcome.message}
+            </PatrikaText>
+          )}
 
-        {welcome.datesLine?.length > 0 && (
-          <PatrikaText variant="scheduleDate" revealVariants={reveal.item} className="flex flex-wrap justify-center gap-x-[0.4em]">
-            {welcome.datesLine.map((part, i) => (
-              <span key={part} className="whitespace-nowrap">
-                {i > 0 && <span aria-hidden="true">· </span>}
-                {part}
-              </span>
-            ))}
-          </PatrikaText>
-        )}
+          <OrnamentDivider revealVariants={reveal.item} />
+
+          {welcome.datesLine?.length > 0 && (
+            <PatrikaText variant="scheduleDate" revealVariants={reveal.item} className="mt-[calc(var(--pk-s)*1.6)] flex flex-wrap justify-center gap-x-[0.4em] gap-y-[calc(var(--pk-s)*0.8)]">
+              {welcome.datesLine.map((part, i) => (
+                <span key={part} className="whitespace-nowrap">
+                  {i > 0 && <span aria-hidden="true">· </span>}
+                  {part}
+                </span>
+              ))}
+            </PatrikaText>
+          )}
+        </div>
       </PatrikaTextZone>
     </>
   );

@@ -23,7 +23,7 @@ export default function CeremonyPatrikaPage({ page, reveal, flicker, showZones, 
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel}>
         {page.disco && <DiscoLights motionLevel={motionLevel} />}
       </PatrikaArtwork>
-      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*1.4)]">
+      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">
         {/* Headings are in Hindi. When the artwork already paints the title (“संगीत”), it is
             not repeated: the heading stays for screen readers only. */}
         <m.h2
@@ -47,7 +47,7 @@ export default function CeremonyPatrikaPage({ page, reveal, flicker, showZones, 
         <OrnamentDivider revealVariants={reveal.item} withDiyas flicker={flicker} />
 
         {page.schedule.map((day) => (
-          <m.div key={day.date} variants={reveal.item} className="flex w-full flex-col items-center gap-[var(--pk-s)] not-first-of-type:mt-[calc(var(--pk-s)*2)]">
+          <m.div key={day.date} variants={reveal.item} className="flex w-full flex-col items-center gap-[calc(var(--pk-s)*1.6)] not-first-of-type:mt-[calc(var(--pk-s)*2.5)]">
             <PatrikaText as="h3" variant="scheduleDate">
               <time dateTime={day.date}>{day.dateLabel}</time>
             </PatrikaText>
@@ -57,7 +57,7 @@ export default function CeremonyPatrikaPage({ page, reveal, flicker, showZones, 
                 {day.items[0].time}
               </PatrikaText>
             ) : (
-            <ul className="grid max-w-full grid-cols-[auto_minmax(0,auto)] gap-x-[calc(var(--pk-s)*3)] gap-y-[var(--pk-s)] text-left">
+            <ul className="grid max-w-full grid-cols-[auto_minmax(0,auto)] gap-x-[calc(var(--pk-s)*3)] gap-y-[calc(var(--pk-s)*1.6)] text-left">
               {day.items.map((item) => (
                 <li key={`${item.time}-${item.name}`} className="col-span-2 grid grid-cols-subgrid items-baseline">
                   <PatrikaText as="span" variant="scheduleTime" className="text-right">

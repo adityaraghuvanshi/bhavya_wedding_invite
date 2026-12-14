@@ -1,11 +1,12 @@
 import { m } from 'motion/react';
+import { textStyles } from '../../constants/theme';
 import PatrikaArtwork from '../primitives/PatrikaArtwork';
 import PatrikaTextZone from '../primitives/PatrikaTextZone';
 import PatrikaText from '../primitives/PatrikaText';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 
 /**
- * Last page: a warm closing invitation (Hindi heading) with the couple's names and a
+ * Last page: a warm closing invitation (Hindi heading) with “Groom weds Bride” and a
  * sign-off from both families.
  */
 export default function ClosingPatrikaPage({ page, couple, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
@@ -14,7 +15,7 @@ export default function ClosingPatrikaPage({ page, couple, reveal, flicker, show
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel} />
-      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*1.2)]">
+      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">
         <m.h2 variants={reveal.item} data-page-heading tabIndex={-1} lang="hi" className="flex flex-col items-center rounded-lg px-2">
           <PatrikaText as="span" variant="eventTitleHindi">
             {page.titleDevanagari}
@@ -30,7 +31,7 @@ export default function ClosingPatrikaPage({ page, couple, reveal, flicker, show
         {/* Each name stays on one line; the pair wraps around the joiner if the screen is narrow. */}
         <PatrikaText variant="namesInline" revealVariants={reveal.item} className="flex flex-wrap items-baseline justify-center gap-x-[0.3em]">
           <span className="whitespace-nowrap">{first}</span>
-          <span>{couple.joiner}</span>
+          <span style={textStyles.weds}>{couple.joiner}</span>
           <span className="whitespace-nowrap">{second}</span>
         </PatrikaText>
 
