@@ -180,7 +180,7 @@ export const PATRIKA_PAGES = [
     titleDevanagari: 'मंडप मुहूर्त',
     titleInArtwork: false,
     city: 'Vadodara',
-    venue: 'Vasantbhai’s room, Hotel Monvile',
+    venue: 'Hotel Monvile',
     schedule: [
       {
         date: '2027-02-01',
