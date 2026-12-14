@@ -14,7 +14,8 @@ export function getTextRevealContainer(ambient) {
 export function getTextRevealItem(ambient) {
   return {
     // A full `transform` string (not `y`), so the rise runs on the compositor.
-    hidden: { opacity: 0, transform: `translateY(${ambient.textRise}px)` },
+    // Hiding is instant: it only happens to pages out of view.
+    hidden: { opacity: 0, transform: `translateY(${ambient.textRise}px)`, transition: { duration: 0 } },
     visible: { opacity: 1, transform: 'translateY(0px)', transition: { duration: ambient.reveal, ease: EASE.patrika } },
   };
 }

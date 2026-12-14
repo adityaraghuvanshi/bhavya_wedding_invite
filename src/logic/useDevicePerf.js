@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 /**
  * Capability detection that decides how much ambient motion the patrika can afford.
@@ -73,12 +73,38 @@ function readForcedFlat() {
  */
 const FPS_PROBE = { delayMs: 1800, durationMs: 2500, slowMs: 34, verySlowMs: 50, key: 'pk-fps' };
 
-function readStoredFps() {
+function readStored(key) {
   try {
-    return sessionStorage.getItem(FPS_PROBE.key);
+    return sessionStorage.getItem(key);
   } catch {
     return null;
   }
+}
+
+function store(key, value) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    /* private mode: keep it for this page only */
+  }
+}
+
+const readStoredFps = () => readStored(FPS_PROBE.key);
+
+/**
+ * The same check during real page turns (the moments that matter most): the median gap
+ * between frames while a page moves. A turn the phone cannot keep at ~25 fps steps the
+ * patrika down a level; under ~16 fps it goes flat. It only ever steps down, never back up.
+ */
+const TURN_PROBE = { slowMs: 40, verySlowMs: 60, key: 'pk-fps-turn' };
+const SEVERITY = { ok: 0, slow: 1, 'very-slow': 2 };
+const worse = (a, b) => ((SEVERITY[b] ?? -1) > (SEVERITY[a] ?? -1) ? b : a);
+
+export function judgeTurn(gaps) {
+  if (!gaps.length) return 'ok';
+  const sorted = [...gaps].sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  return median > TURN_PROBE.verySlowMs ? 'very-slow' : median > TURN_PROBE.slowMs ? 'slow' : 'ok';
 }
 
 function useFrameRateProbe(enabled) {
@@ -95,11 +121,7 @@ function useFrameRateProbe(enabled) {
       // The 75th percentile: ignores the odd hiccup, catches steady stutter.
       const typical = gaps[Math.floor(gaps.length * 0.75)] ?? 0;
       const result = typical > FPS_PROBE.verySlowMs ? 'very-slow' : typical > FPS_PROBE.slowMs ? 'slow' : 'ok';
-      try {
-        sessionStorage.setItem(FPS_PROBE.key, result);
-      } catch {
-        /* private mode: keep it for this page only */
-      }
+      store(FPS_PROBE.key, result);
       setVerdict(result);
     };
     const tick = (now) => {
@@ -137,11 +159,26 @@ export function useDevicePerf() {
   const [forcedLevel] = useState(readForcedLevel);
   const [forcedFlat] = useState(readForcedFlat);
   // Only worth measuring when nothing is forced and the device is not already on the lightest settings.
-  const fps = useFrameRateProbe(!forcedLevel && forcedFlat === null && !reducedMotion && !hardware.veryLowEnd && !saveData);
+  const probing = !forcedLevel && forcedFlat === null && !reducedMotion && !hardware.veryLowEnd && !saveData;
+  const idleFps = useFrameRateProbe(probing);
+  const [turnFps, setTurnFps] = useState(() => readStored(TURN_PROBE.key));
+  const reportTurnFrames = useCallback(
+    (gaps) => {
+      if (!probing) return;
+      const verdict = judgeTurn(gaps);
+      setTurnFps((prev) => {
+        const next = worse(prev, verdict);
+        if (next !== prev) store(TURN_PROBE.key, next);
+        return next;
+      });
+    },
+    [probing],
+  );
+  const fps = probing ? worse(idleFps, turnFps) : null;
 
   const lowEnd = hardware.lowEnd || saveData || fps === 'slow' || fps === 'very-slow';
   const motionLevel = forcedLevel ?? (reducedMotion ? 'none' : lowEnd ? 'lite' : 'full');
   const flat = forcedFlat ?? (hardware.veryLowEnd || saveData || fps === 'very-slow');
 
-  return { reducedMotion, lowEnd, saveData, motionLevel, flat };
+  return { reducedMotion, lowEnd, saveData, motionLevel, flat, reportTurnFrames };
 }

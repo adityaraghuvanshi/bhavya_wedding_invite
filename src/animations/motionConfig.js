@@ -26,18 +26,14 @@ export const DURATION = {
   loaderExit: 0.5,
 };
 
-export const SPRING = {
-  dragCancel: { type: 'spring', stiffness: 420, damping: 38 },
-};
-
 /**
  * What each motion level (from logic/useDevicePerf) is allowed to run.
  * Only GPU-friendly properties are ever animated: transform (x / y / scale / rotate) and opacity.
  */
 export const AMBIENT_BY_LEVEL = {
-  full: { petals: 12, diyaFlicker: true, dragFollow: true, textStagger: 0.11, textRise: 14, reveal: DURATION.reveal },
-  lite: { petals: 5, diyaFlicker: false, dragFollow: true, textStagger: 0.07, textRise: 8, reveal: DURATION.revealLite },
-  none: { petals: 0, diyaFlicker: false, dragFollow: false, textStagger: 0, textRise: 0, reveal: DURATION.revealNone },
+  full: { petals: 12, diyaFlicker: true, textStagger: 0.11, textRise: 14, reveal: DURATION.reveal },
+  lite: { petals: 5, diyaFlicker: false, textStagger: 0.07, textRise: 8, reveal: DURATION.revealLite },
+  none: { petals: 0, diyaFlicker: false, textStagger: 0, textRise: 0, reveal: DURATION.revealNone },
 };
 
 export const getAmbient = (level) => AMBIENT_BY_LEVEL[level] ?? AMBIENT_BY_LEVEL.full;

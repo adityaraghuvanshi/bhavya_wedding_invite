@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { startTransition, useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * Page index + direction for the right-to-left patrika.
@@ -14,6 +14,11 @@ import { useCallback, useEffect, useState } from 'react';
  * itself as guests turn pages is remembered with the day it was written: reopened on a
  * later day (a tab the phone kept), it is ignored so the guest lands on that day's page.
  * A hash in a shared link (#page-4) is always honoured.
+ *
+ * Smoothness: a listener registered with `listen` (the deck's page rail) hears of every turn
+ * at once, inside the tap or key press, and starts moving the pages; the state update that
+ * re-renders the deck follows as a low-priority (transition) render, so it never holds up
+ * the start of the turn.
  */
 const HASH_PATTERN = /^#page-(\d+)$/;
 const OWN_HASH_KEY = 'pk-own-hash';
@@ -59,28 +64,29 @@ function isEditableTarget(target) {
 export function usePatrikaNavigation({ pageCount, labels = [], fallbackIndex = 0, today = '' }) {
   const [state, setState] = useState(() => ({ index: readInitialIndex(pageCount, fallbackIndex, today), direction: 0 }));
   const { index, direction } = state;
+  // The page last asked for (ahead of `index` while its render is still pending).
+  const wanted = useRef(state.index);
+  const listener = useRef(null);
+  const listen = useCallback((fn) => {
+    listener.current = fn;
+    return () => {
+      if (listener.current === fn) listener.current = null;
+    };
+  }, []);
 
   const goTo = useCallback(
     (target) => {
-      setState((prev) => {
-        const next = clampIndex(target, pageCount);
-        if (next === prev.index) return prev;
-        return { index: next, direction: next > prev.index ? 1 : -1 };
-      });
+      const next = clampIndex(target, pageCount);
+      const from = wanted.current;
+      if (next === from) return;
+      wanted.current = next;
+      listener.current?.(next);
+      startTransition(() => setState({ index: next, direction: next > from ? 1 : -1 }));
     },
     [pageCount],
   );
 
-  const step = useCallback(
-    (delta) => {
-      setState((prev) => {
-        const next = clampIndex(prev.index + delta, pageCount);
-        if (next === prev.index) return prev;
-        return { index: next, direction: delta > 0 ? 1 : -1 };
-      });
-    },
-    [pageCount],
-  );
+  const step = useCallback((delta) => goTo(wanted.current + delta), [goTo]);
 
   const goNext = useCallback(() => step(1), [step]);
   const goPrev = useCallback(() => step(-1), [step]);
@@ -136,6 +142,7 @@ export function usePatrikaNavigation({ pageCount, labels = [], fallbackIndex = 0
     goTo,
     goNext,
     goPrev,
+    listen,
     announcement: `Page ${index + 1} of ${pageCount}${label ? `: ${label}` : ''}`,
   };
 }

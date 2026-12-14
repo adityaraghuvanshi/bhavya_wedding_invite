@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { AnimatePresence, m, useIsPresent } from 'motion/react';
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSwipeGesture } from '../logic/useSwipeGesture';
 import { usePageFocus } from '../logic/usePageFocus';
 import { getAmbient } from '../animations/motionConfig';
-import { getPageTurnVariants } from '../animations/pageTurnVariants';
 import { getTextRevealContainer, getTextRevealItem } from '../animations/motifVariants';
-import { useDragFollow } from '../animations/useDragFollow';
+import { usePageRail } from '../animations/usePageRail';
 import { useArtworkTilt } from '../animations/useArtworkTilt';
 import WelcomeFirstPage from './pages/WelcomeFirstPage';
 import CeremonyPatrikaPage from './pages/CeremonyPatrikaPage';
@@ -16,51 +14,96 @@ import PatrikaBackdrop from './primitives/PatrikaBackdrop';
 import NextPageHint from './primitives/NextPageHint';
 import { loadDiscoLights } from './primitives/discoLightsLoader';
 import { coverFocus } from '../logic/coverFocus';
+import { PageShownContext } from './primitives/pageContext';
 
-/** One page of the deck; flags itself as leaving while its exit animation runs. */
-function PageSlide({ variants, direction, label, position, total, children }) {
-  const isPresent = useIsPresent();
+/**
+ * One page of the deck. Memoised: a page turn re-renders only the two pages whose state
+ * changes (the one arriving and the one leaving), never the whole deck.
+ * Pages either side of the current one are built but hidden from screen readers and the
+ * keyboard (`inert`); the rail (animations/usePageRail) moves them into view.
+ */
+const PageContent = memo(function PageContent(props) {
+  const { page } = props;
   return (
-    <m.div
+    <>
+      {page.kind === 'welcome' && <WelcomeFirstPage {...props} />}
+      {page.kind === 'ceremony' && <CeremonyPatrikaPage {...props} />}
+      {page.kind === 'closing' && <ClosingPatrikaPage {...props} />}
+    </>
+  );
+});
+
+const DeckPage = memo(function DeckPage({ i, total, page, active, shown, pageRef, ...content }) {
+  return (
+    <div
+      ref={pageRef(i)}
       className="pk-page"
-      custom={direction}
-      variants={variants.page}
-      initial="enter"
-      animate="center"
-      exit="exit"
       role="group"
       aria-roledescription="page"
-      aria-label={`${position} of ${total}: ${label}`}
-      aria-hidden={!isPresent || undefined}
-      data-page-active={isPresent}
+      aria-label={`${i + 1} of ${total}: ${page.navLabel}`}
+      aria-hidden={!active || undefined}
+      inert={!active}
+      data-page-active={active}
     >
-      {children}
+      <PageShownContext.Provider value={shown}>
+        <PageContent page={page} priority={i === 0} {...content} />
+      </PageShownContext.Provider>
       {/* Darkens this page while another page covers it during a turn. */}
-      <m.div aria-hidden="true" className="pk-page__scrim" custom={direction} variants={variants.scrim} />
-    </m.div>
+      <div aria-hidden="true" className="pk-page__scrim" />
+    </div>
   );
+});
+
+/** Idle time (or a short pause where the browser cannot say) before building the next neighbour. */
+function whenIdle(fn) {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(fn, { timeout: 400 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = setTimeout(fn, 120);
+  return () => clearTimeout(id);
 }
 
 /**
  * The swipeable right-to-left patrika: full-screen on phones (a full-height page on wide
  * screens, see logic/useStageLayout), page turns, ambient petals and the music toggle.
- * There is no navigation bar: pages turn by swipe or mouse drag, ← / →, the Enter button
- * and a subtle next-page arrow; every turn is announced to screen readers.
+ * There is no navigation bar: pages turn by swipe or mouse drag, ← / →, and the subtle
+ * edge arrows; every turn is announced to screen readers.
+ *
+ * Smoothness: the current page and both its neighbours are always built, so a turn only
+ * moves what is already drawn (see animations/usePageRail). The page after next is built
+ * once a turn has finished and the phone is idle, never while a page is moving.
  */
 export default function PatrikaDeck({ patrika }) {
   const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
-  const pageVariants = useMemo(() => getPageTurnVariants(perf.motionLevel), [perf.motionLevel]);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
 
-  const drag = useDragFollow(perf.motionLevel, ambient.dragFollow);
+  // `settled`: the page the deck last came to rest on. Its neighbours are the pages kept built.
+  const [settled, setSettled] = useState(nav.index);
+  const idle = useRef(null);
+  const onSettled = useCallback((index) => {
+    idle.current?.();
+    idle.current = whenIdle(() => startTransition(() => setSettled(index)));
+  }, []);
+  useEffect(() => () => idle.current?.(), []);
+
+  const frameRef = useRef(null);
+  const rail = usePageRail({ index: nav.index, level: perf.motionLevel, rootRef: frameRef, onSettled, onTurnFrames: perf.reportTurnFrames });
+  // Every turn starts the pages moving inside the tap or key press itself.
+  const { listen } = nav;
+  useLayoutEffect(() => listen(rail.turnTo), [listen, rail.turnTo]);
+  // Words rise in as each page arrives on capable devices; elsewhere they are simply there
+  // (no work at all when a page turns).
+  const revealOnTurn = perf.motionLevel === 'full';
+
   const swipe = useSwipeGesture({
     canNext: !nav.isLast,
     canPrev: !nav.isFirst,
     onNext: next,
     onPrev: nav.goPrev,
-    onDragMove: drag.follow,
-    onDragEnd: drag.release,
+    onDragMove: rail.drag,
+    onDragEnd: rail.release,
   });
 
   // Fetch the (code-split) disco lights while their page is the current one or next door.
@@ -68,21 +111,30 @@ export default function PatrikaDeck({ patrika }) {
     if ([pages[nav.index - 1], pages[nav.index], pages[nav.index + 1]].some((p) => p?.disco)) loadDiscoLights();
   }, [pages, nav.index]);
 
-  const frameRef = useRef(null);
   usePageFocus(frameRef, nav.index);
-  useArtworkTilt(frameRef, perf.motionLevel !== 'none' && !perf.flat);
+  // The 3D cut-outs follow the mouse / the phone's motion: on capable devices only.
+  useArtworkTilt(frameRef, perf.motionLevel === 'full' && !perf.flat);
+
+  const built = useMemo(() => {
+    const set = new Set([settled - 1, settled, settled + 1, nav.index]);
+    return [...set].filter((i) => i >= 0 && i < pages.length).sort((a, b) => a - b);
+  }, [settled, nav.index, pages.length]);
 
   const page = pages[nav.index];
-  const shared = {
+  const fit = layout.fit;
+  const focusOf = (p) => (fit === 'cover' && p.cropFocus != null ? p.cropFocus : coverFocus(p.subject, layout, p.aspect ?? patrika.loader.aspectRatio));
+  const content = {
     reveal,
     flicker: ambient.diyaFlicker,
     showZones,
-    priority: nav.index === 0,
     layoutZone: layout.spreadZone,
     artworkPct: layout.artworkPct,
     motionLevel: perf.motionLevel,
-    // Phones: where to crop this page's artwork so its couple stays whole.
-    focus: layout.fit === 'cover' && page.cropFocus != null ? page.cropFocus : coverFocus(page.subject, layout, page.aspect ?? patrika.loader.aspectRatio),
+    live,
+    onGoTo: nav.goTo,
+    invocation,
+    couple,
+    welcome,
   };
   const { safe } = layout;
 
@@ -112,17 +164,21 @@ export default function PatrikaDeck({ patrika }) {
           className={`pk-frame ${layout.mode === 'spread' ? 'pk-frame--spread' : ''} ${page.kind === 'welcome' ? 'pk-frame--seamless' : ''}`}
         >
           <div className="pk-swipe-surface" {...swipe}>
-            <m.div className="absolute inset-0" style={{ x: drag.x }}>
-              <AnimatePresence initial={false} custom={nav.direction}>
-                <PageSlide key={page.id} variants={pageVariants} direction={nav.direction} label={page.navLabel} position={nav.index + 1} total={pages.length}>
-                  {page.kind === 'welcome' && (
-                    <WelcomeFirstPage page={page} invocation={invocation} couple={couple} welcome={welcome} live={live} onGoTo={nav.goTo} {...shared} />
-                  )}
-                  {page.kind === 'ceremony' && <CeremonyPatrikaPage page={page} live={live} {...shared} />}
-                  {page.kind === 'closing' && <ClosingPatrikaPage page={page} couple={couple} {...shared} />}
-                </PageSlide>
-              </AnimatePresence>
-            </m.div>
+            {built.map((i) => (
+              <DeckPage
+                key={pages[i].id}
+                i={i}
+                total={pages.length}
+                page={pages[i]}
+                active={i === nav.index}
+                // Pages in motion keep their words; the others are reset, so their words rise
+                // in again each time they are turned to.
+                shown={!revealOnTurn || (i >= Math.min(settled, nav.index) && i <= Math.max(settled, nav.index))}
+                pageRef={rail.pageRef}
+                focus={focusOf(pages[i])}
+                {...content}
+              />
+            ))}
           </div>
 
           <FlowerPetalLayer count={ambient.petals} />

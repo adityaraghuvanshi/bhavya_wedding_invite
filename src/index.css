@@ -109,12 +109,25 @@
     cursor: grabbing;
   }
 
+  /* Every page is its own GPU layer, placed and moved by animations/usePageRail. */
   .pk-page {
     position: absolute;
     inset: 0;
     background: var(--pk-color-parchment);
     box-shadow: var(--pk-shadow-page-edge);
     will-change: transform;
+    contain: layout style;
+    /* The artwork is wider than the page on phones: a page built ahead must never show
+       past its own edges. */
+    overflow: hidden;
+  }
+
+  /* Pages built ahead (either side of the current one) hold still: nothing on them animates
+     until they are turned to. (The disco lights run their own switch-off.) */
+  .pk-page[data-page-active='false']
+    :is(.pk-pop__shadow, .pk-pop__body, .pk-pop__sheen, .pk-sway, .pk-diya__glow, .pk-diya__flame, .pk-live-tag__dot),
+  .pk-page[data-page-active='false'] .pk-pop__sheen::before {
+    animation-play-state: paused;
   }
 
   .pk-page__scrim {
@@ -217,6 +230,11 @@
     transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
     transform: rotateX(calc(var(--pk-ty, 0) * -5deg)) rotateY(calc(var(--pk-tx, 0) * 7deg));
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Tilting: each cut-out is its own GPU layer, so a tilt never repaints the page. */
+  [data-tilt] .pk-pop {
+    will-change: transform;
   }
 
   /* Following the phone's motion sensors: already eased every frame in JS. */

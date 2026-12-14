@@ -69,22 +69,22 @@ export function usePatrika() {
     if (loader.ready) startIfWelcome();
   }, [loader.ready, startIfWelcome]);
 
+  // Every touch, click or key press tries again until the music is actually playing (or the
+  // guest has paused it): a touch the browser does not count as "interaction" (on some
+  // phones, the end of a swipe) is simply followed by one that does.
+  const musicSettled = audio.isPlaying || audio.status === 'paused' || audio.status === 'unavailable';
   useEffect(() => {
+    if (musicSettled) return undefined;
     const opts = { capture: true };
+    const events = ['pointerup', 'touchend', 'click', 'keydown'];
     const unlock = (event) => {
       // A tap on the music button is that button's own business (play / pause).
       if (event.target instanceof Element && event.target.closest('.pk-control')) return;
       startIfWelcome();
-      window.removeEventListener('pointerup', unlock, opts);
-      window.removeEventListener('keydown', unlock, opts);
     };
-    window.addEventListener('pointerup', unlock, opts);
-    window.addEventListener('keydown', unlock, opts);
-    return () => {
-      window.removeEventListener('pointerup', unlock, opts);
-      window.removeEventListener('keydown', unlock, opts);
-    };
-  }, [startIfWelcome]);
+    events.forEach((type) => window.addEventListener(type, unlock, opts));
+    return () => events.forEach((type) => window.removeEventListener(type, unlock, opts));
+  }, [musicSettled, startIfWelcome]);
 
   /** Next page. Leaving the welcome page also starts the music and takes the patrika full
    * screen (where the browser allows it). */

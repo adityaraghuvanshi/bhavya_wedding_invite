@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Background music that only starts after a user gesture (browsers block autoplay),
- * fades in gently, pauses while the tab is hidden, and degrades quietly when the file
- * is missing, unsupported or fails to load.
+ * Background music: tries to start on its own, and where the browser refuses sound before
+ * the guest has touched the page, starts on their first touch instead. It comes in quickly
+ * (audible at once, then a short swell), pauses while the tab is hidden, and degrades
+ * quietly when the file is missing, unsupported or fails to load.
  *
  * status: 'ready' | 'playing' | 'paused' | 'blocked' | 'unavailable'
  */
@@ -26,13 +27,17 @@ export function resolveAudioSource(sources = {}, preferredName = '') {
   return playable[0][1];
 }
 
-export function useAudioPlayer({ sources, preferredName, volume = 0.35, fadeInMs = 1500, loop = true }) {
+/** Starting volume, as a share of the full volume: the music is heard straight away. */
+const START_SHARE = 0.6;
+
+export function useAudioPlayer({ sources, preferredName, volume = 0.35, fadeInMs = 700, loop = true }) {
   const [src] = useState(() => resolveAudioSource(sources, preferredName));
   const [status, setStatus] = useState(src ? 'ready' : 'unavailable');
   const audioRef = useRef(null);
   const fadeFrame = useRef(0);
   const wantsPlay = useRef(false); //   the listener's intent, survives tab switches
   const userOptedOut = useRef(false); // they paused it themselves: never auto-start again
+  const attempt = useRef(0); //          only the latest play() may report back
 
   const fadeTo = useCallback((target, durationMs, onDone) => {
     const audio = audioRef.current;
@@ -67,13 +72,22 @@ export function useAudioPlayer({ sources, preferredName, volume = 0.35, fadeInMs
   const play = useCallback(async () => {
     const audio = ensureAudio();
     if (!audio) return;
+    const mine = ++attempt.current;
     wantsPlay.current = true;
     userOptedOut.current = false;
+    // Audible from the first moment (a busy phone may be slow to run the swell after it);
+    // iPhones ignore volume and simply play at the phone's own volume.
+    if (audio.volume < volume * START_SHARE) audio.volume = volume * START_SHARE;
+    // audio.play() is called right here, inside the guest's tap (not after an await), which
+    // is what lets phones allow the sound.
+    const starting = audio.play();
     try {
-      await audio.play();
+      await starting;
+      if (mine !== attempt.current) return;
       setStatus('playing');
-      fadeTo(volume, fadeInMs);
+      fadeTo(volume, fadeInMs); // then a short swell up to full volume
     } catch (error) {
+      if (mine !== attempt.current) return;
       wantsPlay.current = false;
       if (error?.name === 'NotAllowedError') setStatus('blocked');
       else if (error?.name !== 'AbortError') setStatus('unavailable');
@@ -81,6 +95,7 @@ export function useAudioPlayer({ sources, preferredName, volume = 0.35, fadeInMs
   }, [ensureAudio, fadeTo, volume, fadeInMs]);
 
   const pause = useCallback(() => {
+    attempt.current += 1;
     wantsPlay.current = false;
     userOptedOut.current = true;
     setStatus((s) => (s === 'unavailable' ? s : 'paused'));
@@ -92,9 +107,15 @@ export function useAudioPlayer({ sources, preferredName, volume = 0.35, fadeInMs
     else play();
   }, [play, pause]);
 
-  /** Starts music on a meaningful user gesture unless the listener has turned it off. */
+  /** Starts the music unless the guest has turned it off, or it is already playing. A play()
+   * still waiting for the browser's answer (an attempt before any touch) does not count:
+   * the guest's touch tries again, and that one is allowed. */
   const startIfWelcome = useCallback(() => {
-    if (!userOptedOut.current && !wantsPlay.current) play();
+    if (userOptedOut.current) return;
+    // A refused play() leaves the element paused; one that is allowed (even if still
+    // loading) un-pauses it straight away.
+    if (audioRef.current && !audioRef.current.paused) return;
+    play();
   }, [play]);
 
   // Pause while the tab is hidden; resume afterwards if it was playing.

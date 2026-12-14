@@ -12,7 +12,7 @@ const EASE = 0.08;
 const clamp = (v) => Math.max(-1, Math.min(1, v));
 
 /**
- * Parallax for the 3D cut-outs: writes --pk-tx / --pk-ty (-1 … 1) on the frame element,
+ * Parallax for the 3D cut-outs: writes --pk-tx / --pk-ty (-1 … 1) on the artwork boxes,
  * which CSS turns into a small 3D turn of every couple, peacock and lotus.
  *   desktop  follows the mouse over the page
  *   phones   follows the phone's own movement (motion sensors), relative to however the
@@ -28,9 +28,22 @@ export function useArtworkTilt(frameRef, enabled) {
     let frame = 0;
     const target = { x: 0, y: 0 };
     const shown = { x: 0, y: 0 };
+    // Written on the artwork boxes only (not the whole frame), so each change restyles just
+    // the cut-outs, never the page's text. Skipped while a page turns: the turn has the
+    // phone's full attention, and the figures catch up the moment it lands.
+    let pending = false;
     const write = () => {
-      el.style.setProperty('--pk-tx', shown.x.toFixed(3));
-      el.style.setProperty('--pk-ty', shown.y.toFixed(3));
+      if ('turning' in el.dataset) {
+        pending = true;
+        return;
+      }
+      pending = false;
+      const x = shown.x.toFixed(3);
+      const y = shown.y.toFixed(3);
+      for (const box of el.querySelectorAll('.pk-art__box')) {
+        box.style.setProperty('--pk-tx', x);
+        box.style.setProperty('--pk-ty', y);
+      }
     };
     const cleanup = [];
 
@@ -54,11 +67,13 @@ export function useArtworkTilt(frameRef, enabled) {
         target.y = 0;
         set();
       };
+      el.dataset.tilt = 'mouse';
       el.addEventListener('pointermove', onMove);
       el.addEventListener('pointerleave', onLeave);
       cleanup.push(() => {
         el.removeEventListener('pointermove', onMove);
         el.removeEventListener('pointerleave', onLeave);
+        delete el.dataset.tilt;
       });
     } else if ('DeviceOrientationEvent' in window) {
       el.dataset.tilt = 'sensor'; // CSS drops its own easing: this hook eases every frame
@@ -85,6 +100,8 @@ export function useArtworkTilt(frameRef, enabled) {
         if (Math.abs(sx) + Math.abs(sy) > 0.0005) {
           shown.x += sx;
           shown.y += sy;
+          write();
+        } else if (pending) {
           write();
         }
         frame = requestAnimationFrame(tick);
@@ -118,8 +135,10 @@ export function useArtworkTilt(frameRef, enabled) {
     return () => {
       cancelAnimationFrame(frame);
       cleanup.forEach((fn) => fn());
-      el.style.removeProperty('--pk-tx');
-      el.style.removeProperty('--pk-ty');
+      for (const box of el.querySelectorAll('.pk-art__box')) {
+        box.style.removeProperty('--pk-tx');
+        box.style.removeProperty('--pk-ty');
+      }
     };
   }, [frameRef, enabled]);
 }

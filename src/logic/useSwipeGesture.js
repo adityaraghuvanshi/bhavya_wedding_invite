@@ -31,7 +31,7 @@ export function resolveSwipe({ dx, velocityX, width }) {
  * @param {object} options
  * @param {boolean} options.canNext / canPrev  boundaries (adds rubber-band resistance)
  * @param {() => void} options.onNext / onPrev  navigation callbacks
- * @param {(dx: number) => void} [options.onDragMove]  live offset for drag-follow visuals
+ * @param {(dx: number, width: number) => void} [options.onDragMove]  live offset (and the page width) for drag-follow visuals
  * @param {(committed: boolean) => void} [options.onDragEnd]  gesture finished; true if it turned the page
  */
 export function useSwipeGesture({ canNext, canPrev, onNext, onPrev, onDragMove, onDragEnd }) {
@@ -82,7 +82,7 @@ export function useSwipeGesture({ canNext, canPrev, onNext, onPrev, onDragMove, 
       g.lastT = event.timeStamp;
 
       const pastEdge = (dx < 0 && !canNext) || (dx > 0 && !canPrev);
-      onDragMove?.(pastEdge ? dx * SWIPE.edgeResistance : dx);
+      onDragMove?.(pastEdge ? dx * SWIPE.edgeResistance : dx, g.width);
     },
     [canNext, canPrev, onDragMove],
   );
