@@ -57,6 +57,16 @@
     filter: blur(28px) saturate(1.1) brightness(0.55);
   }
 
+  /* First page: its own paper, stretched and softened, fills the screen around it. */
+  .pk-backdrop-art--paper {
+    transform: scale(1.6);
+    filter: blur(14px);
+  }
+
+  .pk-frame--seamless {
+    box-shadow: none;
+  }
+
   /* Sized in px by logic/useStageLayout: the whole screen on phones, the artwork's aspect
      ratio at full height on wide screens. The music button is positioned relative to it. */
   .pk-frame-wrap {
@@ -165,6 +175,11 @@
     transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
     transform: rotateX(calc(var(--pk-ty, 0) * -5deg)) rotateY(calc(var(--pk-tx, 0) * 7deg));
     transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Following the phone's motion sensors: already eased every frame in JS. */
+  [data-tilt='sensor'] :is(.pk-pop, .pk-pop__shadow) {
+    transition: none;
   }
 
   /* Flat (no preserve-3d): the shadow always paints behind the figure however it turns. */
@@ -416,6 +431,29 @@
     right: calc(var(--pk-control-gap) + var(--pk-safe-right, 0px));
   }
 
+  /* Next-page hint: a small arrow at the right edge, drifting left to right. Over the
+     artwork's middle on phones; over the text panel's edge on landscape phones. */
+  .pk-next-hint {
+    position: absolute;
+    z-index: 30;
+    top: 50%;
+    right: calc(var(--pk-safe-right, 0px) + 2px);
+    display: grid;
+    place-items: center;
+    width: var(--pk-control-size);
+    height: calc(var(--pk-control-size) * 1.4);
+    margin-top: calc(var(--pk-control-size) * -0.7);
+    color: var(--pk-color-maroon);
+    opacity: 0.7;
+    filter: drop-shadow(0 0 3px var(--pk-color-parchment)) drop-shadow(0 0 1px var(--pk-color-parchment));
+    cursor: pointer;
+    animation: pk-next-drift 2.2s ease-in-out infinite;
+  }
+
+  .pk-next-hint:hover {
+    opacity: 1;
+  }
+
   .pk-control {
     display: inline-grid;
     place-items: center;
@@ -620,6 +658,19 @@
   }
 }
 
+/* The next-page arrow drifts right and fades, then returns. */
+@keyframes pk-next-drift {
+  0%,
+  100% {
+    transform: translateX(-5px);
+    opacity: 0.35;
+  }
+  55% {
+    transform: translateX(4px);
+    opacity: 0.85;
+  }
+}
+
 /* ── Disco keyframes ── */
 @keyframes pk-disco-sweep {
   from {
@@ -664,6 +715,10 @@
   .pk-control,
   .pk-button {
     transition: none;
+  }
+
+  .pk-next-hint {
+    animation: none;
   }
 
   /* Still layered and lifted (it keeps its depth), but nothing moves. The disco lights

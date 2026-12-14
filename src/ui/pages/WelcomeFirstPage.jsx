@@ -7,29 +7,28 @@ import DiyaMotif from '../primitives/DiyaMotif';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 
 /**
- * Page 0 — the landing patrika: Jai Jinendra, the blessing, the dates, and the
- * "Enter Patrika" button that unlocks music and turns to the first ceremony.
- * (The couple's names appear on the closing page.)
+ * Page 0 — the landing patrika: जय जिनेन्द्र, the couple's names, the dates, and the
+ * "Enter Patrika" button that unlocks music (and full screen) and turns to the first ceremony.
  */
-export default function WelcomeFirstPage({ page, invocation, welcome, onEnter, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
+export default function WelcomeFirstPage({ page, invocation, couple, welcome, onEnter, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel }) {
+  const [first, second] = couple.order.map((who) => couple[who].name);
+
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} layers={page.layers} motionLevel={motionLevel} />
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*1.1)]">
-        <PatrikaText variant="invocationDevanagari" lang={invocation.lang} revealVariants={reveal.item}>
-          {invocation.devanagari}
-        </PatrikaText>
-
         <m.div variants={reveal.item} className="flex max-w-full items-center justify-center gap-[calc(var(--pk-s)*2)] px-[calc(var(--pk-s)*3.1)]">
           <DiyaMotif size={motifSizes.diyaInline} flicker={flicker} />
-          <PatrikaText as="h1" variant="invocation" data-page-heading tabIndex={-1} className="whitespace-nowrap rounded-lg">
-            {invocation.latin}
+          <PatrikaText as="h1" variant="eventTitleHindi" lang={invocation.lang} data-page-heading tabIndex={-1} className="whitespace-nowrap rounded-lg">
+            {invocation.devanagari}
           </PatrikaText>
           <DiyaMotif size={motifSizes.diyaInline} flicker={flicker} />
         </m.div>
 
-        <PatrikaText variant="kicker" revealVariants={reveal.item} className="max-w-[90%]">
-          {welcome.kicker}
+        <PatrikaText as="p" variant="names" revealVariants={reveal.item} className="flex flex-col items-center px-2">
+          <span>{first}</span>
+          <span style={textStyles.ampersand}>{couple.joiner}</span>
+          <span>{second}</span>
         </PatrikaText>
 
         {welcome.datesLine?.length > 0 && (
@@ -44,10 +43,6 @@ export default function WelcomeFirstPage({ page, invocation, welcome, onEnter, r
         )}
 
         <OrnamentDivider revealVariants={reveal.item} />
-
-        <PatrikaText variant="hint" revealVariants={reveal.item}>
-          {welcome.swipeHint}
-        </PatrikaText>
 
         <m.button type="button" variants={reveal.item} className="pk-button" style={textStyles.button} onClick={onEnter}>
           {welcome.enterLabel}

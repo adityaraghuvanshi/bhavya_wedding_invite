@@ -98,6 +98,7 @@ export const fontSizes = {
   ampersand: fluid('1.25rem', 6, '2.25rem'),
   namesInline: fluid('1.75rem', 8.5, '3rem'), //  closing page: both names on one line
   eventTitle: fluid('1.625rem', 8, '3rem'),
+  eventTitleHindi: fluid('1.875rem', 9.5, '3.5rem'), // page headings are in Hindi
   eventTitleDevanagari: fluid('1.25rem', 6.5, '2.375rem'),
   body: fluid('1rem', 4.3, '1.5rem'),
   detail: fluid('0.9375rem', 4, '1.375rem'),
@@ -192,6 +193,13 @@ export const textStyles = {
     fontSize: fontSizes.eventTitleDevanagari,
     fontWeight: fontWeights.regular,
     color: colors.goldDeep,
+    lineHeight: lineHeights.snug,
+  },
+  eventTitleHindi: {
+    fontFamily: fontFamilies.devanagari,
+    fontSize: fontSizes.eventTitleHindi,
+    fontWeight: fontWeights.regular,
+    color: colors.maroon,
     lineHeight: lineHeights.snug,
   },
   eventTitle: {

@@ -13,7 +13,7 @@ const PinIcon = () => (
 );
 
 /**
- * Reusable renderer for every ceremony page: title, then a day-by-day schedule
+ * Reusable renderer for every ceremony page: Hindi title, then a day-by-day schedule
  * (time · ceremony · venue), all inside the page's textZone so the artwork's own
  * title, couple illustration and motifs stay uncovered.
  */
@@ -24,15 +24,17 @@ export default function CeremonyPatrikaPage({ page, reveal, flicker, showZones, 
         {page.disco && <DiscoLights motionLevel={motionLevel} />}
       </PatrikaArtwork>
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*1.4)]">
-        <m.h2 variants={reveal.item} data-page-heading tabIndex={-1} className="flex flex-col items-center rounded-lg px-2">
-          {/* When the artwork already paints the Devanagari title (e.g. “संगीत”) it is not repeated. */}
-          {!page.titleInArtwork && page.titleDevanagari && (
-            <PatrikaText as="span" variant="eventTitleDevanagari" lang="hi">
-              {page.titleDevanagari}
-            </PatrikaText>
-          )}
-          <PatrikaText as="span" variant="eventTitle">
-            {page.title}
+        {/* Headings are in Hindi. When the artwork already paints the title (“संगीत”), it is
+            not repeated: the heading stays for screen readers only. */}
+        <m.h2
+          variants={reveal.item}
+          data-page-heading
+          tabIndex={-1}
+          lang="hi"
+          className={page.titleInArtwork ? 'sr-only' : 'flex flex-col items-center rounded-lg px-2'}
+        >
+          <PatrikaText as="span" variant="eventTitleHindi">
+            {page.titleDevanagari}
           </PatrikaText>
         </m.h2>
 

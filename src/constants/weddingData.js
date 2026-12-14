@@ -37,16 +37,14 @@ export const INVOCATION = {
 export const COUPLE = {
   bride: { name: 'Shreya' },
   groom: { name: 'Bhavya' },
-  /** Which name is written first (closing page). */
+  /** Which name is written first (welcome and closing pages). */
   order: ['groom', 'bride'],
   joiner: '&',
 };
 
 export const WELCOME = {
-  kicker: 'With the blessings of Bhagwan Mahavir & our elders',
   /** Shown joined by “ · ”; a narrow screen breaks the line only between these parts. Set to [] to hide. */
   datesLine: ['22 January – 2 February 2027', 'Nandurbar & Vadodara'],
-  swipeHint: 'Swipe right to left to turn the pages',
   enterLabel: 'Enter Patrika',
 };
 
@@ -297,7 +295,6 @@ export const PATRIKA_PAGES = [
     titleDevanagari: 'सादर आमंत्रण',
     message: 'Your blessings and presence will make these celebrations complete.',
     signOff: 'With love, from both our families',
-    restartLabel: 'Back to the start',
     textZone: { top: '23%', left: '11%', width: '78%', height: '42%' },
   },
 ];

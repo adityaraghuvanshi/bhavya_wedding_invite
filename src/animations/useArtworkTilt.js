@@ -2,38 +2,122 @@ import { useEffect } from 'react';
 
 const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
+/** Degrees of phone tilt (away from how it is held) that give the full 3D turn. */
+const TILT_RANGE_DEG = 14;
+/** How quickly "how the phone is held" re-centres (per reading): slow, so a tilt is felt. */
+const RECENTRE = 0.015;
+/** Easing towards the target each frame: smaller is smoother. */
+const EASE = 0.08;
+
+const clamp = (v) => Math.max(-1, Math.min(1, v));
+
 /**
- * Mouse parallax for the 3D couple cut-outs: writes the pointer position over the frame
- * as --pk-tx / --pk-ty (-1 … 1) on the frame element, which CSS turns into a small tilt.
- * Desktop mice only (touch already swipes) and only at the 'full' motion level.
- * Writes CSS variables directly, so moving the mouse never re-renders React.
+ * Parallax for the 3D cut-outs: writes --pk-tx / --pk-ty (-1 … 1) on the frame element,
+ * which CSS turns into a small 3D turn of every couple, peacock and lotus.
+ *   desktop  follows the mouse over the page
+ *   phones   follows the phone's own movement (motion sensors), relative to however the
+ *            guest is holding it, eased every frame so the figures glide, never jitter.
+ *            iPhones ask for motion access on the guest's first tap (e.g. Enter Patrika).
+ * Writes CSS variables directly, so neither ever re-renders React.
  */
 export function useArtworkTilt(frameRef, enabled) {
   useEffect(() => {
     const el = frameRef.current;
-    if (!el || !enabled || !window.matchMedia(FINE_POINTER_QUERY).matches) return undefined;
+    if (!el || !enabled) return undefined;
 
     let frame = 0;
-    const set = (tx, ty) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        el.style.setProperty('--pk-tx', tx.toFixed(3));
-        el.style.setProperty('--pk-ty', ty.toFixed(3));
-      });
+    const target = { x: 0, y: 0 };
+    const shown = { x: 0, y: 0 };
+    const write = () => {
+      el.style.setProperty('--pk-tx', shown.x.toFixed(3));
+      el.style.setProperty('--pk-ty', shown.y.toFixed(3));
     };
-    const clamp = (v) => Math.max(-1, Math.min(1, v));
-    const onMove = (e) => {
-      const r = el.getBoundingClientRect();
-      set(clamp(((e.clientX - r.left) / r.width) * 2 - 1), clamp(((e.clientY - r.top) / r.height) * 2 - 1));
-    };
-    const onLeave = () => set(0, 0);
+    const cleanup = [];
 
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerleave', onLeave);
+    if (window.matchMedia(FINE_POINTER_QUERY).matches) {
+      const set = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          shown.x = target.x;
+          shown.y = target.y;
+          write();
+        });
+      };
+      const onMove = (e) => {
+        const r = el.getBoundingClientRect();
+        target.x = clamp(((e.clientX - r.left) / r.width) * 2 - 1);
+        target.y = clamp(((e.clientY - r.top) / r.height) * 2 - 1);
+        set();
+      };
+      const onLeave = () => {
+        target.x = 0;
+        target.y = 0;
+        set();
+      };
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerleave', onLeave);
+      cleanup.push(() => {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerleave', onLeave);
+      });
+    } else if ('DeviceOrientationEvent' in window) {
+      el.dataset.tilt = 'sensor'; // CSS drops its own easing: this hook eases every frame
+      let rest = null; // how the phone is being held: beta (front/back), gamma (left/right)
+
+      const onOrientation = (e) => {
+        if (e.beta == null || e.gamma == null) return;
+        if (!rest) rest = { beta: e.beta, gamma: e.gamma };
+        rest.beta += (e.beta - rest.beta) * RECENTRE;
+        rest.gamma += (e.gamma - rest.gamma) * RECENTRE;
+        let dx = (e.gamma - rest.gamma) / TILT_RANGE_DEG;
+        let dy = (e.beta - rest.beta) / TILT_RANGE_DEG;
+        // In landscape the phone's axes swap.
+        const angle = window.screen?.orientation?.angle ?? window.orientation ?? 0;
+        if (angle === 90) [dx, dy] = [dy, -dx];
+        else if (angle === -90 || angle === 270) [dx, dy] = [-dy, dx];
+        target.x = clamp(dx);
+        target.y = clamp(dy);
+      };
+
+      const tick = () => {
+        const sx = (target.x - shown.x) * EASE;
+        const sy = (target.y - shown.y) * EASE;
+        if (Math.abs(sx) + Math.abs(sy) > 0.0005) {
+          shown.x += sx;
+          shown.y += sy;
+          write();
+        }
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      window.addEventListener('deviceorientation', onOrientation);
+
+      // iPhone / iPad: motion access must be asked for from a tap.
+      const askPermission = () => {
+        window.DeviceOrientationEvent.requestPermission?.().catch(() => {});
+      };
+      if (typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+        window.addEventListener('click', askPermission, { once: true, capture: true });
+      }
+
+      // Pause the easing loop while the tab is hidden.
+      const onVisibility = () => {
+        cancelAnimationFrame(frame);
+        if (!document.hidden) frame = requestAnimationFrame(tick);
+      };
+      document.addEventListener('visibilitychange', onVisibility);
+
+      cleanup.push(() => {
+        window.removeEventListener('deviceorientation', onOrientation);
+        window.removeEventListener('click', askPermission, { capture: true });
+        document.removeEventListener('visibilitychange', onVisibility);
+        delete el.dataset.tilt;
+      });
+    }
+
     return () => {
       cancelAnimationFrame(frame);
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerleave', onLeave);
+      cleanup.forEach((fn) => fn());
       el.style.removeProperty('--pk-tx');
       el.style.removeProperty('--pk-ty');
     };

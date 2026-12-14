@@ -13,6 +13,7 @@ import ClosingPatrikaPage from './pages/ClosingPatrikaPage';
 import FlowerPetalLayer from './primitives/FlowerPetalLayer';
 import AudioControlButton from './primitives/AudioControlButton';
 import PatrikaBackdrop from './primitives/PatrikaBackdrop';
+import NextPageHint from './primitives/NextPageHint';
 
 /** One page of the deck; flags itself as leaving while its exit animation runs. */
 function PageSlide({ variants, direction, label, position, total, children }) {
@@ -39,11 +40,11 @@ function PageSlide({ variants, direction, label, position, total, children }) {
 /**
  * The swipeable right-to-left patrika: full-screen on phones (a full-height page on wide
  * screens, see logic/useStageLayout), page turns, ambient petals and the music toggle.
- * There is no navigation bar: pages turn by swipe or mouse drag, ← / → and the Enter /
- * Back-to-start buttons, and every turn is announced to screen readers.
+ * There is no navigation bar: pages turn by swipe or mouse drag, ← / →, the Enter button
+ * and a subtle next-page arrow; every turn is announced to screen readers.
  */
 export default function PatrikaDeck({ patrika }) {
-  const { pages, nav, perf, audio, layout, showZones, enterPatrika, restart, invocation, couple, welcome, audioTitle } = patrika;
+  const { pages, nav, perf, audio, layout, showZones, enterPatrika, invocation, couple, welcome, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
   const pageVariants = useMemo(() => getPageTurnVariants(perf.motionLevel), [perf.motionLevel]);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
@@ -60,7 +61,7 @@ export default function PatrikaDeck({ patrika }) {
 
   const frameRef = useRef(null);
   usePageFocus(frameRef, nav.index);
-  useArtworkTilt(frameRef, perf.motionLevel === 'full');
+  useArtworkTilt(frameRef, perf.motionLevel !== 'none');
 
   const page = pages[nav.index];
   const shared = {
@@ -76,7 +77,9 @@ export default function PatrikaDeck({ patrika }) {
 
   return (
     <div className="pk-stage">
-      {layout.backdrop && <PatrikaBackdrop image={page.image} enabled={!perf.lowEnd && perf.motionLevel !== 'none'} />}
+      {layout.backdrop && (
+        <PatrikaBackdrop image={page.image} paper={page.kind === 'welcome'} enabled={!perf.lowEnd && perf.motionLevel !== 'none'} />
+      )}
 
       {/* The page (and the music button over it), centred on screen. */}
       <div
@@ -95,17 +98,17 @@ export default function PatrikaDeck({ patrika }) {
           aria-roledescription="carousel"
           aria-label="Wedding patrika"
           data-fit={layout.fit}
-          className={`pk-frame ${layout.mode === 'spread' ? 'pk-frame--spread' : ''}`}
+          className={`pk-frame ${layout.mode === 'spread' ? 'pk-frame--spread' : ''} ${page.kind === 'welcome' ? 'pk-frame--seamless' : ''}`}
         >
           <div className="pk-swipe-surface" {...swipe}>
             <m.div className="absolute inset-0" style={{ x: drag.x }}>
               <AnimatePresence initial={false} custom={nav.direction}>
                 <PageSlide key={page.id} variants={pageVariants} direction={nav.direction} label={page.navLabel} position={nav.index + 1} total={pages.length}>
                   {page.kind === 'welcome' && (
-                    <WelcomeFirstPage page={page} invocation={invocation} welcome={welcome} onEnter={enterPatrika} {...shared} />
+                    <WelcomeFirstPage page={page} invocation={invocation} couple={couple} welcome={welcome} onEnter={enterPatrika} {...shared} />
                   )}
                   {page.kind === 'ceremony' && <CeremonyPatrikaPage page={page} {...shared} />}
-                  {page.kind === 'closing' && <ClosingPatrikaPage page={page} couple={couple} onRestart={restart} {...shared} />}
+                  {page.kind === 'closing' && <ClosingPatrikaPage page={page} couple={couple} {...shared} />}
                 </PageSlide>
               </AnimatePresence>
             </m.div>
@@ -113,6 +116,8 @@ export default function PatrikaDeck({ patrika }) {
 
           <FlowerPetalLayer count={ambient.petals} />
         </section>
+
+        {!nav.isLast && <NextPageHint onNext={nav.goNext} />}
 
         <div className={`pk-toolbar pk-toolbar--${layout.musicPos}`}>
           <AudioControlButton

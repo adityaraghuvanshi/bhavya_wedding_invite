@@ -13,6 +13,13 @@ const PAGE_LABELS = PAGES.map((page) => page.navLabel);
 const PAGE_IMAGES = PAGES.map((page) => page.image);
 const PAGE_ASSETS = PAGES.map((page) => [page.image, ...layerImages(page.layers)]);
 
+/** Full screen on browsers that allow it (not iPhone Safari); silently skipped otherwise. */
+function enterFullscreen() {
+  const root = document.documentElement;
+  if (document.fullscreenElement || !root.requestFullscreen) return;
+  root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
+
 const readShowZones = () =>
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('zones');
 
@@ -36,14 +43,14 @@ export function usePatrika() {
   const [showZones] = useState(readShowZones);
 
   const { startIfWelcome } = audio;
-  const { goNext, goTo } = nav;
-  /** "Open Patrika": the guest's first deliberate gesture unlocks music and turns the page. */
+  const { goNext } = nav;
+  /** "Enter Patrika": the guest's first deliberate gesture unlocks music, takes the patrika
+   * full screen (where the browser allows it) and turns the page. */
   const enterPatrika = useCallback(() => {
     startIfWelcome();
+    enterFullscreen();
     goNext();
   }, [startIfWelcome, goNext]);
-  /** Closing page: turn back to the welcome page. */
-  const restart = useCallback(() => goTo(0), [goTo]);
 
   return {
     pages: PAGES,
@@ -58,6 +65,5 @@ export function usePatrika() {
     layout,
     showZones,
     enterPatrika,
-    restart,
   };
 }
