@@ -197,7 +197,7 @@
   }
 
   /* Hidden (not drawn) once the picture has faded in. */
-  .pk-art[data-loaded] .pk-art__preview {
+  .pk-art:is([data-loaded], [data-layered]) .pk-art__preview {
     visibility: hidden;
     transition: visibility 0s linear 0.4s;
   }
@@ -214,7 +214,7 @@
     translate: 0 -50%;
     perspective: calc(var(--pk-u, 4px) * 180);
     opacity: 0;
-    transition: opacity 0.25s ease-out;
+    transition: opacity 0.3s ease-out;
   }
 
   [data-fit='cover'] .pk-art__box {
@@ -239,6 +239,7 @@
      figure's turn, and the figure itself with a sheen of light gliding across it as it
      turns: together they read as depth. */
   .pk-pop {
+    z-index: 1;
     position: absolute;
     transform-origin: var(--pk-pop-ox, 50%) var(--pk-pop-oy, 100%);
     /* The tilt (animations/useArtworkTilt) writes the transform. */
@@ -246,6 +247,11 @@
   }
 
   /* Tilting: each cut-out is its own GPU layer, so a tilt never repaints the page. */
+  /* The bride and groom stand above every other part of the artwork. */
+  .pk-pop--couple {
+    z-index: 5;
+  }
+
   [data-tilt] .pk-pop {
     will-change: transform;
   }

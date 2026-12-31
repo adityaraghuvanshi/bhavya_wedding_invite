@@ -6,8 +6,7 @@ import PatrikaText from '../primitives/PatrikaText';
 import DiyaMotif from '../primitives/DiyaMotif';
 import OrnamentDivider from '../primitives/OrnamentDivider';
 import LiveTag from '../primitives/LiveTag';
-import ringArt from '../../assets/patrika/logo-ring-dark.webp';
-import monogramArt from '../../assets/patrika/logo-monogram-dark.webp';
+import CoupleLogo from '../primitives/CoupleLogo';
 
 const NBSP = '\u00A0';
 /** Each part stays on one line, except that a date range may break after its dash
@@ -32,11 +31,7 @@ export default function WelcomeFirstPage({ page, invocation, couple, welcome, li
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel}>
-        {/* The couple's monogram in the open space at the top; its outer ring turns slowly. */}
-        <div aria-hidden="true" className="pk-welcome-logo">
-          <img src={ringArt} alt="" draggable={false} className="pk-welcome-logo__ring" />
-          <img src={monogramArt} alt="" draggable={false} className="pk-welcome-logo__mono" />
-        </div>
+        <CoupleLogo />
       </PatrikaArtwork>
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} fill>
         <m.div variants={reveal.item} className="flex items-center justify-center gap-[calc(var(--pk-s)*1.2)]">

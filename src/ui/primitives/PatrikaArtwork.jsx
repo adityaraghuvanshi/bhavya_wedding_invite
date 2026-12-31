@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useImagesReady } from '../../logic/useImagesReady';
 import { layerImages, POP_KINDS } from '../../constants/artworkLayers';
 
@@ -71,6 +71,17 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
   const ready = useImagesReady(layers ? layerImages(layers) : null);
   const flatRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
+  // With moving parts, the flat picture is only a fallback: showing it first and then
+  // swapping in the layers makes the couple jump (its cut-out is drawn larger than the
+  // painted one). The blurred preview stands in until the layers are ready; the flat
+  // picture appears only if they take unusually long (or fail).
+  const [giveUp, setGiveUp] = useState(false);
+  useEffect(() => {
+    if (!layers || ready) return undefined;
+    const timer = setTimeout(() => setGiveUp(true), 4000);
+    return () => clearTimeout(timer);
+  }, [layers, ready]);
+  const showFlat = !layers || (giveUp && !ready);
 
   // Already in the browser's cache (e.g. preloaded as a neighbour): no fade needed.
   useLayoutEffect(() => {
@@ -79,7 +90,7 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
   }, []);
 
   return (
-    <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%`, '--pk-focus': focus }} data-loaded={loaded || undefined}>
+    <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%`, '--pk-focus': focus }} data-loaded={(loaded && showFlat) || undefined} data-layered={ready || undefined}>
       {preview && <div aria-hidden="true" className="pk-art__preview" style={{ backgroundImage: `url("${preview}")` }} />}
       <img
         ref={flatRef}

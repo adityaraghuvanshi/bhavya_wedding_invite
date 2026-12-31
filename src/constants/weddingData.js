@@ -118,7 +118,7 @@ export const PATRIKA_PAGES = [
     layers: artworkLayers('page-01-welcome'),
     imageAlt:
       'Warm beige paper with pink and white petals drifting down; at the bottom, the couple in white stand hand in hand beneath a small domed pavilion draped in pink blossoms, between evergreen trees and lotuses.',
-    textZone: { top: '21.5%', left: '6%', width: '88%', height: '37%' },
+    textZone: { top: '21.5%', left: '6%', width: '88%', height: '36%' },
   },
   {
     id: 'pooja',
@@ -139,7 +139,7 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-01-22', items: [{ time: '10:00 AM', name: 'Panchkalyanak Pooja', highlight: true }] }],
     note: '',
     mapUrl: '',
-    textZone: { top: '22%', left: '11%', width: '78%', height: '40%' },
+    textZone: { top: '22%', left: '11%', width: '78%', height: '30%' },
   },
   {
     id: 'kankotri',
@@ -184,7 +184,7 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-01-31', items: [{ time: '2:00 PM', name: 'Mehandi', highlight: true }] }],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    textZone: { top: '17%', left: '11%', width: '70%', height: '37%' },
+    textZone: { top: '17%', left: '11%', width: '70%', height: '33%' },
   },
   {
     id: 'mandap-muhurat',
@@ -237,7 +237,7 @@ export const PATRIKA_PAGES = [
     ],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    textZone: { top: '15%', left: '13%', width: '74%', height: '46.5%' },
+    textZone: { top: '15%', left: '13%', width: '74%', height: '36.5%' },
   },
   {
     id: 'mameru',
@@ -275,7 +275,7 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-02-01', items: [{ time: '7:30 PM', name: 'Sangeet Sandhya', highlight: true }] }],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    textZone: { top: '27.5%', left: '13%', width: '74%', height: '31%' },
+    textZone: { top: '27.5%', left: '13%', width: '74%', height: '30.5%' },
   },
   {
     id: 'baarat',
@@ -301,7 +301,7 @@ export const PATRIKA_PAGES = [
     ],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/awGZCMSVk1KgC2bV9?g_st=aw',
-    textZone: { top: '17%', left: '20%', width: '58%', height: '45%' },
+    textZone: { top: '17%', left: '20%', width: '58%', height: '38.5%' },
   },
   {
     id: 'closing',
@@ -315,6 +315,6 @@ export const PATRIKA_PAGES = [
     titleDevanagari: 'सादर आमंत्रण',
     message: 'Your blessings and presence will make these celebrations complete.',
     signOff: 'With love, from both our families',
-    textZone: { top: '23%', left: '11%', width: '78%', height: '42%' },
+    textZone: { top: '23%', left: '11%', width: '78%', height: '38.5%' },
   },
 ];
