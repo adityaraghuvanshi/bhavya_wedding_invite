@@ -1213,9 +1213,14 @@
   top: 0;
   left: 0;
   right: 0;
-  display: flex;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
   pointer-events: none;
+}
+
+/* The two halves of the valance sit one over the other, each showing its own side. */
+.pk-cur-valance-wrap > .pk-cur-valance {
+  grid-area: 1 / 1;
 }
 
 .pk-cur-valance {
@@ -1248,6 +1253,19 @@
   inset: -14%;
   border-radius: 50%;
   background: radial-gradient(circle, rgb(255 214 120 / 0.28) 0%, rgb(255 190 90 / 0.1) 45%, transparent 68%);
+}
+
+.pk-cur-logo__plate {
+  position: absolute;
+  inset: 0.5%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, rgb(120 26 44 / 0.95), rgb(70 12 26 / 0.98) 62%, rgb(46 6 16) 100%);
+  box-shadow:
+    0 0 0 1.5px rgb(214 168 72 / 0.85),
+    0 0 0 4px rgb(60 10 22 / 0.9),
+    0 6px 18px rgb(0 0 0 / 0.55),
+    inset 0 0 24px rgb(0 0 0 / 0.45);
 }
 
 .pk-cur-logo img {

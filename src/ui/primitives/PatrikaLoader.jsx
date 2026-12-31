@@ -14,7 +14,7 @@ import monogramArt from '../../assets/patrika/loader-monogram.webp';
  * While the first page arrives, a closed velvet curtain hangs under its valance with the
  * couple's monogram on it (the outer ring turns; the lettering stays still). When the page
  * is ready the monogram lifts away, the curtain is drawn aside, gathers at the edges and
- * slides off, and the valance rises. Petals and flowers pour from the top of the screen
+ * slides off, with the valance splitting in the middle and travelling with the two halves. Petals and flowers pour from the top of the screen
  * meanwhile, and the loader leaves onto the welcome page once the last one has fallen.
  *
  * Every movement is a Web Animation on `transform` or `opacity` only, started together
@@ -23,10 +23,14 @@ import monogramArt from '../../assets/patrika/loader-monogram.webp';
  *
  *   0.00  monogram lifts away (0.8)         0.50  petals start falling
  *   0.45–1.70  curtain gathers               1.70–2.60  curtain slides off
- *   2.20–3.40  valance rises                 3.70  last petal has landed (the shower
- *                                                   ends with the loader, never after it)
+ *   (the valance halves move in step with the curtain)   3.70  last petal has landed
+ *   (the shower ends with the loader, never after it)
  */
-const TIMELINE = { total: 3.8, gatherFrom: 0.45, gatherTo: 1.7, slideTo: 2.6, valanceFrom: 2.2, valanceTo: 3.4, petalsAt: 0.5 };
+const TIMELINE = { total: 3.8, gatherFrom: 0.45, gatherTo: 1.7, slideTo: 2.6, petalsAt: 0.5 };
+
+// The curtain halves gather to 30% of their width; the valance halves travel with them.
+const GATHER_SCALE = 0.3;
+const PANEL_FRACTION = 0.506; // each half's width as a share of the screen
 
 const EASE = {
   gather: 'cubic-bezier(0.62, 0, 0.22, 1)',
@@ -94,7 +98,8 @@ export default function PatrikaLoader({ level = 'full' }) {
   const root = useRef(null);
   const panelL = useRef(null);
   const panelR = useRef(null);
-  const valance = useRef(null);
+  const valanceL = useRef(null);
+  const valanceR = useRef(null);
   const crest = useRef(null);
   const back = useRef(null);
   const running = useRef([]);
@@ -120,21 +125,31 @@ export default function PatrikaLoader({ level = 'full' }) {
         timelineAnimation(el, 'transform', [
           [0, 'translateX(0) scaleX(1)', 'linear'],
           [T.gatherFrom, 'translateX(0) scaleX(1)', EASE.gather],
-          [T.gatherTo, 'translateX(0) scaleX(0.3)', EASE.leave],
-          [T.slideTo, `translateX(${out}) scaleX(0.3)`, 'linear'],
-          [T.total, `translateX(${out}) scaleX(0.3)`],
+          [T.gatherTo, `translateX(0) scaleX(${GATHER_SCALE})`, EASE.leave],
+          [T.slideTo, `translateX(${out}) scaleX(${GATHER_SCALE})`, 'linear'],
+          [T.total, `translateX(${out}) scaleX(${GATHER_SCALE})`],
         ]),
       );
     };
     panel(panelL.current, '-112%');
     panel(panelR.current, '112%');
+    // The valance splits down the middle; each half gathers and slides exactly with its curtain.
+    const gatherDistance = PANEL_FRACTION * (1 - GATHER_SCALE) * 100; // % of the screen
+    const slideDistance = gatherDistance + PANEL_FRACTION * 112; // the panels slide 112% of their own width
+    const valanceHalf = (el, sign) => {
+      list.push(
+        timelineAnimation(el, 'transform', [
+          [0, 'translateX(0)', 'linear'],
+          [T.gatherFrom, 'translateX(0)', EASE.gather],
+          [T.gatherTo, `translateX(${sign * gatherDistance}%)`, EASE.leave],
+          [T.slideTo, `translateX(${sign * slideDistance}%)`, 'linear'],
+          [T.total, `translateX(${sign * slideDistance}%)`],
+        ]),
+      );
+    };
+    valanceHalf(valanceL.current, -1);
+    valanceHalf(valanceR.current, 1);
     list.push(
-      timelineAnimation(valance.current, 'transform', [
-        [0, 'translateY(0)', 'linear'],
-        [T.valanceFrom, 'translateY(0)', EASE.leave],
-        [T.valanceTo, 'translateY(-112%)', 'linear'],
-        [T.total, 'translateY(-112%)'],
-      ]),
       crest.current.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 800, easing: EASE.lift, fill: 'forwards' }),
       back.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: 'linear', fill: 'forwards' }),
     );
@@ -168,18 +183,24 @@ export default function PatrikaLoader({ level = 'full' }) {
         </div>
 
         <div className="pk-cur-valance-wrap">
-          <div ref={valance} className="pk-cur-valance" style={{ height: h }}>
-            <img src={valanceLeft} alt="" draggable={false} decoding="async" style={{ height: h }} />
-            {Array.from({ length: swags }, (_, i) => (
-              <img key={i} src={valanceMid} alt="" draggable={false} decoding="async" style={{ height: h, marginLeft: -lap }} />
-            ))}
-            <img src={valanceRight} alt="" draggable={false} decoding="async" style={{ height: h, marginLeft: -lap }} />
-          </div>
+          {[
+            { ref: valanceL, side: 'left', clip: 'inset(0 calc(50% - 0.5px) 0 0)' },
+            { ref: valanceR, side: 'right', clip: 'inset(0 0 0 calc(50% - 0.5px))' },
+          ].map(({ ref, side, clip }) => (
+            <div key={side} ref={ref} className="pk-cur-valance" style={{ height: h, clipPath: clip }}>
+              <img src={valanceLeft} alt="" draggable={false} decoding="async" style={{ height: h }} />
+              {Array.from({ length: swags }, (_, i) => (
+                <img key={i} src={valanceMid} alt="" draggable={false} decoding="async" style={{ height: h, marginLeft: -lap }} />
+              ))}
+              <img src={valanceRight} alt="" draggable={false} decoding="async" style={{ height: h, marginLeft: -lap }} />
+            </div>
+          ))}
         </div>
 
         <div ref={crest} className="pk-cur-crest">
           <div className="pk-cur-logo">
             <span className="pk-cur-logo__glow" />
+            <span className="pk-cur-logo__plate" />
             <img src={ringArt} alt="" draggable={false} className="pk-cur-logo__ring" />
             <img src={monogramArt} alt="" draggable={false} className="pk-cur-logo__mono" />
           </div>
