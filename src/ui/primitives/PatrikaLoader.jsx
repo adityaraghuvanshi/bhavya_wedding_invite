@@ -21,11 +21,12 @@ import monogramArt from '../../assets/patrika/loader-monogram.webp';
  * from one moment, so the browser's compositor plays it: it stays smooth and exactly in step
  * even while the phone is busy (decoding the page, running React). The timeline (seconds):
  *
- *   0.00  monogram lifts away (0.8)         0.60  petals start falling
- *   0.45–1.90  curtain gathers               1.90–3.00  curtain slides off
- *   2.30–3.40  valance rises                 4.80  last petal has landed
+ *   0.00  monogram lifts away (0.8)         0.50  petals start falling
+ *   0.45–1.70  curtain gathers               1.70–2.60  curtain slides off
+ *   2.20–3.40  valance rises                 3.70  last petal has landed (the shower
+ *                                                   ends with the loader, never after it)
  */
-const TIMELINE = { total: 4.8, gatherFrom: 0.45, gatherTo: 1.9, slideTo: 3.0, valanceFrom: 2.3, valanceTo: 3.4, petalsAt: 0.6 };
+const TIMELINE = { total: 3.8, gatherFrom: 0.45, gatherTo: 1.7, slideTo: 2.6, valanceFrom: 2.2, valanceTo: 3.4, petalsAt: 0.5 };
 
 const EASE = {
   gather: 'cubic-bezier(0.62, 0, 0.22, 1)',

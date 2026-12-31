@@ -1,3 +1,4 @@
+import { sweepName } from '../../animations/generatedKeyframes';
 import { DISCO_BY_LEVEL, DISCO_LIGHTS, DISCO_SPARKS } from '../../animations/discoLights';
 
 /**
@@ -40,6 +41,7 @@ export default function DiscoLights({ motionLevel = 'full' }) {
                 '--from': `${beam.from}deg`,
                 '--to': `${beam.to}deg`,
                 '--mid': `${(beam.from + beam.to) / 2}deg`,
+                '--sweep': sweepName(beam.from, beam.to),
                 '--dur': `${beam.dur}s`,
                 '--delay': `${-beam.delay}s`,
               }}

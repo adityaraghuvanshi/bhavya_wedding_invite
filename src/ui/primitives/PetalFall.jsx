@@ -191,12 +191,12 @@ export default function PetalFall({ level = 'full', startDelay = 0 }) {
     const make = (kind, depth) => {
       const near = depth; // 0 far … 1 near
       const size = kind === 'petal' ? (rand(20, 34) + near * 20) * sizeScale : (rand(40, 56) + near * 24) * sizeScale;
-      const duration = rand(2.2, 3.0) - near * 0.5;
+      const duration = rand(1.7, 2.4) - near * 0.4;
       return {
         sprite: near > 0.86 ? soft(kind === 'petal' ? pick(sprites.petal) : pick(sprites[kind])) : kind === 'petal' ? pick(sprites.petal) : pick(sprites[kind]),
         size,
         x0: rand(-0.05, 1.05) * W,
-        delay: rand(0, 1.1),
+        delay: rand(0, 0.8),
         duration,
         drift: rand(-40, 40),
         sway: rand(14, 42),

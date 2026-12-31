@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useImagesReady } from '../../logic/useImagesReady';
 import { layerImages, POP_KINDS } from '../../constants/artworkLayers';
+import { swingName, tailSwayName } from '../../animations/generatedKeyframes';
 
 /** One moving part of the artwork, placed by % of the page artwork. */
 function ArtworkLayer({ item }) {
@@ -42,6 +43,7 @@ function ArtworkLayer({ item }) {
         ...box,
         transformOrigin: `${item.originX}% ${item.originY}%`,
         '--pk-sway-amp': `${item.amp}deg`,
+        '--pk-sway-name': item.kind === 'tail' ? tailSwayName(item.amp) : swingName(item.amp),
         '--pk-sway-dur': `${item.duration}s`,
       }}
     />
@@ -92,17 +94,21 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
   return (
     <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%`, '--pk-focus': focus }} data-loaded={(loaded && showFlat) || undefined} data-layered={ready || undefined}>
       {preview && <div aria-hidden="true" className="pk-art__preview" style={{ backgroundImage: `url("${preview}")` }} />}
-      <img
-        ref={flatRef}
-        src={src}
-        alt={alt}
-        draggable={false}
-        decoding="async"
-        fetchPriority={priority ? 'high' : 'auto'}
-        className="pk-art__flat"
-        onLoad={() => setLoaded(true)}
-        onError={() => setLoaded(true)}
-      />
+      {/* Pages with moving parts describe their picture to screen readers from here. */}
+      {!showFlat && <span role="img" aria-label={alt} className="sr-only" />}
+      {showFlat && (
+        <img
+          ref={flatRef}
+          src={src}
+          alt={alt}
+          draggable={false}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
+          className="pk-art__flat"
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+        />
+      )}
       {layers && (
         <div aria-hidden="true" className="pk-art__box" data-ready={ready || undefined} data-motion={motionLevel} style={{ '--pk-art-ar': layers.aspect }}>
           {typeof layers.base === 'string' ? (

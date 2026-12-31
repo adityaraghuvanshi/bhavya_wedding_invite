@@ -363,7 +363,7 @@
   }
 
   [data-ready]:is([data-motion='full'], [data-motion='lite']) :is(.pk-sway--lantern, .pk-sway--flower) {
-    animation: pk-swing var(--pk-sway-dur) infinite;
+    animation: var(--pk-sway-name) var(--pk-sway-dur) infinite;
   }
 
   .pk-sway--lantern {
@@ -371,7 +371,7 @@
   }
 
   [data-ready]:is([data-motion='full'], [data-motion='lite']) .pk-sway--tail {
-    animation: pk-tail-sway var(--pk-sway-dur) infinite;
+    animation: var(--pk-sway-name) var(--pk-sway-dur) infinite;
   }
 
   /* ── Sangeet disco lights (ui/primitives/DiscoLights) ──────────── */
@@ -384,6 +384,7 @@
     /* The lights come on once the page has turned in, and go off as it turns away: never
        carried along during a page turn (the most expensive thing on the page to move). */
     animation: pk-disco-on 0.7s ease-out 0.55s both;
+    contain: strict;
   }
 
   [data-page-active='false'] .pk-disco {
@@ -399,7 +400,6 @@
     position: absolute;
     inset: 0;
     background: radial-gradient(ellipse 80% 65% at 50% 42%, transparent 40%, var(--pk-color-disco-dim) 100%);
-    mix-blend-mode: multiply;
   }
 
   /* The dance floor glows, magenta fading to cyan and back. */
@@ -416,7 +416,6 @@
     content: '';
     position: absolute;
     inset: 0;
-    mix-blend-mode: soft-light;
     background: radial-gradient(ellipse 55% 62% at 50% 100%, var(--pk-color-disco-0), transparent 72%);
   }
 
@@ -448,19 +447,20 @@
     width: 120cqw;
     height: 115cqh;
     transform-origin: 50% 0;
-    rotate: var(--mid);
+    transform: rotate(var(--mid));
     background: conic-gradient(from 173deg at 50% 0, transparent 0deg, var(--c) 4.5deg, var(--c) 9.5deg, transparent 14deg);
     -webkit-mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
     mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
+    will-change: transform, opacity;
   }
 
   .pk-disco[data-motion='lite'] .pk-disco__beam {
-    animation: pk-disco-sweep var(--dur) ease-in-out var(--delay) infinite alternate;
+    animation: var(--sweep) var(--dur) ease-in-out var(--delay) infinite alternate;
   }
 
   .pk-disco[data-motion='full'] .pk-disco__beam {
     animation:
-      pk-disco-sweep var(--dur) ease-in-out var(--delay) infinite alternate,
+      var(--sweep) var(--dur) ease-in-out var(--delay) infinite alternate,
       pk-disco-flash calc(var(--dur) * 0.37) ease-in-out var(--delay) infinite alternate;
   }
 
@@ -812,44 +812,6 @@
   }
 }
 
-/* Pendulum: leaves rest moving, slows at each end, speeds through the middle. */
-@keyframes pk-swing {
-  0% {
-    transform: rotate(0deg);
-    animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
-  }
-  25% {
-    transform: rotate(var(--pk-sway-amp));
-    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
-  }
-  75% {
-    transform: rotate(calc(var(--pk-sway-amp) * -1));
-    animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.34);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
-}
-
-/* A tail drifts and trails a little behind itself (skew), like heavy feathers in a breeze. */
-@keyframes pk-tail-sway {
-  0% {
-    transform: rotate(0deg) skewX(0deg);
-    animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1);
-  }
-  25% {
-    transform: rotate(var(--pk-sway-amp)) skewX(calc(var(--pk-sway-amp) * -0.5));
-    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
-  }
-  75% {
-    transform: rotate(calc(var(--pk-sway-amp) * -1)) skewX(calc(var(--pk-sway-amp) * 0.5));
-    animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.34);
-  }
-  100% {
-    transform: rotate(0deg) skewX(0deg);
-  }
-}
-
 /* The next-page arrow drifts right and fades, then returns. */
 @keyframes pk-diya-glow {
   0%,
@@ -957,9 +919,11 @@
 }
 
 /* ── Disco keyframes ── */
+/* Off is almost, not quite, invisible: the browser keeps the lights drawn ahead of time, so
+   they are ready the moment the page turns in (fully transparent layers are never drawn). */
 @keyframes pk-disco-on {
   from {
-    opacity: 0;
+    opacity: 0.01;
   }
   to {
     opacity: 1;
@@ -971,16 +935,7 @@
     opacity: 1;
   }
   to {
-    opacity: 0;
-  }
-}
-
-@keyframes pk-disco-sweep {
-  from {
-    rotate: var(--from);
-  }
-  to {
-    rotate: var(--to);
+    opacity: 0.01;
   }
 }
 

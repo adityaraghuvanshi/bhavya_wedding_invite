@@ -8,7 +8,6 @@ import { useArtworkTilt } from '../animations/useArtworkTilt';
 import WelcomeFirstPage from './pages/WelcomeFirstPage';
 import CeremonyPatrikaPage from './pages/CeremonyPatrikaPage';
 import ClosingPatrikaPage from './pages/ClosingPatrikaPage';
-import FlowerPetalLayer from './primitives/FlowerPetalLayer';
 import AudioControlButton from './primitives/AudioControlButton';
 import PatrikaBackdrop from './primitives/PatrikaBackdrop';
 import NextPageHint from './primitives/NextPageHint';
@@ -75,10 +74,11 @@ function whenIdle(fn) {
  * once a turn has finished and the phone is idle, never while a page is moving.
  */
 const AUTOPLAY_MS = 3500;
+const NEIGHBOUR_BUILD_DELAY_MS = 1300;
 const WELCOME_DWELL_MS = 5500; // the welcome page, once the curtain and petals are gone
 
-export default function PatrikaDeck({ patrika, introDone = true }) {
-  const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
+export default function PatrikaDeck({ patrika }) {
+  const { introDone, pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
 
@@ -88,12 +88,17 @@ export default function PatrikaDeck({ patrika, introDone = true }) {
   const frameRef = useRef(null);
   const onSettled = useCallback((index) => {
     idle.current?.();
-    // Build the page after next only once the phone is idle and no finger is on the pages.
+    // Build the page after next only once the phone is idle, no finger is on the pages, and
+    // the page that just arrived has finished its own entrance (lights, words, cut-outs):
+    // a build is the one thing that could make that entrance stutter.
     const build = () => {
       if (frameRef.current && 'turning' in frameRef.current.dataset) idle.current = whenIdle(build);
       else startTransition(() => setSettled(index));
     };
-    idle.current = whenIdle(build);
+    const wait = setTimeout(() => {
+      idle.current = whenIdle(build);
+    }, NEIGHBOUR_BUILD_DELAY_MS);
+    idle.current = () => clearTimeout(wait);
   }, []);
   useEffect(() => () => idle.current?.(), []);
 
@@ -220,7 +225,6 @@ export default function PatrikaDeck({ patrika, introDone = true }) {
             ))}
           </div>
 
-          <FlowerPetalLayer count={ambient.petals} />
         </section>
 
         {swipeHint && !nav.isLast && (

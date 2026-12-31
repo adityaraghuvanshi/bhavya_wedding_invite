@@ -41,7 +41,10 @@ const readShowZones = () =>
  * device capability together so components only render what they are given.
  */
 export function usePatrika() {
-  const perf = useDevicePerf();
+  // True once the curtain loader has fully left. The frame-rate probe waits for it, so the
+  // loader's own work is never mistaken for a slow phone.
+  const [introDone, setIntroDone] = useState(false);
+  const perf = useDevicePerf(introDone);
   const clock = useIstClock();
   // Always opens on the welcome page (on wedding days it offers a button to that day's occasion).
   const nav = usePatrikaNavigation({ pageCount: PAGES.length, labels: PAGE_LABELS });
@@ -97,6 +100,8 @@ export function usePatrika() {
   }, [isFirst, startIfWelcome, goNext]);
 
   return {
+    introDone,
+    setIntroDone,
     pages: perf.flat ? FLAT_PAGES : PAGES,
     invocation: INVOCATION,
     couple: COUPLE,

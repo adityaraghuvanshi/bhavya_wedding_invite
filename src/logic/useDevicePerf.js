@@ -71,7 +71,7 @@ function readForcedFlat() {
  * pages. The verdict is kept for the visit (sessionStorage), so it does not flip-flop.
  *   'ok' | 'slow' | 'very-slow' | null (not measured yet)
  */
-const FPS_PROBE = { delayMs: 1800, durationMs: 2500, slowMs: 34, verySlowMs: 50, key: 'pk-fps' };
+const FPS_PROBE = { delayMs: 900, durationMs: 2500, slowMs: 34, verySlowMs: 50, key: 'pk-fps' };
 
 function readStored(key) {
   try {
@@ -151,7 +151,7 @@ function useFrameRateProbe(enabled) {
   return verdict;
 }
 
-export function useDevicePerf() {
+export function useDevicePerf(ready = true) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
   // Save-Data can be toggled while the page is open; hardware never changes.
   const saveData = useSyncExternalStore(subscribeConnection, getSaveData, () => false);
@@ -160,7 +160,8 @@ export function useDevicePerf() {
   const [forcedFlat] = useState(readForcedFlat);
   // Only worth measuring when nothing is forced and the device is not already on the lightest settings.
   const probing = !forcedLevel && forcedFlat === null && !reducedMotion && !hardware.veryLowEnd && !saveData;
-  const idleFps = useFrameRateProbe(probing);
+  // The idle check only starts once the opening curtain has gone, so its own work is not measured.
+  const idleFps = useFrameRateProbe(probing && ready);
   const [turnFps, setTurnFps] = useState(() => readStored(TURN_PROBE.key));
   const reportTurnFrames = useCallback(
     (gaps) => {
