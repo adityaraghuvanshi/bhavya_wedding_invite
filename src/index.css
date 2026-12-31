@@ -1130,78 +1130,149 @@
 }
 
 /* ── Curtain loader ── */
-.pk-curtain {
+.pk-loader--plain {
+  display: grid;
+  place-items: center;
+  background: #4a0f1e;
+}
+
+.pk-cur-plain-logo {
+  width: min(50vw, 220px);
+}
+
+/* The curtain: two velvet halves meeting in the middle, each with a gold braid at the seam. */
+.pk-cur-panel {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 50.5%;
-  background:
-    radial-gradient(ellipse at 50% 45%, #6b1a2e 0%, #4a0f1e 60%, #36091599 100%),
-    #4a0f1e;
+  width: 50.6%;
+  background-color: #5a0a14;
+  background-size: auto 100%;
   will-change: transform;
 }
 
-.pk-curtain--left {
+.pk-cur-panel--left {
   left: 0;
+  transform-origin: 0 50%;
+  background-position: 30% 0;
 }
 
-.pk-curtain--right {
+.pk-cur-panel--right {
+  right: 0;
+  transform-origin: 100% 50%;
+  background-position: 80% 0;
+}
+
+/* Light and shade over the velvet: dark under the valance, soft pool of light mid-height,
+   deeper toward the floor and the outer edges. */
+.pk-cur-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgb(20 0 4 / 0.7), transparent 24%),
+    linear-gradient(to top, rgb(20 0 4 / 0.55), transparent 28%),
+    radial-gradient(ellipse 90% 60% at 100% 45%, rgb(255 120 110 / 0.16), transparent 70%);
+}
+
+.pk-cur-panel--right::before {
+  background:
+    linear-gradient(to bottom, rgb(20 0 4 / 0.7), transparent 24%),
+    linear-gradient(to top, rgb(20 0 4 / 0.55), transparent 28%),
+    radial-gradient(ellipse 90% 60% at 0% 45%, rgb(255 120 110 / 0.16), transparent 70%);
+}
+
+.pk-cur-trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background:
+    repeating-linear-gradient(to bottom, rgb(255 236 170 / 0.9) 0 3px, rgb(150 96 20 / 0.9) 3px 6px),
+    linear-gradient(to right, #e9c46a, #a8741a);
+  background-blend-mode: multiply, normal;
+  box-shadow: 0 0 10px rgb(0 0 0 / 0.55);
+}
+
+.pk-cur-panel--left .pk-cur-trim {
   right: 0;
 }
 
-.pk-loader__crest {
-  position: relative;
-  z-index: 1;
+.pk-cur-panel--right .pk-cur-trim {
+  left: 0;
+}
+
+.pk-cur-valance-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  text-align: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
-.pk-loader__logo {
+.pk-cur-valance {
+  height: min(25vh, 52vw);
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.55));
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The monogram hangs on the curtain over the seam, with a soft golden glow. */
+.pk-cur-crest {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.pk-cur-logo {
   position: relative;
-  width: min(62vw, 46vh, 340px);
+  width: min(60vw, 40vh, 320px);
   aspect-ratio: 1;
-  filter: drop-shadow(0 0 14px rgb(238 190 92 / 0.35));
-  animation: pk-loader-in 1s ease-out both;
+  filter: drop-shadow(0 0 18px rgb(255 214 120 / 0.45)) drop-shadow(0 4px 10px rgb(0 0 0 / 0.5));
+  animation: pk-cur-logo-in 1.3s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.pk-loader__ring-wrap,
-.pk-loader__monogram {
+.pk-cur-logo img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.pk-loader__ring {
+.pk-cur-logo__ring {
+  animation: pk-loader-spin 16s linear infinite;
+}
+
+.pk-cur-logo__mono {
+  animation: pk-loader-spin 22s linear infinite reverse;
+}
+
+.pk-petalfall {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  animation: pk-loader-spin 14s linear infinite;
-  will-change: transform;
-}
-
-.pk-loader__text {
-  color: #f1d38a !important;
-  margin: 0;
-  animation: pk-loader-in 1.2s 0.3s ease-out both;
-}
-
-.pk-loader__text--small {
-  opacity: 0.8;
+  pointer-events: none;
 }
 
 @keyframes pk-loader-spin {
   to { transform: rotate(360deg); }
 }
 
-@keyframes pk-loader-in {
-  from { opacity: 0; transform: scale(0.94); }
+@keyframes pk-cur-logo-in {
+  from { opacity: 0; transform: scale(0.88); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-loader__ring { animation: none; }
+  .pk-cur-logo__ring,
+  .pk-cur-logo__mono { animation: none; }
 }
 
 /* Welcome page monogram */
@@ -1228,11 +1299,22 @@
   animation: pk-loader-spin 30s linear infinite;
 }
 
-.pk-page[data-page-active='false'] .pk-welcome-logo__ring,
-.pk-frame[data-turning] .pk-welcome-logo__ring {
+.pk-welcome-logo__mono {
+  animation: pk-loader-spin 40s linear infinite reverse;
+}
+
+/* Closing page: lower, clear of the hanging flowers above. */
+.pk-welcome-logo--low {
+  top: 13%;
+  height: 12.5%;
+}
+
+.pk-page[data-page-active='false'] :is(.pk-welcome-logo__ring, .pk-welcome-logo__mono),
+.pk-frame[data-turning] :is(.pk-welcome-logo__ring, .pk-welcome-logo__mono) {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-welcome-logo__ring { animation: none; }
+  .pk-welcome-logo__ring,
+  .pk-welcome-logo__mono { animation: none; }
 }

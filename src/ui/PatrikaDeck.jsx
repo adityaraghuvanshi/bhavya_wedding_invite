@@ -75,9 +75,9 @@ function whenIdle(fn) {
  * once a turn has finished and the phone is idle, never while a page is moving.
  */
 const AUTOPLAY_MS = 3500;
-const WELCOME_DWELL_MS = 6500; // the welcome page, after the curtain has opened
+const WELCOME_DWELL_MS = 5500; // the welcome page, once the curtain and petals are gone
 
-export default function PatrikaDeck({ patrika }) {
+export default function PatrikaDeck({ patrika, introDone = true }) {
   const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
@@ -112,7 +112,7 @@ export default function PatrikaDeck({ patrika }) {
   const { goNext: autoNext } = nav;
   useEffect(() => {
     // Not while the loader is up; and the welcome page is given a little longer to be enjoyed.
-    if (!autoplay || !patrika.loader.ready || nav.isLast || perf.motionLevel === 'none') return undefined;
+    if (!autoplay || !introDone || nav.isLast || perf.motionLevel === 'none') return undefined;
     const timer = setTimeout(
       () => {
         if (!document.hidden) autoNext();
@@ -120,7 +120,7 @@ export default function PatrikaDeck({ patrika }) {
       nav.index === 0 ? WELCOME_DWELL_MS : AUTOPLAY_MS,
     );
     return () => clearTimeout(timer);
-  }, [autoplay, patrika.loader.ready, nav.index, nav.isLast, perf.motionLevel, autoNext]);
+  }, [autoplay, introDone, nav.index, nav.isLast, perf.motionLevel, autoNext]);
   const takeOver = useCallback(() => {
     setAutoplay((on) => {
       if (on) setSwipeHint(true);
@@ -212,7 +212,7 @@ export default function PatrikaDeck({ patrika }) {
                 active={i === nav.index}
                 // Pages in motion keep their words; the others are reset, so their words rise
                 // in again each time they are turned to.
-                shown={!revealOnTurn || (i >= Math.min(settled, nav.index) && i <= Math.max(settled, nav.index))}
+                shown={patrika.loader.ready && (!revealOnTurn || (i >= Math.min(settled, nav.index) && i <= Math.max(settled, nav.index)))}
                 pageRef={rail.pageRef}
                 focus={focusOf(pages[i])}
                 {...content}

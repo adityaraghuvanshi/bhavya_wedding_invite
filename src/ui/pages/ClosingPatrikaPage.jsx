@@ -16,7 +16,7 @@ export default function ClosingPatrikaPage({ page, couple, reveal, flicker, show
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel}>
-        <CoupleLogo />
+        <CoupleLogo className="pk-welcome-logo--low" />
       </PatrikaArtwork>
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">
         <m.h2 variants={reveal.item} data-page-heading tabIndex={-1} lang="hi" className="flex flex-col items-center rounded-lg px-2">
