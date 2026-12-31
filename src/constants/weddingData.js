@@ -118,7 +118,7 @@ export const PATRIKA_PAGES = [
     layers: artworkLayers('page-01-welcome'),
     imageAlt:
       'Warm beige paper with pink and white petals drifting down; at the bottom, the couple in white stand hand in hand beneath a small domed pavilion draped in pink blossoms, between evergreen trees and lotuses.',
-    textZone: { top: '3.5%', left: '6%', width: '88%', height: '61.5%' },
+    textZone: { top: '21.5%', left: '6%', width: '88%', height: '37%' },
   },
   {
     id: 'pooja',

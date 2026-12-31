@@ -75,6 +75,7 @@ function whenIdle(fn) {
  * once a turn has finished and the phone is idle, never while a page is moving.
  */
 const AUTOPLAY_MS = 3500;
+const WELCOME_DWELL_MS = 6500; // the welcome page, after the curtain has opened
 
 export default function PatrikaDeck({ patrika }) {
   const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
@@ -110,12 +111,16 @@ export default function PatrikaDeck({ patrika }) {
   const [swipeHint, setSwipeHint] = useState(false);
   const { goNext: autoNext } = nav;
   useEffect(() => {
-    if (!autoplay || nav.isLast || perf.motionLevel === 'none') return undefined;
-    const timer = setTimeout(() => {
-      if (!document.hidden) autoNext();
-    }, AUTOPLAY_MS);
+    // Not while the loader is up; and the welcome page is given a little longer to be enjoyed.
+    if (!autoplay || !patrika.loader.ready || nav.isLast || perf.motionLevel === 'none') return undefined;
+    const timer = setTimeout(
+      () => {
+        if (!document.hidden) autoNext();
+      },
+      nav.index === 0 ? WELCOME_DWELL_MS : AUTOPLAY_MS,
+    );
     return () => clearTimeout(timer);
-  }, [autoplay, nav.index, nav.isLast, perf.motionLevel, autoNext]);
+  }, [autoplay, patrika.loader.ready, nav.index, nav.isLast, perf.motionLevel, autoNext]);
   const takeOver = useCallback(() => {
     setAutoplay((on) => {
       if (on) setSwipeHint(true);

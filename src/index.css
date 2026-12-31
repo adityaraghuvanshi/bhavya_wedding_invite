@@ -1150,12 +1150,10 @@
 
 .pk-curtain--left {
   left: 0;
-  border-right: 1px solid rgb(222 176 72 / 0.55);
 }
 
 .pk-curtain--right {
   right: 0;
-  border-left: 1px solid rgb(222 176 72 / 0.55);
 }
 
 .pk-loader__crest {
@@ -1211,4 +1209,37 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pk-loader__ring { animation: none; }
+}
+
+/* Welcome page monogram */
+.pk-welcome-logo {
+  position: absolute;
+  z-index: 1;
+  top: 4%;
+  left: 50%;
+  height: 16.5%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgb(255 240 200 / 0.8));
+}
+
+.pk-welcome-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pk-welcome-logo__ring {
+  animation: pk-loader-spin 30s linear infinite;
+}
+
+.pk-page[data-page-active='false'] .pk-welcome-logo__ring,
+.pk-frame[data-turning] .pk-welcome-logo__ring {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-welcome-logo__ring { animation: none; }
 }

@@ -38,9 +38,6 @@ export default function PatrikaLoader({ invocation }) {
         <p lang={invocation.lang} style={textStyles.invocationDevanagari} className="pk-loader__text">
           {invocation.devanagari}
         </p>
-        <p role="status" style={textStyles.loader} className="pk-loader__text pk-loader__text--small">
-          Preparing your patrika…
-        </p>
       </m.div>
     </m.div>
   );
