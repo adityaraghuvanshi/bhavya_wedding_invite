@@ -1253,25 +1253,6 @@
   user-select: none;
 }
 
-.pk-cur-drape {
-  position: absolute;
-  top: 0;
-  width: auto;
-  max-width: none;
-  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.45));
-  will-change: transform, opacity;
-  pointer-events: none;
-  user-select: none;
-}
-
-.pk-cur-drape--left {
-  left: 0;
-}
-
-.pk-cur-drape--right {
-  right: 0;
-}
-
 .pk-cur-valance-wrap {
   position: absolute;
   top: 0;
@@ -1370,22 +1351,17 @@
   animation: pk-loader-spin 30s linear infinite;
 }
 
-.pk-welcome-logo__mono {
-  animation: pk-loader-spin 40s linear infinite reverse;
-}
-
 /* Closing page: lower, clear of the hanging flowers above. */
 .pk-welcome-logo--low {
   top: 13%;
   height: 12.5%;
 }
 
-.pk-page[data-page-active='false'] :is(.pk-welcome-logo__ring, .pk-welcome-logo__mono),
-.pk-frame[data-turning] :is(.pk-welcome-logo__ring, .pk-welcome-logo__mono) {
+.pk-page[data-page-active='false'] .pk-welcome-logo__ring,
+.pk-frame[data-turning] .pk-welcome-logo__ring {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-welcome-logo__ring,
-  .pk-welcome-logo__mono { animation: none; }
+  .pk-welcome-logo__ring { animation: none; }
 }

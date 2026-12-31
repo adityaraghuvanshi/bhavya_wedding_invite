@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePresence } from 'motion/react';
 import PetalFall from './PetalFall';
-import drapeLeftArt from '../../assets/patrika/curtain/drape-left.webp';
-import drapeRightArt from '../../assets/patrika/curtain/drape-right.webp';
 import valanceLeft from '../../assets/patrika/curtain/valance-left.webp';
 import valanceMid from '../../assets/patrika/curtain/valance-mid.webp';
 import valanceRight from '../../assets/patrika/curtain/valance-right.webp';
@@ -14,25 +12,23 @@ import monogramArt from '../../assets/patrika/loader-monogram.webp';
  * Curtain loader.
  *
  * While the first page arrives, a closed velvet curtain hangs under its valance with the
- * couple's monogram on it (the outer ring turns). When the page is ready the monogram lifts
- * away and the curtain is drawn aside; as it gathers it becomes the tied-back drapes of the
- * supplied artwork (valance on top, a drape at each side). That open curtain holds while
- * petals and flowers pour from the top of the screen, then the drapes slide out, the valance
- * rises, and the loader leaves onto the welcome page.
+ * couple's monogram on it (the outer ring turns; the lettering stays still). When the page
+ * is ready the monogram lifts away, the curtain is drawn aside, gathers at the edges and
+ * slides off, and the valance rises. Petals and flowers pour from the top of the screen
+ * meanwhile, and the loader leaves onto the welcome page once the last one has fallen.
  *
  * Every movement is a Web Animation on `transform` or `opacity` only, started together
  * from one moment, so the browser's compositor plays it: it stays smooth and exactly in step
  * even while the phone is busy (decoding the page, running React). The timeline (seconds):
  *
  *   0.00  monogram lifts away (0.8)         0.60  petals start falling
- *   0.45–2.00  curtain gathers               1.50–2.20  gathered velvet becomes the drapes
- *   2.20–3.60  open curtain holds            3.60–4.80  drapes slide out, valance rises
+ *   0.45–1.90  curtain gathers               1.90–3.00  curtain slides off
+ *   2.30–3.40  valance rises                 4.80  last petal has landed
  */
-const TIMELINE = { total: 4.8, gatherFrom: 0.45, gatherTo: 2.0, swapFrom: 1.5, swapTo: 2.2, holdTo: 3.6, valanceFrom: 3.5, petalsAt: 0.6 };
+const TIMELINE = { total: 4.8, gatherFrom: 0.45, gatherTo: 1.9, slideTo: 3.0, valanceFrom: 2.3, valanceTo: 3.4, petalsAt: 0.6 };
 
 const EASE = {
   gather: 'cubic-bezier(0.62, 0, 0.22, 1)',
-  swap: 'cubic-bezier(0.45, 0, 0.55, 1)',
   leave: 'cubic-bezier(0.55, 0, 0.8, 0.4)',
   lift: 'cubic-bezier(0.4, 0, 0.2, 1)',
 };
@@ -44,22 +40,12 @@ const off = (seconds) => seconds / TIMELINE.total;
  * whole thing meets both edges exactly. Piece sizes are those of the artwork files (px).
  */
 const V = { h: 570, left: 369, mid: 385, right: 377, overlap: 3 };
-const DRAPE = { leftAspect: 3.709, rightAspect: 3.324 }; // height ÷ width of the two drape files
 
 function curtainSize(width, height) {
   const target = Math.min(height * 0.25, width * 0.52);
   const swags = Math.max(1, Math.round(((width / target) * V.h - (V.left + V.right)) / V.mid));
   const h = Math.min(Math.max(width / ((V.left + V.right + swags * V.mid) / V.h), target * 0.8), target * 1.25);
-  // The tied-back drapes: equal heights, each as wide as its artwork needs.
-  const drapeH = Math.min(height * 0.97, width * 1.33);
-  const panelW = width * 0.506;
-  return {
-    swags,
-    h,
-    drapeH,
-    squeezeLeft: Math.min(drapeH / DRAPE.leftAspect / panelW, 0.95),
-    squeezeRight: Math.min(drapeH / DRAPE.rightAspect / panelW, 0.95),
-  };
+  return { swags, h };
 }
 
 function useCurtainSize() {
@@ -84,7 +70,7 @@ function useCurtainReady() {
         img.src = src;
         img.decode?.().then(resolve, resolve);
       });
-    Promise.all([valanceLeft, valanceMid, valanceRight, panelArt, drapeLeftArt, drapeRightArt, ringArt, monogramArt].map(load)).then(() => !cancelled && setReady(true));
+    Promise.all([valanceLeft, valanceMid, valanceRight, panelArt, ringArt, monogramArt].map(load)).then(() => !cancelled && setReady(true));
     return () => {
       cancelled = true;
     };
@@ -100,27 +86,25 @@ function timelineAnimation(el, property, stops) {
 
 export default function PatrikaLoader({ level = 'full' }) {
   const curtainReady = useCurtainReady();
-  const { swags, h, drapeH, squeezeLeft, squeezeRight } = useCurtainSize();
+  const { swags, h } = useCurtainSize();
   const lap = (V.overlap * h) / V.h;
   const [isPresent, safeToRemove] = usePresence();
 
   const root = useRef(null);
   const panelL = useRef(null);
   const panelR = useRef(null);
-  const drapeL = useRef(null);
-  const drapeR = useRef(null);
   const valance = useRef(null);
   const crest = useRef(null);
   const back = useRef(null);
   const running = useRef([]);
-  const latest = useRef({ safeToRemove, squeezeLeft, squeezeRight });
+  const latest = useRef({ safeToRemove });
   useLayoutEffect(() => {
-    latest.current = { safeToRemove, squeezeLeft, squeezeRight };
+    latest.current = { safeToRemove };
   });
 
   /** The leaving sequence: starts the moment the page is ready. */
   const leave = useCallback(() => {
-    const { safeToRemove: done, squeezeLeft: sl, squeezeRight: sr } = latest.current;
+    const { safeToRemove: done } = latest.current;
     const T = TIMELINE;
     const finish = () => done?.();
     if (level === 'none' || !panelL.current) {
@@ -129,46 +113,25 @@ export default function PatrikaLoader({ level = 'full' }) {
       return;
     }
     const list = [];
-    const panel = (el, squeeze) => {
+    // Each half gathers toward its own edge (squeezing the folds together), then slides off.
+    const panel = (el, out) => {
       list.push(
         timelineAnimation(el, 'transform', [
-          [0, 'scaleX(1)', 'linear'],
-          [T.gatherFrom, 'scaleX(1)', EASE.gather],
-          [T.gatherTo, `scaleX(${squeeze})`, 'linear'],
-          [T.total, `scaleX(${squeeze})`],
-        ]),
-        timelineAnimation(el, 'opacity', [
-          [0, 1, 'linear'],
-          [T.swapFrom, 1, EASE.swap],
-          [T.swapTo, 0, 'linear'],
-          [T.total, 0],
+          [0, 'translateX(0) scaleX(1)', 'linear'],
+          [T.gatherFrom, 'translateX(0) scaleX(1)', EASE.gather],
+          [T.gatherTo, 'translateX(0) scaleX(0.3)', EASE.leave],
+          [T.slideTo, `translateX(${out}) scaleX(0.3)`, 'linear'],
+          [T.total, `translateX(${out}) scaleX(0.3)`],
         ]),
       );
     };
-    panel(panelL.current, sl);
-    panel(panelR.current, sr);
-    const drape = (el, out) => {
-      list.push(
-        timelineAnimation(el, 'opacity', [
-          [0, 0, 'linear'],
-          [T.swapFrom, 0, EASE.swap],
-          [T.swapTo, 1, 'linear'],
-          [T.total, 1],
-        ]),
-        timelineAnimation(el, 'transform', [
-          [0, 'translateX(0)', 'linear'],
-          [T.swapTo, 'translateX(0)', 'linear'],
-          [T.holdTo, 'translateX(0)', EASE.leave],
-          [T.total, `translateX(${out})`],
-        ]),
-      );
-    };
-    drape(drapeL.current, '-118%');
-    drape(drapeR.current, '118%');
+    panel(panelL.current, '-112%');
+    panel(panelR.current, '112%');
     list.push(
       timelineAnimation(valance.current, 'transform', [
         [0, 'translateY(0)', 'linear'],
         [T.valanceFrom, 'translateY(0)', EASE.leave],
+        [T.valanceTo, 'translateY(-112%)', 'linear'],
         [T.total, 'translateY(-112%)'],
       ]),
       crest.current.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.2)' }], { duration: 800, easing: EASE.lift, fill: 'forwards' }),
@@ -202,9 +165,6 @@ export default function PatrikaLoader({ level = 'full' }) {
         <div ref={panelR} className="pk-cur-panel pk-cur-panel--right" style={{ backgroundImage: `url(${panelArt})` }}>
           <span className="pk-cur-trim" />
         </div>
-
-        <img ref={drapeL} className="pk-cur-drape pk-cur-drape--left" src={drapeLeftArt} alt="" draggable={false} decoding="async" style={{ height: drapeH }} />
-        <img ref={drapeR} className="pk-cur-drape pk-cur-drape--right" src={drapeRightArt} alt="" draggable={false} decoding="async" style={{ height: drapeH }} />
 
         <div className="pk-cur-valance-wrap">
           <div ref={valance} className="pk-cur-valance" style={{ height: h }}>
