@@ -24,7 +24,8 @@ const TIMELINE = buildTimeline(PAGES, EVENT_TIME);
 const PAGE_IMAGES = PAGES.map((page) => page.image);
 /** Flat pages (weak devices, Save-Data): the plain artwork only, no motion layers. */
 const FLAT_PAGES = PAGES.map((page) => ({ ...page, layers: null }));
-const PAGE_ASSETS = PAGES.map((page) => [page.image, ...layerImages(page.layers)]);
+// What each page actually shows: its layers, or the flat picture when it has none.
+const PAGE_ASSETS = PAGES.map((page) => (page.layers ? layerImages(page.layers) : [page.image]));
 
 /** Full screen on browsers that allow it (not iPhone Safari); silently skipped otherwise. */
 function enterFullscreen() {

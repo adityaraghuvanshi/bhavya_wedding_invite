@@ -71,6 +71,8 @@ function ArtworkLayer({ item }) {
  */
 export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, preview = null, layers = null, motionLevel = 'full', children = null }) {
   const ready = useImagesReady(layers ? layerImages(layers) : null);
+  // Decoded ahead of time: the layers show at once, without fading in over the blurred preview.
+  const [instant] = useState(ready);
   const flatRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   // With moving parts, the flat picture is only a fallback: showing it first and then
@@ -110,7 +112,7 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
         />
       )}
       {layers && (
-        <div aria-hidden="true" className="pk-art__box" data-ready={ready || undefined} data-motion={motionLevel} style={{ '--pk-art-ar': layers.aspect }}>
+        <div aria-hidden="true" className="pk-art__box" data-ready={ready || undefined} data-instant={instant || undefined} data-motion={motionLevel} style={{ '--pk-art-ar': layers.aspect }}>
           {typeof layers.base === 'string' ? (
             <img src={layers.base} alt="" draggable={false} decoding="async" className="pk-art__base" />
           ) : (

@@ -226,6 +226,10 @@
     opacity: 1;
   }
 
+  .pk-art__box[data-instant] {
+    transition: none;
+  }
+
   .pk-art__base {
     position: absolute;
     inset: 0;

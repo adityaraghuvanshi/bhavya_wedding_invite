@@ -74,7 +74,7 @@ function whenIdle(fn) {
  * once a turn has finished and the phone is idle, never while a page is moving.
  */
 const AUTOPLAY_MS = 3500;
-const NEIGHBOUR_BUILD_DELAY_MS = 1300;
+const NEIGHBOUR_BUILD_DELAY_MS = 700; // after the page's entrance (disco lights fade in by ~1.25 s)
 const WELCOME_DWELL_MS = 5500; // the welcome page, once the curtain and petals are gone
 
 export default function PatrikaDeck({ patrika }) {

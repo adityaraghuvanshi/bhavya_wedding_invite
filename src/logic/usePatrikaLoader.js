@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { startImage } from './useImagesReady';
+import { decodeAhead } from './useImagesReady';
 
 const MIN_LOADER_MS = 2400; // long enough for the curtain loader's ring to be seen turning
 
@@ -55,14 +55,15 @@ export function usePatrikaLoader({ firstImage, fallbackAspectRatio, timeoutMs })
 }
 
 /**
- * Warms the cache for the pages either side of the current one so swipes never wait.
+ * Warms the cache for the pages around the current one so swipes never wait.
  * Each entry is one page's image, or a list of them (artwork plus its motion layers); an
  * image is a URL or `{ src, srcSet, sizes }` (see startImage).
  */
 export function usePreloadNeighbours(images, index) {
   useEffect(() => {
-    const neighbours = [images[index + 1], images[index - 1]].filter(Boolean).flat();
-    // Fetch and decode ahead: the picture is ready to draw the moment the page turns in.
-    neighbours.forEach((source) => startImage(source).decode?.().catch(() => {}));
+    // Two pages ahead (guests mostly go forward) and one back. Fetched and decoded ahead,
+    // nearest first, so a page always arrives with its finished artwork.
+    const neighbours = [images[index + 1], images[index - 1], images[index + 2]].filter(Boolean).flat();
+    neighbours.reduce((chain, source) => chain.then(() => decodeAhead(source)), Promise.resolve());
   }, [images, index]);
 }
