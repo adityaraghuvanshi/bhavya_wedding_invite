@@ -1140,6 +1140,25 @@
   width: min(50vw, 220px);
 }
 
+/* Dark behind the curtain until it opens (then it clears so the page shows through the gap). */
+.pk-cur-back {
+  position: absolute;
+  inset: 0;
+  background: #2a0610;
+}
+
+/* Everything on the curtain appears together, only once its pictures are ready. */
+.pk-cur-stage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.pk-loader[data-ready] .pk-cur-stage {
+  opacity: 1;
+}
+
 /* The curtain: two velvet halves meeting in the middle, each with a gold braid at the seam. */
 .pk-cur-panel {
   position: absolute;
@@ -1148,6 +1167,8 @@
   width: 50.6%;
   background-color: #5a0a14;
   background-size: auto 100%;
+  background-repeat: repeat-x;
+  overflow: hidden;
   will-change: transform;
 }
 
@@ -1186,12 +1207,34 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 7px;
+  width: 8px;
   background:
-    repeating-linear-gradient(to bottom, rgb(255 236 170 / 0.9) 0 3px, rgb(150 96 20 / 0.9) 3px 6px),
-    linear-gradient(to right, #e9c46a, #a8741a);
-  background-blend-mode: multiply, normal;
-  box-shadow: 0 0 10px rgb(0 0 0 / 0.55);
+    linear-gradient(to right, rgb(255 244 200 / 0.55), transparent 35%, rgb(60 30 0 / 0.45)),
+    repeating-linear-gradient(115deg, #f6dc8c 0 2.5px, #a87420 2.5px 5px);
+  box-shadow: 0 0 12px rgb(0 0 0 / 0.6);
+}
+
+/* A slow band of light drifting across the velvet. */
+.pk-loader[data-leaving] .pk-cur-panel::after {
+  animation: none;
+  opacity: 0;
+}
+
+.pk-cur-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 60%;
+  background: linear-gradient(100deg, transparent, rgb(255 170 150 / 0.11), transparent);
+  animation: pk-cur-shimmer 7s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+
+@keyframes pk-cur-shimmer {
+  0% { transform: translateX(0); }
+  60%, 100% { transform: translateX(300%); }
 }
 
 .pk-cur-panel--left .pk-cur-trim {
@@ -1200,6 +1243,33 @@
 
 .pk-cur-panel--right .pk-cur-trim {
   left: 0;
+}
+
+.pk-cur-valance img {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: none;
+  user-select: none;
+}
+
+.pk-cur-drape {
+  position: absolute;
+  top: 0;
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.45));
+  will-change: transform, opacity;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pk-cur-drape--left {
+  left: 0;
+}
+
+.pk-cur-drape--right {
+  right: 0;
 }
 
 .pk-cur-valance-wrap {
@@ -1213,9 +1283,8 @@
 }
 
 .pk-cur-valance {
-  height: min(25vh, 52vw);
-  width: auto;
-  max-width: none;
+  display: flex;
+  flex: none;
   filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.55));
   will-change: transform;
   pointer-events: none;
@@ -1235,8 +1304,14 @@
   position: relative;
   width: min(60vw, 40vh, 320px);
   aspect-ratio: 1;
-  filter: drop-shadow(0 0 18px rgb(255 214 120 / 0.45)) drop-shadow(0 4px 10px rgb(0 0 0 / 0.5));
   animation: pk-cur-logo-in 1.3s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pk-cur-logo__glow {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 214 120 / 0.28) 0%, rgb(255 190 90 / 0.1) 45%, transparent 68%);
 }
 
 .pk-cur-logo img {
@@ -1248,10 +1323,6 @@
 
 .pk-cur-logo__ring {
   animation: pk-loader-spin 16s linear infinite;
-}
-
-.pk-cur-logo__mono {
-  animation: pk-loader-spin 22s linear infinite reverse;
 }
 
 .pk-petalfall {
@@ -1271,8 +1342,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-cur-logo__ring,
-  .pk-cur-logo__mono { animation: none; }
+  .pk-cur-logo__ring { animation: none; }
+  .pk-cur-panel::after { animation: none; }
 }
 
 /* Welcome page monogram */
