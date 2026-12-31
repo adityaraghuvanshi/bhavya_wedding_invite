@@ -63,7 +63,10 @@ export function usePatrika() {
   // slows the first page). Most phone browsers refuse sound before the guest has touched
   // the page: then it starts on their first tap, click or key press anywhere instead.
   useEffect(() => {
-    if (loader.ready) startIfWelcome();
+    startIfWelcome(); // straight away on load (allowed where the browser permits sound)
+  }, [startIfWelcome]);
+  useEffect(() => {
+    if (loader.ready) startIfWelcome(); // and again once the first page is drawn
   }, [loader.ready, startIfWelcome]);
 
   // Every touch, click or key press tries again until the music is actually playing (or the
@@ -73,7 +76,7 @@ export function usePatrika() {
   useEffect(() => {
     if (musicSettled) return undefined;
     const opts = { capture: true };
-    const events = ['pointerup', 'touchend', 'click', 'keydown'];
+    const events = ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown'];
     const unlock = (event) => {
       // A tap on the music button is that button's own business (play / pause).
       if (event.target instanceof Element && event.target.closest('.pk-control')) return;

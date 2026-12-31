@@ -180,10 +180,10 @@ export const PATRIKA_PAGES = [
     titleDevanagari: 'मेहंदी',
     titleInArtwork: false,
     city: 'Vadodara',
-    venue: 'Hotel Monvile, open space area',
+    venue: 'Hotel Monville',
     schedule: [{ date: '2027-01-31', items: [{ time: '2:00 PM', name: 'Mehandi', highlight: true }] }],
     note: '',
-    mapUrl: '',
+    mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
     textZone: { top: '17%', left: '11%', width: '70%', height: '37%' },
   },
   {
@@ -198,19 +198,19 @@ export const PATRIKA_PAGES = [
     titleDevanagari: 'मंडप मुहूर्त',
     titleInArtwork: false,
     city: 'Vadodara',
-    venue: 'Hotel Monvile',
+    venue: 'Hotel Monville',
     schedule: [
       {
         date: '2027-02-01',
         items: [
-          { time: '7:00–8:30 AM', name: 'Breakfast', venue: 'Alive Banquet Hall' },
+          { time: '7:00–8:30 AM', name: 'Breakfast' },
           { time: '7:30 AM', name: 'Ganesh Sthapna', highlight: true },
           { time: '8:30 AM', name: 'Mandap Muhurat', highlight: true },
         ],
       },
     ],
     note: '',
-    mapUrl: '',
+    mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
     textZone: { top: '15%', left: '12%', width: '70%', height: '47%' },
   },
   {
@@ -225,7 +225,7 @@ export const PATRIKA_PAGES = [
     titleDevanagari: 'हल्दी',
     titleInArtwork: false,
     city: 'Vadodara',
-    venue: '7th floor, Alive Banquet Hall',
+    venue: '7th Floor, Alive Banquet, Hotel Monville',
     schedule: [
       {
         date: '2027-02-01',
@@ -236,7 +236,7 @@ export const PATRIKA_PAGES = [
       },
     ],
     note: '',
-    mapUrl: '',
+    mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
     textZone: { top: '15%', left: '13%', width: '74%', height: '46.5%' },
   },
   {
@@ -251,10 +251,10 @@ export const PATRIKA_PAGES = [
     titleDevanagari: 'मामेरू',
     titleInArtwork: false,
     city: 'Vadodara',
-    venue: '7th floor, Alive Banquet Hall',
+    venue: '7th Floor, Alive Banquet, Hotel Monville',
     schedule: [{ date: '2027-02-01', items: [{ time: '3:30 PM', name: 'Mameru', highlight: true }] }],
     note: '',
-    mapUrl: '',
+    mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
     textZone: { top: '19.5%', left: '3%', width: '61%', height: '34%' },
   },
   {
@@ -271,36 +271,36 @@ export const PATRIKA_PAGES = [
     /** The artwork already paints “संगीत”, so the overlay does not repeat it. */
     titleInArtwork: true,
     city: 'Vadodara',
-    venue: '7th floor, Alive Banquet Hall',
+    venue: '7th Floor, Alive Banquet, Hotel Monville',
     schedule: [{ date: '2027-02-01', items: [{ time: '7:30 PM', name: 'Sangeet Sandhya', highlight: true }] }],
     note: '',
-    mapUrl: '',
+    mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
     textZone: { top: '27.5%', left: '13%', width: '74%', height: '31%' },
   },
   {
     id: 'baarat',
     kind: 'ceremony',
-    navLabel: 'Baarat',
+    navLabel: 'Baarat & Wedding',
     image: varmalaArt,
     layers: artworkLayers('page-09-varmala'),
     imageAlt:
       'A carved rose-sandstone arch with a pink lotus and flying doves; below, the bride in a red lehenga and the groom in an ivory sherwani and green safa exchange a rose garland, beside a peacock, banana leaves and a lattice balustrade.',
-    title: 'Baarat',
-    titleDevanagari: 'बारात',
+    title: 'Baarat & Wedding',
+    titleDevanagari: 'बारात एवं विवाह',
     titleInArtwork: false,
-    city: 'Vadodara',
-    venue: '',
+    city: '',
+    venue: 'Gayatri Marriage Hall',
     schedule: [
       {
         date: '2027-02-02',
         items: [
-          { time: '7:00 AM', name: 'Breakfast', venue: 'Alive Restaurant, 1st floor' },
-          { time: '8:30 AM', name: 'Baarat', highlight: true },
+          { time: '7:00 AM', name: 'Breakfast' },
+          { time: '8:30 AM', name: 'Baarat & Wedding', highlight: true },
         ],
       },
     ],
     note: '',
-    mapUrl: '',
+    mapUrl: 'https://maps.app.goo.gl/awGZCMSVk1KgC2bV9?g_st=aw',
     textZone: { top: '17%', left: '20%', width: '58%', height: '45%' },
   },
   {

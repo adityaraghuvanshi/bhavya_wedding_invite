@@ -74,6 +74,8 @@ function whenIdle(fn) {
  * moves what is already drawn (see animations/usePageRail). The page after next is built
  * once a turn has finished and the phone is idle, never while a page is moving.
  */
+const AUTOPLAY_MS = 3500;
+
 export default function PatrikaDeck({ patrika }) {
   const { pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
@@ -101,6 +103,30 @@ export default function PatrikaDeck({ patrika }) {
   // Words rise in as each page arrives on capable devices; elsewhere they are simply there
   // (no work at all when a page turns).
   const revealOnTurn = perf.motionLevel === 'full';
+
+  // Auto-advance every few seconds until the guest touches the page; then a gentle
+  // "swipe" hint shows that they can carry on by hand.
+  const [autoplay, setAutoplay] = useState(true);
+  const [swipeHint, setSwipeHint] = useState(false);
+  const { goNext: autoNext } = nav;
+  useEffect(() => {
+    if (!autoplay || nav.isLast || perf.motionLevel === 'none') return undefined;
+    const timer = setTimeout(() => {
+      if (!document.hidden) autoNext();
+    }, AUTOPLAY_MS);
+    return () => clearTimeout(timer);
+  }, [autoplay, nav.index, nav.isLast, perf.motionLevel, autoNext]);
+  const takeOver = useCallback(() => {
+    setAutoplay((on) => {
+      if (on) setSwipeHint(true);
+      return false;
+    });
+  }, []);
+  useEffect(() => {
+    if (!swipeHint) return undefined;
+    const timer = setTimeout(() => setSwipeHint(false), 4500);
+    return () => clearTimeout(timer);
+  }, [swipeHint]);
 
   const swipe = useSwipeGesture({
     canNext: !nav.isLast,
@@ -163,6 +189,8 @@ export default function PatrikaDeck({ patrika }) {
         }}
       >
         <section
+          onPointerDownCapture={takeOver}
+          onKeyDownCapture={takeOver}
           ref={frameRef}
           aria-roledescription="carousel"
           aria-label="Wedding patrika"
@@ -190,6 +218,16 @@ export default function PatrikaDeck({ patrika }) {
           <FlowerPetalLayer count={ambient.petals} />
         </section>
 
+        {swipeHint && !nav.isLast && (
+          <div className="pk-swipe-hint" aria-hidden="true">
+            <span>Swipe</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 12H5" />
+              <path d="M11 6l-6 6 6 6" />
+            </svg>
+          </div>
+        )}
+
         {!nav.isFirst && <NextPageHint direction="prev" onClick={nav.goPrev} />}
         {!nav.isLast && <NextPageHint direction="next" onClick={next} />}
 
@@ -197,7 +235,7 @@ export default function PatrikaDeck({ patrika }) {
           <AudioControlButton
             isAvailable={audio.isAvailable}
             isPlaying={audio.isPlaying}
-            isBlocked={audio.isBlocked}
+            isBlocked={audio.isBlocked || audio.status === 'ready'}
             onToggle={audio.toggle}
             title={audioTitle}
           />

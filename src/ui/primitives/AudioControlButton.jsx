@@ -12,9 +12,9 @@ export default function AudioControlButton({ isAvailable, isPlaying, isBlocked, 
   return (
     <div className="flex items-center gap-2">
       {isBlocked && (
-        <span role="status" className="pk-chip" style={textStyles.ui}>
-          Tap anywhere for music
-        </span>
+        <button type="button" role="status" className="pk-chip pk-chip--unmute" style={textStyles.ui} onClick={onToggle}>
+          🔇 Tap to unmute music
+        </button>
       )}
       <button type="button" className="pk-control" onClick={onToggle} aria-pressed={isPlaying} aria-label={title} title={actionHint}>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

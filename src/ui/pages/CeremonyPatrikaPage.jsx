@@ -104,11 +104,24 @@ export default function CeremonyPatrikaPage({ page, live, reveal, flicker, showZ
           </m.div>
         ))}
 
-        {page.venueLine && (
-          <PatrikaText variant="small" revealVariants={reveal.item} className="mt-[var(--pk-s)]">
-            <PinIcon /> <span className="sr-only">Venue: </span>
-            {page.venueLine}
-          </PatrikaText>
+        {page.venueLine && page.mapUrl ? (
+          <m.a variants={reveal.item} href={page.mapUrl} target="_blank" rel="noopener noreferrer" className="pk-venue-link" style={textStyles.small}>
+            <span className="pk-venue-link__name">
+              <PinIcon /> <span className="sr-only">Venue: </span>
+              {page.venueLine}
+            </span>
+            <span className="pk-venue-link__cue">
+              Tap for map &amp; directions <span aria-hidden="true">↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
+            </span>
+          </m.a>
+        ) : (
+          page.venueLine && (
+            <PatrikaText variant="small" revealVariants={reveal.item} className="mt-[var(--pk-s)]">
+              <PinIcon /> <span className="sr-only">Venue: </span>
+              {page.venueLine}
+            </PatrikaText>
+          )
         )}
 
         {page.note && (
@@ -117,7 +130,7 @@ export default function CeremonyPatrikaPage({ page, live, reveal, flicker, showZ
           </PatrikaText>
         )}
 
-        {page.mapUrl && (
+        {page.mapUrl && !page.venueLine && (
           <m.a variants={reveal.item} href={page.mapUrl} target="_blank" rel="noopener noreferrer" className="pk-link" style={textStyles.small}>
             View venue on map<span className="sr-only"> (opens in a new tab)</span>
           </m.a>
