@@ -34,7 +34,7 @@ export default function CeremonyPatrikaPage({ page, live, reveal, flicker, showZ
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel}>
         {page.disco && <DiscoLights motionLevel={motionLevel} />}
       </PatrikaArtwork>
-      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">
+      <PatrikaTextZone watermark zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">
         {/* Headings are in Hindi. When the artwork already paints the title (“संगीत”), it is
             not repeated: the heading stays for screen readers only. */}
         <m.h2
