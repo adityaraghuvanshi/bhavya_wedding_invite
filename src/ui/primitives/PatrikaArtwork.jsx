@@ -67,7 +67,7 @@ function ArtworkLayer({ item }) {
  *
  * `children` are drawn over the artwork, in the same box (e.g. the Sangeet disco lights).
  */
-export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, preview = null, layers = null, motionLevel = 'full', mark = null, markScale = 1, children = null }) {
+export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, preview = null, layers = null, motionLevel = 'full', children = null }) {
   const ready = useImagesReady(layers ? layerImages(layers) : null);
   const flatRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
@@ -77,16 +77,6 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
     const img = flatRef.current;
     if (img?.complete && img.naturalWidth > 0) setLoaded(true);
   }, []);
-
-  // The couple's monogram: a faint watermark over the painted page but under every moving
-  // figure and ornament, centred on the copy's area.
-  const markEl = mark && (
-    <div
-      aria-hidden="true"
-      className="pk-art__mark"
-      style={{ top: mark.top, left: mark.left, width: mark.width, height: mark.height, '--pk-mark-scale': markScale }}
-    />
-  );
 
   return (
     <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%`, '--pk-focus': focus }} data-loaded={loaded || undefined}>
@@ -109,13 +99,11 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
           ) : (
             <img src={layers.base.src} srcSet={layers.base.srcSet} sizes={layers.base.sizes} alt="" draggable={false} decoding="async" className="pk-art__base" />
           )}
-          {markEl}
           {layers.items.map((item) => (
             <ArtworkLayer key={item.src} item={item} />
           ))}
         </div>
       )}
-      {!layers && markEl}
       {children}
     </div>
   );

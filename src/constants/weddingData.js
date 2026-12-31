@@ -237,7 +237,6 @@ export const PATRIKA_PAGES = [
     ],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    markScale: 0.85,
     textZone: { top: '15%', left: '13%', width: '74%', height: '46.5%' },
   },
   {
@@ -256,7 +255,6 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-02-01', items: [{ time: '3:30 PM', name: 'Mameru', highlight: true }] }],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    markScale: 0.7,
     textZone: { top: '19.5%', left: '3%', width: '61%', height: '34%' },
   },
   {
@@ -277,7 +275,6 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-02-01', items: [{ time: '7:30 PM', name: 'Sangeet Sandhya', highlight: true }] }],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    markScale: 0.75,
     textZone: { top: '27.5%', left: '13%', width: '74%', height: '31%' },
   },
   {
@@ -304,7 +301,6 @@ export const PATRIKA_PAGES = [
     ],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/awGZCMSVk1KgC2bV9?g_st=aw',
-    markScale: 0.8,
     textZone: { top: '17%', left: '20%', width: '58%', height: '45%' },
   },
   {

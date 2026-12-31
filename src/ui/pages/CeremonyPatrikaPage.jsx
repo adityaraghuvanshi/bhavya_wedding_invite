@@ -31,7 +31,7 @@ export default function CeremonyPatrikaPage({ page, live, reveal, flicker, showZ
 
   return (
     <>
-      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel} mark={page.textZone} markScale={page.markScale}>
+      <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel}>
         {page.disco && <DiscoLights motionLevel={motionLevel} />}
       </PatrikaArtwork>
       <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} className="gap-[calc(var(--pk-s)*2.2)]">

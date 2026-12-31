@@ -1123,19 +1123,6 @@
   .pk-chip--unmute { animation: none; }
 }
 
-/* The couple's monogram: a faint watermark between the painted page and its moving figures.
-   Sized to sit inside the copy's area (never larger), softly faded at the edges. */
-.pk-art__mark {
-  position: absolute;
-  z-index: 0;
-  pointer-events: none;
-  background: url('./assets/patrika/couple-logo-watermark.webp') center / contain no-repeat;
-  opacity: 0.11;
-  transform: scale(var(--pk-mark-scale, 1));
-  -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 78%);
-  mask-image: radial-gradient(circle, #000 55%, transparent 78%);
-}
-
 /* ── Curtain loader ── */
 .pk-curtain {
   position: absolute;

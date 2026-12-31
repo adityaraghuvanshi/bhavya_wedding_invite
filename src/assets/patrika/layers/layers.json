@@ -34,10 +34,10 @@
       {
         "kind": "couple",
         "src": "page-02-sangeet-couple.webp",
-        "left": 31.3858,
-        "top": 66.1573,
-        "width": 46.7407,
-        "height": 36.2083,
+        "left": 26.708,
+        "top": 58.9236,
+        "width": 56.0888,
+        "height": 43.45,
         "originX": 50.04,
         "originY": 99.89
       }
@@ -51,10 +51,10 @@
       {
         "kind": "couple",
         "src": "page-03-celebration-couple.webp",
-        "left": 47.3769,
-        "top": 55.4295,
-        "width": 52.7174,
-        "height": 46.5214,
+        "left": 42.1094,
+        "top": 46.1317,
+        "width": 63.2609,
+        "height": 55.8257,
         "originX": 49.96,
         "originY": 99.93
       }
@@ -68,10 +68,10 @@
       {
         "kind": "couple",
         "src": "page-04-engagement-couple.webp",
-        "left": 24.3439,
-        "top": 68.5457,
-        "width": 53.125,
-        "height": 20.2599,
+        "left": 19.0325,
+        "top": 64.4953,
+        "width": 63.75,
+        "height": 24.3119,
         "originX": 49.99,
         "originY": 99.96
       }
@@ -85,10 +85,10 @@
       {
         "kind": "couple",
         "src": "page-05-haldi-couple.webp",
-        "left": 24.0866,
-        "top": 60.7331,
-        "width": 52.3098,
-        "height": 42.9281,
+        "left": 18.8598,
+        "top": 52.1543,
+        "width": 62.7718,
+        "height": 51.5137,
         "originX": 49.96,
         "originY": 99.92
       },
@@ -162,10 +162,10 @@
       {
         "kind": "couple",
         "src": "page-06-haldi-lotus-couple.webp",
-        "left": 1.9421,
-        "top": 65.3076,
-        "width": 90.2174,
-        "height": 30.0076,
+        "left": -2.9482,
+        "top": 62.0551,
+        "width": 100.0,
+        "height": 33.2614,
         "originX": 49.99,
         "originY": 99.96
       },
@@ -199,10 +199,10 @@
       {
         "kind": "couple",
         "src": "page-07-om-temple-couple.webp",
-        "left": 30.8441,
-        "top": 62.2149,
-        "width": 69.2255,
-        "height": 48.318,
+        "left": 23.9285,
+        "top": 52.5552,
+        "width": 83.0706,
+        "height": 57.9816,
         "originX": 49.95,
         "originY": 99.96
       }
@@ -263,10 +263,10 @@
       {
         "kind": "couple",
         "src": "page-09-varmala-couple.webp",
-        "left": 20.3359,
-        "top": 64.3362,
-        "width": 50.7407,
-        "height": 39.5833,
+        "left": 15.2649,
+        "top": 56.4259,
+        "width": 60.8888,
+        "height": 47.5,
         "originX": 49.97,
         "originY": 99.92
       }
