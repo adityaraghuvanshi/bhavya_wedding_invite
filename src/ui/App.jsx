@@ -1,13 +1,13 @@
 import { AnimatePresence, LazyMotion, MotionConfig } from 'motion/react';
 import { usePatrika } from '../logic/usePatrika';
-import { getAmbient, lazyMotionProps, motionConfigProps } from '../animations/motionConfig';
+import { lazyMotionProps, motionConfigProps } from '../animations/motionConfig';
 import PatrikaDeck from './PatrikaDeck';
 import PatrikaLoader from './primitives/PatrikaLoader';
 
 /** Top-level composition: motion setup, landmarks, the patrika deck and the loader. */
 export default function App() {
   const patrika = usePatrika();
-  const { loader, invocation, perf } = patrika;
+  const { loader, invocation } = patrika;
 
   return (
     <LazyMotion {...lazyMotionProps}>
@@ -16,7 +16,7 @@ export default function App() {
           <PatrikaDeck patrika={patrika} />
         </main>
         <AnimatePresence>
-          {!loader.ready && <PatrikaLoader key="loader" invocation={invocation} flicker={getAmbient(perf.motionLevel).diyaFlicker} />}
+          {!loader.ready && <PatrikaLoader key="loader" invocation={invocation} />}
         </AnimatePresence>
       </MotionConfig>
     </LazyMotion>

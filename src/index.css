@@ -711,13 +711,10 @@
     position: fixed;
     inset: 0;
     z-index: 50;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    text-align: center;
-    background: var(--pk-color-loader-surface);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
   }
 }
 
@@ -1126,17 +1123,92 @@
   .pk-chip--unmute { animation: none; }
 }
 
-/* The couple's monogram, a faint gold watermark behind the copy. */
-.pk-text-zone--mark {
-  isolation: isolate;
+/* The couple's monogram: a faint watermark between the painted page and its moving figures.
+   Sized to sit inside the copy's area (never larger), softly faded at the edges. */
+.pk-art__mark {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: url('./assets/patrika/couple-logo-watermark.webp') center / contain no-repeat;
+  opacity: 0.11;
+  transform: scale(var(--pk-mark-scale, 1));
+  -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 78%);
+  mask-image: radial-gradient(circle, #000 55%, transparent 78%);
 }
 
-.pk-text-zone--mark::before {
-  content: '';
+/* ── Curtain loader ── */
+.pk-curtain {
   position: absolute;
-  inset: -14% -8%;
-  z-index: -1;
-  background: url('./assets/patrika/couple-logo-watermark.webp') center / contain no-repeat;
-  opacity: 0.17;
-  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    radial-gradient(ellipse at 50% 45%, #6b1a2e 0%, #4a0f1e 60%, #36091599 100%),
+    #4a0f1e;
+  will-change: transform;
+}
+
+.pk-curtain--left {
+  left: 0;
+  border-right: 1px solid rgb(222 176 72 / 0.55);
+}
+
+.pk-curtain--right {
+  right: 0;
+  border-left: 1px solid rgb(222 176 72 / 0.55);
+}
+
+.pk-loader__crest {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.pk-loader__logo {
+  position: relative;
+  width: min(62vw, 46vh, 340px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 14px rgb(238 190 92 / 0.35));
+  animation: pk-loader-in 1s ease-out both;
+}
+
+.pk-loader__ring-wrap,
+.pk-loader__monogram {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pk-loader__ring {
+  width: 100%;
+  height: 100%;
+  animation: pk-loader-spin 14s linear infinite;
+  will-change: transform;
+}
+
+.pk-loader__text {
+  color: #f1d38a !important;
+  margin: 0;
+  animation: pk-loader-in 1.2s 0.3s ease-out both;
+}
+
+.pk-loader__text--small {
+  opacity: 0.8;
+}
+
+@keyframes pk-loader-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pk-loader-in {
+  from { opacity: 0; transform: scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pk-loader__ring { animation: none; }
 }

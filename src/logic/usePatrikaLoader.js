@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { startImage } from './useImagesReady';
 
-const MIN_LOADER_MS = 450; // long enough to avoid a jarring flash, short enough to never feel slow
+const MIN_LOADER_MS = 2400; // long enough for the curtain loader's ring to be seen turning
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {

@@ -14,7 +14,7 @@ import { PageShownContext } from './pageContext';
 const GUTTER_LEFT = 'calc(var(--pk-safe-left, 0px) + var(--pk-hint-gutter, 0px))';
 const GUTTER_RIGHT = 'calc(var(--pk-safe-right, 0px) + var(--pk-hint-gutter, 0px))';
 
-export default function PatrikaTextZone({ zone, revealVariants, showOutline = false, fill = false, watermark = false, className = '', children }) {
+export default function PatrikaTextZone({ zone, revealVariants, showOutline = false, fill = false, className = '', children }) {
   const zoneRef = useRef(null);
   const contentRef = useRef(null);
   const shown = useContext(PageShownContext);
@@ -23,7 +23,7 @@ export default function PatrikaTextZone({ zone, revealVariants, showOutline = fa
   return (
     <m.div
       ref={zoneRef}
-      className={`pk-text-zone absolute flex flex-col items-center justify-center text-center ${showOutline ? 'pk-text-zone--debug' : ''} ${watermark ? 'pk-text-zone--mark' : ''}`}
+      className={`pk-text-zone absolute flex flex-col items-center justify-center text-center ${showOutline ? 'pk-text-zone--debug' : ''}`}
       // The page runs under notches on phones: the copy never starts above the safe area, and
       // keeps clear of the edge arrows (and any notch beside them) on narrow screens.
       style={{
