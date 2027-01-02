@@ -149,7 +149,7 @@ TAILS = {
 ADDED = {
     # Lord Ganesh for the Ganesh Sthapna, at the top of the arch under the hanging beads.
     'page-08-arch-peacocks': [
-        {'name': 'ganesh', 'file': f'{G}adaf3d6ef7f872f7.png', 'kind': 'prop', 'at': (337.5, 104, 150), 'erase': [(882, 876, 934, 934)]},
+        {'name': 'ganesh', 'file': f'{G}adaf3d6ef7f872f7.png', 'kind': 'prop', 'at': (337.5, 100, 175), 'erase': [(882, 876, 934, 934)]},
     ],
 }
 

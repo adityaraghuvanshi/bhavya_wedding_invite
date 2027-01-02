@@ -216,8 +216,8 @@ export const PATRIKA_PAGES = [
     ],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    // Below Lord Ganesh (artwork layer, 8.7–22.3% down) and above the couple.
-    textZone: { top: '24%', left: '12%', width: '70%', height: '44%' },
+    // Below Lord Ganesh (artwork layer, 8.3–24.2% down) and above the couple.
+    textZone: { top: '25.5%', left: '12%', width: '70%', height: '43%' },
   },
   {
     id: 'haldi',
