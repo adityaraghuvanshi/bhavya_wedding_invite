@@ -15,9 +15,11 @@ import { startTransition, useCallback, useEffect, useRef, useState } from 'react
  *
  * Smoothness: a listener registered with `listen` (the deck's page rail) hears of every turn
  * at once, inside the tap or key press, and starts moving the pages; the state update that
- * re-renders the deck follows as a low-priority (transition) render, so it never holds up
- * the start of the turn.
+ * re-renders the deck follows once the page has landed (TURN_COMMIT_DELAY_MS), so React
+ * never competes with a page in motion.
  */
+/** Just past the longest page turn (animations/motionConfig DURATION.pageTurn: 0.62 s). */
+const TURN_COMMIT_DELAY_MS = 640;
 const OLD_HASH_KEY = 'pk-own-hash'; // written by earlier versions; no longer used
 
 export const clampIndex = (value, pageCount) => Math.min(Math.max(value, 0), pageCount - 1);
@@ -48,14 +50,31 @@ export function usePatrikaNavigation({ pageCount, labels = [] }) {
     };
   }, []);
 
+  // The re-render that follows a turn (the arriving page's words, lights, focus, the
+  // announcement) waits until the page has landed: React never works while a page moves,
+  // so the slide itself stays perfectly smooth even on slow phones. Several quick turns
+  // commit once, for the page the guest ends on.
+  const commit = useRef(0);
+  const committed = useRef(state.index);
+  useEffect(() => {
+    committed.current = index;
+  }, [index]);
+  useEffect(() => () => clearTimeout(commit.current), []);
   const goTo = useCallback(
     (target) => {
       const next = clampIndex(target, pageCount);
-      const from = wanted.current;
-      if (next === from) return;
+      if (next === wanted.current) return;
       wanted.current = next;
       listener.current?.(next);
-      startTransition(() => setState({ index: next, direction: next > from ? 1 : -1 }));
+      clearTimeout(commit.current);
+      const land = () => {
+        const landed = wanted.current;
+        startTransition(() => setState((prev) => (prev.index === landed ? prev : { index: landed, direction: landed > prev.index ? 1 : -1 })));
+      };
+      // A jump of more than one page (quick taps, Home / End) may need pages that are not
+      // built yet: those render at once.
+      if (Math.abs(next - committed.current) > 1) land();
+      else commit.current = setTimeout(land, TURN_COMMIT_DELAY_MS);
     },
     [pageCount],
   );
@@ -102,6 +121,7 @@ export function usePatrikaNavigation({ pageCount, labels = [] }) {
   useEffect(() => {
     const onPageShow = (event) => {
       if (!event.persisted || wanted.current === 0) return;
+      clearTimeout(commit.current);
       wanted.current = 0;
       listener.current?.(0, { instant: true });
       setState({ index: 0, direction: 0 });

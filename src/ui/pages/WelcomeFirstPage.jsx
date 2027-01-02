@@ -25,15 +25,15 @@ const keepTogether = (text) =>
  * On a wedding day (IST) it also offers a button to that day's occasion: the one happening
  * now, else the next one today, else today's last (`live.focus`).
  */
-export default function WelcomeFirstPage({ page, invocation, couple, welcome, live, onGoTo, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel, focus }) {
+export default function WelcomeFirstPage({ page, invocation, couple, welcome, live, onGoTo, reveal, flicker, showZones, priority, layoutZone, artworkPct, motionLevel, focus, compact }) {
   const [first, second] = couple.order.map((who) => couple[who].name);
 
   return (
     <>
       <PatrikaArtwork src={page.image} alt={page.imageAlt} priority={priority} widthPct={artworkPct} preview={page.preview} focus={focus} layers={page.layers} motionLevel={motionLevel}>
-        <CoupleLogo />
+        <CoupleLogo className={compact ? 'pk-welcome-logo--compact' : ''} />
       </PatrikaArtwork>
-      <PatrikaTextZone zone={layoutZone ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} fill>
+      <PatrikaTextZone zone={layoutZone ?? (compact ? page.compactZone : null) ?? page.textZone} revealVariants={reveal.container} showOutline={showZones} fill>
         <m.div variants={reveal.item} className="flex items-center justify-center gap-[calc(var(--pk-s)*1.2)]">
           <DiyaMotif size={motifSizes.diyaSmall} flicker={flicker} />
           <PatrikaText as="p" variant="invocationDevanagari" lang={invocation.lang} className="whitespace-nowrap">

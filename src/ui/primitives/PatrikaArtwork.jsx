@@ -18,14 +18,35 @@ function ArtworkLayer({ item }) {
           '--pk-pop-oy': `${item.originY ?? 100}%`,
           '--pk-pop-dur': `${item.duration}s`,
           '--pk-pop-delay': `${item.delay}s`,
-          '--pk-pop-src': `url("${item.src}")`,
+          '--pk-pop-src': `url("${item.mask ?? item.src}")`,
         }}
       >
         <div className="pk-pop__lift">
-          <img src={item.src} alt="" draggable={false} decoding="async" className="pk-pop__shadow" />
+          <img
+            src={item.shadow ?? item.src}
+            alt=""
+            draggable={false}
+            decoding="async"
+            className={`pk-pop__shadow ${item.shadow ? 'pk-pop__shadow--baked' : ''}`}
+            // A baked shadow is larger than its figure by the blur's margin.
+            style={
+              item.shadowMargin
+                ? {
+                    top: `-${item.shadowMargin.y}%`,
+                    left: `-${item.shadowMargin.x}%`,
+                    width: `${100 + 2 * item.shadowMargin.x}%`,
+                    height: `${100 + 2 * item.shadowMargin.y}%`,
+                  }
+                : undefined
+            }
+          />
           <div className="pk-pop__body">
             <img src={item.src} alt="" draggable={false} decoding="async" className="pk-pop__figure" />
             <div className="pk-pop__sheen" />
+            {/* A lamp's flames: a warm glow each, flickering out of step. */}
+            {item.glows?.map(([x, y], i) => (
+              <span key={i} className="pk-pop__glow" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${-((i * 0.83) % 2.7).toFixed(2)}s` }} />
+            ))}
           </div>
         </div>
       </div>
@@ -68,8 +89,11 @@ function ArtworkLayer({ item }) {
  * from logic/coverFocus) slides the crop so the couple is never cut off.
  *
  * `children` are drawn over the artwork, in the same box (e.g. the Sangeet disco lights).
+ *
+ * With `paper` (a colour), the artwork is never cropped: it is shown whole on every screen,
+ * on that colour, and its edges fade softly into it (for a design that reaches its edges).
  */
-export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, preview = null, layers = null, motionLevel = 'full', children = null }) {
+export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, preview = null, layers = null, motionLevel = 'full', paper = null, children = null }) {
   const ready = useImagesReady(layers ? layerImages(layers) : null);
   // Decoded ahead of time: the layers show at once, without fading in over the blurred preview.
   const [instant] = useState(ready);
@@ -94,7 +118,13 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
   }, []);
 
   return (
-    <div className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none" style={{ width: `${widthPct}%`, '--pk-focus': focus }} data-loaded={(loaded && showFlat) || undefined} data-layered={ready || undefined}>
+    <div
+      className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none"
+      style={{ width: `${widthPct}%`, '--pk-focus': focus, ...(paper && { '--pk-art-paper': paper }) }}
+      data-loaded={(loaded && showFlat) || undefined}
+      data-layered={ready || undefined}
+      data-whole={paper ? true : undefined}
+    >
       {preview && <div aria-hidden="true" className="pk-art__preview" style={{ backgroundImage: `url("${preview}")` }} />}
       {/* Pages with moving parts describe their picture to screen readers from here. */}
       {!showFlat && <span role="img" aria-label={alt} className="sr-only" />}
@@ -121,6 +151,7 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
           {layers.items.map((item) => (
             <ArtworkLayer key={item.src} item={item} />
           ))}
+          {paper && <div className="pk-art__fade" />}
         </div>
       )}
       {children}

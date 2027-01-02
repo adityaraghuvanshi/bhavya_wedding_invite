@@ -43,6 +43,7 @@ const DeckPage = memo(function DeckPage({ i, total, page, active, shown, pageRef
       aria-hidden={!active || undefined}
       inert={!active}
       data-page-active={active}
+      style={page.paper ? { background: page.paper } : undefined}
     >
       <PageShownContext.Provider value={shown}>
         <PageContent page={page} priority={i === 0} {...content} />
@@ -74,11 +75,11 @@ function whenIdle(fn) {
  * once a turn has finished and the phone is idle, never while a page is moving.
  */
 const AUTOPLAY_MS = 3500;
-const NEIGHBOUR_BUILD_DELAY_MS = 700; // after the page's entrance (disco lights fade in by ~1.25 s)
+const NEIGHBOUR_BUILD_DELAY_MS = 0; // straight after landing, while nothing moves (the deck re-renders then too)
 const WELCOME_DWELL_MS = 5500; // the welcome page, once the curtain and petals are gone
 
 export default function PatrikaDeck({ patrika }) {
-  const { introDone, pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
+  const { introDone, curtainOpen, pages, nav, perf, audio, layout, showZones, next, invocation, couple, welcome, live, audioTitle } = patrika;
   const ambient = getAmbient(perf.motionLevel);
   const reveal = useMemo(() => ({ container: getTextRevealContainer(ambient), item: getTextRevealItem(ambient) }), [ambient]);
 
@@ -156,10 +157,13 @@ export default function PatrikaDeck({ patrika }) {
   // The 3D cut-outs follow the mouse / the phone's motion: on capable devices only.
   useArtworkTilt(frameRef, perf.motionLevel === 'full' && !perf.flat);
 
+  // While the curtain loads, only the first page is built (its neighbours would take the
+  // connection from it); they are built as soon as it is ready.
+  const firstReady = patrika.loader.ready;
   const built = useMemo(() => {
-    const set = new Set([settled - 1, settled, settled + 1, nav.index]);
+    const set = new Set(firstReady ? [settled - 1, settled, settled + 1, nav.index] : [nav.index]);
     return [...set].filter((i) => i >= 0 && i < pages.length).sort((a, b) => a - b);
-  }, [settled, nav.index, pages.length]);
+  }, [firstReady, settled, nav.index, pages.length]);
 
   const page = pages[nav.index];
   const fit = layout.fit;
@@ -169,6 +173,8 @@ export default function PatrikaDeck({ patrika }) {
     flicker: ambient.diyaFlicker,
     showZones,
     layoutZone: layout.spreadZone,
+    // Short screens (small phones): pages may use a roomier layout (see compactZone).
+    compact: layout.boxH < 640,
     artworkPct: layout.artworkPct,
     motionLevel: perf.motionLevel,
     live,
@@ -217,7 +223,7 @@ export default function PatrikaDeck({ patrika }) {
                 active={i === nav.index}
                 // Pages in motion keep their words; the others are reset, so their words rise
                 // in again each time they are turned to.
-                shown={patrika.loader.ready && (!revealOnTurn || (i >= Math.min(settled, nav.index) && i <= Math.max(settled, nav.index)))}
+                shown={curtainOpen && (!revealOnTurn || (i >= Math.min(settled, nav.index) && i <= Math.max(settled, nav.index)))}
                 pageRef={rail.pageRef}
                 focus={focusOf(pages[i])}
                 {...content}

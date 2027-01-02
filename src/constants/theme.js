@@ -17,6 +17,7 @@ export const colors = {
 
   // Surfaces
   parchment: '#FFF8EC',
+  poojaPaper: '#F3E5CD', //  the Pooja page artwork's own paper, around it where it is shown whole
   parchmentScrim: 'rgba(255, 248, 236, 0.80)', // soft halo behind overlaid text
   parchmentScrimEdge: 'rgba(255, 248, 236, 0)',
   controlSurface: 'rgba(255, 248, 236, 0.92)',
@@ -39,7 +40,7 @@ export const colors = {
   // Shadows
   frameShadow: 'rgba(0, 0, 0, 0.45)',
   popEdge: 'rgba(59, 30, 20, 0.38)', // thin dark rim that lifts the 3D couple cut-outs off the page
-  popSheen: 'rgba(255, 250, 238, 0.55)', // light gliding across a 3D cut-out as it turns
+  popSheen: 'rgba(255, 250, 238, 0.26)', // light gliding across a 3D cut-out as it turns
   textGlow: 'rgba(255, 248, 236, 0.9)',
 
   // Diya
@@ -51,6 +52,8 @@ export const colors = {
   flameCore: '#FFFBEB',
   diyaGlow: 'rgba(253, 186, 72, 0.55)',
   diyaGlowEdge: 'rgba(253, 186, 72, 0)',
+  lampGlowCore: 'rgba(255, 228, 150, 0.8)', // the Pooja page's brass lamp flames
+  lampGlowEdge: 'rgba(255, 176, 72, 0.3)',
 
   // Drifting petals (marigold, rose, blush, saffron)
   petals: ['#F59E0B', '#E85D75', '#F6A5B8', '#F97316', '#FBBF24'],

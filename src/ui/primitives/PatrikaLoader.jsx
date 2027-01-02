@@ -89,7 +89,10 @@ function timelineAnimation(el, property, stops) {
   return el.animate(frames, { duration: TIMELINE.total * 1000, fill: 'forwards', easing: 'linear' });
 }
 
-export default function PatrikaLoader({ level = 'full' }) {
+/** How long the closed curtain is seen, at least, once it has appeared. */
+const CLOSED_HOLD_MS = 1600;
+
+export default function PatrikaLoader({ level = 'full', onOpen }) {
   const curtainReady = useCurtainReady();
   const { swags, h } = useCurtainSize();
   const lap = (V.overlap * h) / V.h;
@@ -103,10 +106,21 @@ export default function PatrikaLoader({ level = 'full' }) {
   const crest = useRef(null);
   const back = useRef(null);
   const running = useRef([]);
-  const latest = useRef({ safeToRemove });
+  const latest = useRef({ safeToRemove, onOpen });
   useLayoutEffect(() => {
-    latest.current = { safeToRemove };
+    latest.current = { safeToRemove, onOpen };
   });
+  // Take over from the curtain index.html drew before any code had loaded (same look).
+  useLayoutEffect(() => {
+    document.getElementById('pk-boot')?.remove();
+  }, []);
+  // When the curtain became visible: it stays closed long enough to be seen.
+  const shownAt = useRef(null);
+  const [opening, setOpening] = useState(false);
+  useEffect(() => {
+    if (curtainReady && shownAt.current === null) shownAt.current = performance.now();
+    // (the velvet itself is drawn at once; its texture, valance and monogram fade in when ready)
+  }, [curtainReady]);
 
   /** The leaving sequence: starts the moment the page is ready. */
   const leave = useCallback(() => {
@@ -160,8 +174,18 @@ export default function PatrikaLoader({ level = 'full' }) {
   }, [level]);
 
   useEffect(() => {
-    if (!isPresent) leave();
-  }, [isPresent, leave]);
+    if (isPresent || opening) return undefined;
+    // The finished curtain (velvet, valance, monogram) is always seen closed for a moment
+    // before it opens; if its pictures are slow, wait for them, but never more than 3 s.
+    const wait = curtainReady ? Math.max(0, shownAt.current + CLOSED_HOLD_MS - performance.now()) : 3000;
+    const timer = setTimeout(() => {
+      latest.current.onOpen?.();
+      setOpening(true);
+      leave();
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [isPresent, curtainReady, opening, leave]);
+
   useEffect(() => () => running.current.forEach((a) => a.cancel()), []);
 
   if (level === 'none') {
@@ -175,10 +199,12 @@ export default function PatrikaLoader({ level = 'full' }) {
     <div ref={root} className="pk-loader" role="status" aria-label="Opening the patrika" data-ready={curtainReady || undefined}>
       <div ref={back} className="pk-cur-back" aria-hidden="true" />
       <div className="pk-cur-stage" aria-hidden="true">
-        <div ref={panelL} className="pk-cur-panel pk-cur-panel--left" style={{ backgroundImage: `url(${panelArt})` }}>
+        <div ref={panelL} className="pk-cur-panel pk-cur-panel--left">
+          <span className="pk-cur-tex" style={{ backgroundImage: `url(${panelArt})` }} />
           <span className="pk-cur-trim" />
         </div>
-        <div ref={panelR} className="pk-cur-panel pk-cur-panel--right" style={{ backgroundImage: `url(${panelArt})` }}>
+        <div ref={panelR} className="pk-cur-panel pk-cur-panel--right">
+          <span className="pk-cur-tex" style={{ backgroundImage: `url(${panelArt})` }} />
           <span className="pk-cur-trim" />
         </div>
 
@@ -207,7 +233,7 @@ export default function PatrikaLoader({ level = 'full' }) {
         </div>
       </div>
 
-      <PetalFall level={level} startDelay={TIMELINE.petalsAt} />
+      <PetalFall level={level} startDelay={TIMELINE.petalsAt} go={opening} />
     </div>
   );
 }

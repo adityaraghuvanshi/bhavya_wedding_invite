@@ -13,7 +13,10 @@ const FIRST_PAGE_FONTS = [
   /^cormorant-garamond-latin-600-italic-.*\.woff2$/,
   /^cinzel-latin-600-normal-.*\.woff2$/,
 ];
-const FIRST_PAGE_ART = 'page-01-welcome.jpg';
+/** Seen first: the curtain loader (fetched at top priority), then the welcome page's layers. */
+const CURTAIN_ART = [/\/curtain\/panel\.webp$/, /\/curtain\/valance-(left|mid|right)\.webp$/, /\/loader-(ring|monogram)\.webp$/];
+const FIRST_PAGE = 'page-01-welcome';
+const LAYERS = JSON.parse(readFileSync('src/assets/patrika/layers/layers.json', 'utf8'));
 const MOTION_LIB = /node_modules[\\/](motion|motion-dom|motion-utils|framer-motion)[\\/]/;
 const MOTION_FEATURES = /[\\/](features|gestures)[\\/]|features-animation/;
 
@@ -30,7 +33,7 @@ function listPublicFiles(dir = PUBLIC_DIR) {
 
 /**
  * Smooth first load and offline use (build only):
- *  - preloads the welcome artwork and its fonts from index.html, so the browser fetches
+ *  - preloads the curtain loader, the welcome page's layers and its fonts from index.html, so the browser fetches
  *    them before the app's code has even run;
  *  - writes dist/sw.js (from scripts/sw.template.js) with the list of every built file.
  */
@@ -47,13 +50,25 @@ function patrikaOffline() {
       handler(html, ctx) {
         if (!ctx.bundle) return html;
         const assets = Object.values(ctx.bundle).filter((item) => item.type === 'asset');
-        const art = assets.find((item) => (item.originalFileNames ?? []).some((name) => name.endsWith(`/${FIRST_PAGE_ART}`)));
+        const find = (test) => assets.find((item) => (item.originalFileNames ?? []).some(test));
+        const curtain = CURTAIN_ART.flatMap((re) => assets.filter((item) => (item.originalFileNames ?? []).some((n) => re.test(n))));
+        const entry = LAYERS[FIRST_PAGE];
+        const baseArt = find((n) => n.endsWith(`/layers/${entry.base}`));
+        const hiresArt = find((n) => n.endsWith(`/layers/${entry.base.replace(/\.jpg$/, '@2x.webp')}`));
+        const layerArt = entry.layers.map((layer) => find((n) => n.endsWith(`/layers/${layer.src}`))).filter(Boolean);
         const fonts = assets.filter((item) => FIRST_PAGE_FONTS.some((re) => re.test(baseName(item.fileName))));
+        const image = (item, extra = {}) => ({ tag: 'link', attrs: { rel: 'preload', as: 'image', href: base + item.fileName, ...extra }, injectTo: 'head' });
         return [
-          ...(art ? [{ tag: 'link', attrs: { rel: 'preload', as: 'image', href: base + art.fileName, fetchpriority: 'high' }, injectTo: 'head' }] : []),
+          ...curtain.map((item) => image(item, { fetchpriority: 'high' })),
+          // The welcome page's background: the browser picks the 1x or 2x copy, as the page will.
+          ...(baseArt
+            ? [image(baseArt, { fetchpriority: 'low', ...(hiresArt ? { imagesrcset: `${base + baseArt.fileName} ${entry.width}w, ${base + hiresArt.fileName} ${entry.width * 2}w`, imagesizes: 'min(100vw, 64vh)' } : {}) })]
+            : []),
+          // Needed only once the curtain opens: fetched right away, but after the curtain.
+          ...layerArt.map((item) => image(item, { fetchpriority: 'low' })),
           ...fonts.map((font) => ({
             tag: 'link',
-            attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: base + font.fileName, crossorigin: '' },
+            attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: base + font.fileName, crossorigin: '', fetchpriority: 'low' },
             injectTo: 'head',
           })),
         ];

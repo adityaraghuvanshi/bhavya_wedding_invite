@@ -7,7 +7,7 @@ import PatrikaLoader from './primitives/PatrikaLoader';
 /** Top-level composition: motion setup, landmarks, the patrika deck and the loader. */
 export default function App() {
   const patrika = usePatrika();
-  const { loader, perf, setIntroDone } = patrika;
+  const { loader, perf, setIntroDone, setCurtainOpen } = patrika;
 
   return (
     <LazyMotion {...lazyMotionProps}>
@@ -16,7 +16,7 @@ export default function App() {
           <PatrikaDeck patrika={patrika} />
         </main>
         <AnimatePresence onExitComplete={() => setIntroDone(true)}>
-          {!loader.ready && <PatrikaLoader key="loader" level={perf.motionLevel} />}
+          {!loader.ready && <PatrikaLoader key="loader" level={perf.motionLevel} onOpen={() => setCurtainOpen(true)} />}
         </AnimatePresence>
       </MotionConfig>
     </LazyMotion>

@@ -14,6 +14,8 @@ import { useStageLayout } from './useStageLayout';
 
 const PAGES = PATRIKA_PAGES.map(withScheduleLabels).map((page) => ({
   ...page,
+  // Figures added over the painting (artworkLayers) show on the flat picture too.
+  image: page.layers?.flat ?? page.image,
   preview: previewFor(page.image),
   // The couple's place in the artwork, so phones crop around them (see coverFocus.js).
   subject: subjectOf(page.layers),
@@ -45,6 +47,8 @@ export function usePatrika() {
   // True once the curtain loader has fully left. The frame-rate probe waits for it, so the
   // loader's own work is never mistaken for a slow phone.
   const [introDone, setIntroDone] = useState(false);
+  // True from the moment the curtain starts to open (the first page's words rise in then).
+  const [curtainOpen, setCurtainOpen] = useState(false);
   const perf = useDevicePerf(introDone);
   const clock = useIstClock();
   // Always opens on the welcome page (on wedding days it offers a button to that day's occasion).
@@ -52,11 +56,13 @@ export function usePatrika() {
   const live = useMemo(() => liveSchedule(TIMELINE, clock), [clock]);
   const audio = useAudioPlayer(AUDIO_CONFIG);
   const loader = usePatrikaLoader({
-    firstImage: PAGE_IMAGES[0],
+    firstImages: perf.flat ? [PAGE_IMAGES[0]] : PAGE_ASSETS[0],
+    knownAspect: perf.flat ? null : PAGES[0].aspect,
     fallbackAspectRatio: ARTWORK.fallbackAspectRatio,
     timeoutMs: ARTWORK.loaderTimeoutMs,
   });
-  usePreloadNeighbours(perf.flat ? PAGE_IMAGES : PAGE_ASSETS, nav.index);
+  // Pages ahead are fetched only once the first page is ready, never competing with it.
+  usePreloadNeighbours(perf.flat ? PAGE_IMAGES : PAGE_ASSETS, nav.index, loader.ready);
   const layout = useStageLayout(loader.aspectRatio);
   const [showZones] = useState(readShowZones);
 
@@ -66,11 +72,10 @@ export function usePatrika() {
   // Music starts as soon as the patrika has loaded (after the first artwork, so it never
   // slows the first page). Most phone browsers refuse sound before the guest has touched
   // the page: then it starts on their first tap, click or key press anywhere instead.
+  // The first attempt waits for the curtain and the first page (on a slow connection the
+  // music must not take their bandwidth); a guest's tap starts it at once, whenever it comes.
   useEffect(() => {
-    startIfWelcome(); // straight away on load (allowed where the browser permits sound)
-  }, [startIfWelcome]);
-  useEffect(() => {
-    if (loader.ready) startIfWelcome(); // and again once the first page is drawn
+    if (loader.ready) startIfWelcome();
   }, [loader.ready, startIfWelcome]);
 
   // Every touch, click or key press tries again until the music is actually playing (or the
@@ -103,6 +108,8 @@ export function usePatrika() {
   return {
     introDone,
     setIntroDone,
+    curtainOpen,
+    setCurtainOpen,
     pages: perf.flat ? FLAT_PAGES : PAGES,
     invocation: INVOCATION,
     couple: COUPLE,

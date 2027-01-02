@@ -57,7 +57,7 @@
     transform: scale(1.15);
     /* Drawn from the page's tiny preview (already soft), so a light blur is enough: a large
        blur over a full-size picture is costly to redraw as pages change. */
-    filter: blur(12px) saturate(1.1) brightness(0.55);
+    filter: blur(12px) saturate(1.12) brightness(0.8);
   }
 
   /* First page: its own paper, stretched and softened, fills the screen around it. */
@@ -125,7 +125,7 @@
   /* Pages built ahead (either side of the current one) hold still: nothing on them animates
      until they are turned to. (The disco lights run their own switch-off.) */
   .pk-page[data-page-active='false']
-    :is(.pk-pop__shadow, .pk-pop__body, .pk-pop__sheen, .pk-sway, .pk-diya__glow, .pk-diya__flame, .pk-live-tag__dot),
+    :is(.pk-pop__shadow, .pk-pop__body, .pk-pop__sheen, .pk-pop__glow, .pk-sway, .pk-diya__glow, .pk-diya__flame, .pk-live-tag__dot),
   .pk-page[data-page-active='false'] .pk-pop__sheen::before {
     animation-play-state: paused;
   }
@@ -133,16 +133,6 @@
   /* While a finger drags or a page turns, the ornaments on the pages hold still and the
      cut-outs' glint (a blended, masked layer: costly to redraw) is set aside, so moving the
      pages is all the graphics chip has to do. Too brief to notice. */
-  .pk-frame[data-turning] .pk-page
-    :is(.pk-pop__shadow, .pk-pop__body, .pk-sway, .pk-diya__glow, .pk-diya__flame, .pk-live-tag__dot),
-  .pk-frame[data-turning] .pk-page .pk-pop__sheen::before {
-    animation-play-state: paused;
-  }
-
-  .pk-frame[data-turning] .pk-page .pk-pop__sheen {
-    visibility: hidden;
-  }
-
   .pk-page__scrim {
     position: absolute;
     inset: 0;
@@ -222,6 +212,33 @@
     --pk-fit-h: max(100cqh, 100cqw / var(--pk-art-ar));
   }
 
+  /* A page shown whole (weddingData `paper`): never cropped, on its own paper colour. */
+  .pk-art[data-whole] .pk-art__box {
+    --pk-fit-w: min(100cqw, 100cqh * var(--pk-art-ar));
+    --pk-fit-h: min(100cqh, 100cqw / var(--pk-art-ar));
+  }
+
+  .pk-art[data-whole] .pk-art__flat {
+    object-fit: contain;
+  }
+
+  .pk-art[data-whole] .pk-art__preview {
+    background-size: contain;
+    background-position: center;
+  }
+
+  /* Its edges fade into the paper around it, so leaves and cloth that run off the design
+     end softly instead of at a hard line. Above the cut-outs; never moves. */
+  .pk-art__fade {
+    position: absolute;
+    inset: -1px;
+    z-index: 6;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, var(--pk-art-paper), transparent 1.6%, transparent 98.4%, var(--pk-art-paper)),
+      linear-gradient(to bottom, var(--pk-art-paper), transparent 1.2%, transparent 98.8%, var(--pk-art-paper));
+  }
+
   .pk-art__box[data-ready] {
     opacity: 1;
   }
@@ -292,6 +309,11 @@
     transform: translate(2.4%, 1.5%);
   }
 
+  /* Already a soft black silhouette (scripts/build-pop-derivatives.py): no live filter. */
+  .pk-pop__shadow--baked {
+    filter: none;
+  }
+
   .pk-pop__body {
     will-change: transform;
   }
@@ -306,7 +328,7 @@
     overflow: hidden;
     -webkit-mask: var(--pk-pop-src) center / 100% 100% no-repeat;
     mask: var(--pk-pop-src) center / 100% 100% no-repeat;
-    mix-blend-mode: soft-light;
+    /* Plain blending (soft-light cost a costly extra pass on every frame). */
     opacity: 0;
   }
 
@@ -339,6 +361,31 @@
 
   [data-ready][data-motion='full'] .pk-pop--lotus .pk-pop__body {
     animation-name: pk-pop-bob;
+  }
+
+  /* Brass lamps, kalash and flowers turn slowly where they stand. */
+  [data-ready][data-motion='full'] .pk-pop--prop .pk-pop__body {
+    animation-name: pk-pop-turn;
+  }
+
+  .pk-pop--prop .pk-pop__shadow {
+    opacity: 0.3;
+  }
+
+  /* A lamp flame's warm glow (opacity + scale only: the compositor plays it). */
+  .pk-pop__glow {
+    position: absolute;
+    width: 17%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--pk-color-lamp-glow-core), var(--pk-color-lamp-glow-edge) 48%, transparent);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  [data-ready]:is([data-motion='full'], [data-motion='lite']) .pk-pop__glow {
+    animation: pk-diya-glow 2.7s ease-in-out infinite;
   }
 
   [data-ready][data-motion='full'] .pk-pop__sheen {
@@ -387,7 +434,7 @@
     pointer-events: none;
     /* The lights come on once the page has turned in, and go off as it turns away: never
        carried along during a page turn (the most expensive thing on the page to move). */
-    animation: pk-disco-on 0.7s ease-out 0.55s both;
+    animation: pk-disco-on 0.7s ease-out 0.15s both;
     contain: strict;
   }
 
@@ -452,9 +499,8 @@
     height: 115cqh;
     transform-origin: 50% 0;
     transform: rotate(var(--mid));
-    background: conic-gradient(from 173deg at 50% 0, transparent 0deg, var(--c) 4.5deg, var(--c) 9.5deg, transparent 14deg);
-    -webkit-mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
-    mask-image: linear-gradient(to bottom, var(--pk-color-ink) 8%, transparent 80%);
+    /* A pre-rendered cone of light (its picture is set per colour by DiscoLights). */
+    background: center / 100% 100% no-repeat;
     will-change: transform, opacity;
   }
 
@@ -589,19 +635,7 @@
     animation: pk-diya-flame 1.9s ease-in-out infinite;
   }
 
-  /* Petals: each falls the full height of the page (its wrapper is page-tall), swaying and
-     spinning on the way down. */
-  .pk-petal {
-    animation: pk-petal-fall var(--dur) linear var(--delay) infinite;
-  }
-
-  .pk-petal__leaf {
-    animation:
-      pk-petal-sway calc(var(--dur) / 3) ease-in-out var(--delay) infinite,
-      pk-petal-spin var(--dur) linear var(--delay) infinite;
-  }
-
-  /* Live schedule (wedding days, IST): tags and today's rows. */
+    /* Live schedule (wedding days, IST): tags and today's rows. */
   .pk-live-tag {
     display: inline-flex;
     align-items: center;
@@ -762,6 +796,20 @@
   }
 }
 
+/* Still-life pieces: a turn about their own upright, no tip. */
+@keyframes pk-pop-turn {
+  0%,
+  100% {
+    transform: rotateY(0deg);
+  }
+  30% {
+    transform: rotateY(6deg);
+  }
+  70% {
+    transform: rotateY(-6deg);
+  }
+}
+
 /* Peacocks: the same turn, gentler. */
 @keyframes pk-pop-sway-soft {
   0%,
@@ -854,37 +902,6 @@
   75% {
     opacity: 0.93;
     transform: scale(0.97, 1.07);
-  }
-}
-
-@keyframes pk-petal-fall {
-  from {
-    transform: translateY(0%);
-  }
-  to {
-    transform: translateY(112%);
-  }
-}
-
-@keyframes pk-petal-sway {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  33% {
-    translate: var(--sway) 0;
-  }
-  66% {
-    translate: calc(var(--sway) * -0.6) 0;
-  }
-}
-
-@keyframes pk-petal-spin {
-  from {
-    rotate: 0deg;
-  }
-  to {
-    rotate: var(--spin);
   }
 }
 
@@ -989,6 +1006,7 @@
   .pk-live-tag__dot,
   .pk-diya__glow,
   .pk-diya__flame,
+  .pk-pop__glow,
   .pk-disco {
     animation: none !important;
   }
@@ -1106,16 +1124,10 @@
   background: #2a0610;
 }
 
-/* Everything on the curtain appears together, only once its pictures are ready. */
+/* The curtain layers: velvet at once; texture, valance and monogram fade in together when ready. */
 .pk-cur-stage {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 0.5s ease-out;
-}
-
-.pk-loader[data-ready] .pk-cur-stage {
-  opacity: 1;
 }
 
 /* The curtain: two velvet halves meeting in the middle, each with a gold braid at the seam. */
@@ -1124,9 +1136,9 @@
   top: 0;
   bottom: 0;
   width: 50.6%;
-  background-color: #5a0a14;
-  background-size: auto 100%;
-  background-repeat: repeat-x;
+  /* Velvet drawn in CSS (the same as index.html's first curtain); the photographic texture
+     fades in over it once it has arrived. */
+  background: repeating-linear-gradient(90deg, #430711 0, #5c0b19 14px, #74121f 24px, #5a0a17 34px, #430711 46px);
   overflow: hidden;
   will-change: transform;
 }
@@ -1134,13 +1146,38 @@
 .pk-cur-panel--left {
   left: 0;
   transform-origin: 0 50%;
-  background-position: 30% 0;
 }
 
 .pk-cur-panel--right {
   right: 0;
   transform-origin: 100% 50%;
+}
+
+.pk-cur-tex {
+  position: absolute;
+  inset: 0;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+.pk-cur-panel--left .pk-cur-tex {
+  background-position: 30% 0;
+}
+
+.pk-cur-panel--right .pk-cur-tex {
   background-position: 80% 0;
+}
+
+.pk-loader[data-ready] :is(.pk-cur-tex, .pk-cur-valance-wrap, .pk-cur-crest) {
+  opacity: 1;
+}
+
+.pk-cur-valance-wrap,
+.pk-cur-crest {
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
 }
 
 /* Light and shade over the velvet: dark under the valance, soft pool of light mid-height,
@@ -1148,6 +1185,7 @@
 .pk-cur-panel::before {
   content: '';
   position: absolute;
+  z-index: 1;
   inset: 0;
   background:
     linear-gradient(to bottom, rgb(20 0 4 / 0.7), transparent 24%),
@@ -1164,6 +1202,7 @@
 
 .pk-cur-trim {
   position: absolute;
+  z-index: 2;
   top: 0;
   bottom: 0;
   width: 8px;
@@ -1328,14 +1367,19 @@
   animation: pk-loader-spin 30s linear infinite;
 }
 
+/* Welcome page on short screens: smaller, so the words below get more room. */
+.pk-welcome-logo--compact {
+  top: 3%;
+  height: 12%;
+}
+
 /* Closing page: lower, clear of the hanging flowers above. */
 .pk-welcome-logo--low {
   top: 13%;
   height: 12.5%;
 }
 
-.pk-page[data-page-active='false'] .pk-welcome-logo__ring,
-.pk-frame[data-turning] .pk-welcome-logo__ring {
+.pk-page[data-page-active='false'] .pk-welcome-logo__ring {
   animation-play-state: paused;
 }
 

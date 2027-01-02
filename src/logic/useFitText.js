@@ -9,7 +9,7 @@ import { useLayoutEffect } from 'react';
  * (data-fit="scroll") instead of spilling over the artwork or the controls.
  * Re-runs when the zone resizes (rotation, toolbars) and when web fonts finish loading.
  */
-export const FIT = { min: 0.86, passes: 3, tolerance: 0.995 };
+export const FIT = { min: 0.78, passes: 3, tolerance: 0.995 };
 
 /**
  * Remembered fits: the same page on the same screen fits the same way, so turning back to a

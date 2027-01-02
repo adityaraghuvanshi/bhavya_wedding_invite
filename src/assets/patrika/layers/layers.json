@@ -191,23 +191,6 @@
       }
     ]
   },
-  "page-07-om-temple": {
-    "base": "page-07-om-temple-base.jpg",
-    "width": 736,
-    "height": 1308,
-    "layers": [
-      {
-        "kind": "couple",
-        "src": "page-07-om-temple-couple.webp",
-        "left": 23.9285,
-        "top": 52.5552,
-        "width": 83.0706,
-        "height": 57.9816,
-        "originX": 49.95,
-        "originY": 99.96
-      }
-    ]
-  },
   "page-08-arch-peacocks": {
     "base": "page-08-arch-peacocks-base.jpg",
     "width": 675,
@@ -232,6 +215,16 @@
         "height": 29.2083,
         "originX": 54.88,
         "originY": 30.11
+      },
+      {
+        "kind": "prop",
+        "src": "page-08-arch-peacocks-ganesh.webp",
+        "left": 38.8889,
+        "top": 8.6667,
+        "width": 22.2222,
+        "height": 13.5982,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -296,6 +289,127 @@
         "height": 30.9167,
         "originX": 50.04,
         "originY": 99.95
+      }
+    ]
+  },
+  "page-07-pooja": {
+    "base": "page-07-pooja-base.jpg",
+    "width": 736,
+    "height": 1308,
+    "layers": [
+      {
+        "kind": "lantern",
+        "src": "page-07-pooja-bell-1.webp",
+        "left": 11.7527,
+        "top": 3.2875,
+        "width": 5.2989,
+        "height": 14.3731,
+        "originX": 50.0,
+        "originY": 1.06
+      },
+      {
+        "kind": "lantern",
+        "src": "page-07-pooja-bell-2.webp",
+        "left": 82.269,
+        "top": 5.2752,
+        "width": 5.163,
+        "height": 12.1942,
+        "originX": 48.68,
+        "originY": 1.88
+      },
+      {
+        "kind": "prop",
+        "src": "page-07-pooja-lamp-2.webp",
+        "left": 84.9185,
+        "top": 76.7202,
+        "width": 12.7717,
+        "height": 18.5398,
+        "originX": 49.73,
+        "originY": 99.38,
+        "glows": [
+          [
+            7.45,
+            22.06
+          ],
+          [
+            25.53,
+            24.12
+          ],
+          [
+            48.94,
+            25.36
+          ],
+          [
+            71.28,
+            23.71
+          ],
+          [
+            91.49,
+            22.47
+          ]
+        ]
+      },
+      {
+        "kind": "prop",
+        "src": "page-07-pooja-offering.webp",
+        "left": 61.3451,
+        "top": 88.6468,
+        "width": 39.606,
+        "height": 11.2385,
+        "originX": 48.89,
+        "originY": 98.98
+      },
+      {
+        "kind": "prop",
+        "src": "page-07-pooja-lamp-1.webp",
+        "left": 2.038,
+        "top": 76.7202,
+        "width": 12.5679,
+        "height": 18.2339,
+        "originX": 49.73,
+        "originY": 99.37,
+        "glows": [
+          [
+            7.57,
+            24.11
+          ],
+          [
+            25.95,
+            25.37
+          ],
+          [
+            50.81,
+            25.79
+          ],
+          [
+            72.43,
+            24.53
+          ],
+          [
+            92.97,
+            22.01
+          ]
+        ]
+      },
+      {
+        "kind": "prop",
+        "src": "page-07-pooja-kalash.webp",
+        "left": 12.0245,
+        "top": 80.3899,
+        "width": 20.0408,
+        "height": 18.5398,
+        "originX": 49.83,
+        "originY": 99.38
+      },
+      {
+        "kind": "prop",
+        "src": "page-07-pooja-lotus-1.webp",
+        "left": 6.5217,
+        "top": 92.9281,
+        "width": 12.9755,
+        "height": 6.1927,
+        "originX": 49.74,
+        "originY": 98.15
       }
     ]
   }

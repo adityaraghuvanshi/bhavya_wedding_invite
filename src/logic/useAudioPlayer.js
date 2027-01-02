@@ -57,7 +57,9 @@ export function useAudioPlayer({ sources, preferredName, volume = 0.35, fadeInMs
   const ensureAudio = useCallback(() => {
     if (audioRef.current || !src) return audioRef.current;
     const audio = new Audio();
-    audio.preload = 'auto';
+    // Streamed when it plays, never downloaded ahead: the 2.5 MB of music must not compete
+    // with the curtain and the first page on a slow connection.
+    audio.preload = 'metadata';
     audio.loop = loop;
     audio.volume = 0;
     audio.addEventListener('error', () => {

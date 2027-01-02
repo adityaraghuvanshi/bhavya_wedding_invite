@@ -14,9 +14,25 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Bhavya Shreya" />
     <title>Jai Jinendra · Wedding Patrika</title>
+    <!-- The closed curtain, drawn by the browser the instant the page arrives (before any code
+         or picture has downloaded); the app's own curtain takes its place, identical, then
+         opens. Keep in step with .pk-cur-panel / .pk-cur-trim in src/index.css. -->
+    <style>
+      html, body { margin: 0; background: #2a0610; }
+      #pk-boot { position: fixed; inset: 0; z-index: 60; overflow: hidden; }
+      #pk-boot i { position: absolute; top: 0; bottom: 0; width: 50.6%; background:
+        linear-gradient(to bottom, rgb(20 0 4 / 0.7), transparent 24%),
+        linear-gradient(to top, rgb(20 0 4 / 0.55), transparent 28%),
+        repeating-linear-gradient(90deg, #430711 0, #5c0b19 14px, #74121f 24px, #5a0a17 34px, #430711 46px); }
+      #pk-boot i + i { right: 0; }
+      #pk-boot b { position: absolute; top: 0; bottom: 0; left: 50%; width: 8px; margin-left: -4px;
+        background: linear-gradient(to right, rgb(255 244 200 / 0.55), transparent 35%, rgb(60 30 0 / 0.45)),
+        repeating-linear-gradient(115deg, #f6dc8c 0 2.5px, #a87420 2.5px 5px); box-shadow: 0 0 12px rgb(0 0 0 / 0.6); }
+    </style>
   </head>
   <body>
     <noscript>This wedding patrika needs JavaScript to turn its pages.</noscript>
+    <div id="pk-boot" aria-hidden="true"><i></i><i></i><b></b></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

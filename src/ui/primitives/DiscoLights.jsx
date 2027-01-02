@@ -1,4 +1,11 @@
 import { sweepName } from '../../animations/generatedKeyframes';
+import beam0 from '../../assets/patrika/disco/beam-0.webp';
+import beam1 from '../../assets/patrika/disco/beam-1.webp';
+import beam2 from '../../assets/patrika/disco/beam-2.webp';
+import beam3 from '../../assets/patrika/disco/beam-3.webp';
+
+/** The beams, pre-rendered per colour (scripts/build-disco-beams.py): no masks to redraw. */
+const BEAMS = [beam0, beam1, beam2, beam3];
 import { DISCO_BY_LEVEL, DISCO_LIGHTS, DISCO_SPARKS } from '../../animations/discoLights';
 
 /**
@@ -38,6 +45,7 @@ export default function DiscoLights({ motionLevel = 'full' }) {
               className="pk-disco__beam"
               style={{
                 '--c': `var(--pk-color-disco-${beam.color})`,
+                backgroundImage: `url(${BEAMS[beam.color]})`,
                 '--from': `${beam.from}deg`,
                 '--to': `${beam.to}deg`,
                 '--mid': `${(beam.from + beam.to) / 2}deg`,

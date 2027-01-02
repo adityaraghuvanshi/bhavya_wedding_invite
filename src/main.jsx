@@ -17,10 +17,11 @@ import App from './ui/App';
 applyThemeCssVariables();
 
 // Offline copy and instant reopening (built site only; see scripts/sw.template.js). Registered
-// after the page has loaded, so it never competes with the first artwork.
+// well after the page has loaded and the opening has played, so its background download of
+// every page's artwork never competes with what the guest is looking at.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+    setTimeout(() => navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {}), 10000);
   });
 }
 

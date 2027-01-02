@@ -3,7 +3,7 @@ import { usePresence } from 'motion/react';
 
 /**
  * A shower of petals and flowers falling from the top of the screen, drawn on one canvas.
- * It runs while the curtain loader is leaving (usePresence keeps the loader on screen until
+ * It runs while the curtain is opening (`go`) (usePresence keeps the loader on screen until
  * the last petal has fallen), then lets it go. Each petal sways, spins and flips in 3D on its
  * own; the blossoms and marigolds are painted once into small sprites and re-used.
  */
@@ -137,7 +137,7 @@ function prepare(W, H) {
   return { dpr, sprites, soft: (sprite) => softOf.get(sprite) ?? sprite };
 }
 
-export default function PetalFall({ level = 'full', startDelay = 0 }) {
+export default function PetalFall({ level = 'full', startDelay = 0, go = true }) {
   const canvasRef = useRef(null);
   const [isPresent, safeToRemove] = usePresence();
   const started = useRef(false);
@@ -163,7 +163,7 @@ export default function PetalFall({ level = 'full', startDelay = 0 }) {
   }, [level]);
 
   useEffect(() => {
-    if (isPresent || started.current) return undefined;
+    if (isPresent || !go || started.current) return undefined;
     started.current = true;
     const { level: lvl, startDelay: delayS } = latest.current;
     const done = () => latest.current.safeToRemove?.();
@@ -252,7 +252,7 @@ export default function PetalFall({ level = 'full', startDelay = 0 }) {
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [isPresent]);
+  }, [isPresent, go]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className="pk-petalfall" />;
 }

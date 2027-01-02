@@ -1,6 +1,7 @@
 """
 Builds the layered artwork used for the 3D pop-out couples and peacocks, floating
-lotuses, swinging lanterns and swaying peacock tails.
+lotuses, swinging lanterns and swaying peacock tails, and (PARTS) the Pooja page's lamps,
+kalash and flowers, cut straight out of the page.
 
     python scripts/build-motion-layers.py            # needs: pip install opencv-python-headless numpy pillow
     python scripts/build-motion-layers.py --debug    # also writes mask / placement previews to scripts/.layer-debug/
@@ -65,9 +66,6 @@ CUTOUTS = {
         {'file': f'{G}2h673x2h673x2h67 (2).png', 'kind': 'lotus', 'at': (362, 1228, 102), 'anchor': (0.51, 0.35, 0.645),
          'paint_out': (300, 1184, 442, 1292), 'flip': True},
     ],
-    # The couple runs off the page's right and bottom edges, which plain matching cannot
-    # follow: placed by the top of the turban (40.4% across the cut-out), then refined.
-    'page-07-om-temple': [{'file': f'{G}ck3rd6ck3rd6ck3r (1).png', 'kind': 'couple', 'at': (425, 834, 469), 'anchor': (0.404, 0.0096, 1.0)}],
     'page-08-arch-peacocks': [
         {'file': f'{G}hnl3uyhnl3uyhnl3 (1).png', 'kind': 'peacock', 'region': (480, 480, 675, 1000), 'pivot': (0.55, 0.3)},
     ],
@@ -124,6 +122,67 @@ TAILS = {
         {'pivot': (55, 924), 'poly': [(58, 914), (36, 912), (14, 922), (0, 928), (0, 974), (26, 964), (46, 946), (60, 934)]},
     ],
 }
+
+
+# Parts cut straight out of a page (no separate cut-out image): the Panchkalyanak Pooja
+# page's brass lamps, kalash, lotuses, flowers and bells. They are cut from the page's
+# sharp 2x copy (src/assets/patrika/hires/<page>@2x.jpg, see build-pooja-artwork.py) when
+# there is one, and a 2x base is written too.
+#   kind     prop        pops off the page in 3D (a slow turn, cast shadow, sheen)
+#            lantern     swings from `pivot` (a bell on its chain)
+#   poly     outline around the part, a little outside it (page pixels)
+#   how      grabcut (default): the part is told from the paper by colour within the outline
+#            metal: only the gold / bronze inside the outline (a chain and bell among leaves)
+#   front    parts drawn in front of this one (cut first): their pixels are not this part's,
+#            and this part is continued a little way under them, so a turn never shows a gap
+#   pivot    page pixels (default: bottom centre)
+#   flames   lamp flames (cx, cy, rx, ry, page pixels): as pale as the paper, so outlined by
+#            hand; each gets a flickering glow drawn with the part
+#   sure, sure_ellipses   areas certainly the part's (pale jasmine, white petals)
+#   not_metal  boxes where brass belongs to another part (a lamp behind the flowers)
+#   protect  boxes (x0, y0, x1, y1) the base is not painted over beyond the part itself:
+#            the page's straight gold border lines next to a part
+# PART_DRAW_ORDER: back to front.
+# Figures added to a page that are not in its painting (nothing is painted out under them),
+# drawn on top of its other layers. `at`: centre x, top y and width on the page (page
+# pixels). `erase`: boxes (cut-out pixels) whose pale grey pixels are a generator mark.
+ADDED = {
+    # Lord Ganesh for the Ganesh Sthapna, at the top of the arch under the hanging beads.
+    'page-08-arch-peacocks': [
+        {'name': 'ganesh', 'file': f'{G}adaf3d6ef7f872f7.png', 'kind': 'prop', 'at': (337.5, 104, 150), 'erase': [(882, 876, 934, 934)]},
+    ],
+}
+
+POOJA_BORDER = [(12, 0, 22, 1308), (710, 0, 722, 1308)]
+PARTS = {
+    'page-07-pooja': [
+        # The jasmine strands stay painted on the page: the gold corner filigree and the
+        # leaves behind them cannot be told apart from them cleanly enough to move them.
+        {'name': 'bell-1', 'kind': 'lantern', 'how': 'metal', 'pivot': (106, 45),
+         'poly': [(101, 44), (111, 44), (112, 180), (124, 194), (129, 222), (113, 227), (106, 232), (99, 227), (85, 222), (89, 194), (100, 180)]},
+        {'name': 'bell-2', 'kind': 'lantern', 'how': 'metal', 'pivot': (624, 72),
+         'poly': [(618, 70), (630, 70), (631, 178), (642, 194), (647, 222), (631, 227), (625, 232), (618, 227), (604, 222), (609, 194), (616, 178)]},
+        # Left: the lotus in front of the kalash, in front of the lamp.
+        {'name': 'lotus-1', 'kind': 'prop', 'sure_ellipses': [(95, 1258, 30, 22)],
+         'poly': [(44, 1272), (50, 1250), (62, 1232), (80, 1220), (97, 1213), (114, 1220), (130, 1232), (142, 1250), (145, 1268), (140, 1282), (144, 1306), (118, 1307), (96, 1302), (70, 1298), (52, 1290)]},
+        # The kalash's jasmine garland is as pale as the paper: its body is marked as sure.
+        {'name': 'kalash', 'kind': 'prop', 'front': ['lotus-1'],
+         'sure': [[(122, 1152), (200, 1152), (210, 1175), (220, 1210), (214, 1245), (196, 1262), (134, 1262), (116, 1246), (106, 1215), (110, 1180)]],
+         'poly': [(161, 1045), (173, 1056), (186, 1080), (195, 1094), (207, 1094), (213, 1110), (226, 1113), (244, 1130), (239, 1142), (222, 1144), (206, 1150), (214, 1170), (226, 1190), (230, 1215), (224, 1240), (210, 1258), (210, 1285), (128, 1288), (120, 1262), (106, 1246), (99, 1231), (96, 1215), (97, 1199), (101, 1184), (109, 1168), (119, 1152), (108, 1146), (82, 1143), (90, 1126), (100, 1113), (112, 1106), (125, 1098), (129, 1084), (138, 1078), (149, 1056)]},
+        {'name': 'lamp-1', 'kind': 'prop', 'front': ['kalash', 'lotus-1'],
+         'flames': [(22, 1061, 3, 8.5), (39, 1064, 3, 9), (62, 1065, 3, 8.5), (82, 1062, 3, 9), (101, 1056, 3.2, 11.5)],
+         'poly': [(56, 1004), (67, 1004), (72, 1025), (75, 1046), (90, 1050), (99, 1040), (106, 1050), (111, 1062), (105, 1078), (93, 1090), (87, 1100), (82, 1112), (78, 1128), (82, 1152), (86, 1186), (96, 1198), (110, 1210), (114, 1248), (60, 1258), (23, 1252), (21, 1212), (35, 1198), (44, 1184), (47, 1152), (49, 1124), (43, 1110), (33, 1098), (23, 1088), (11, 1076), (11, 1058), (17, 1046), (26, 1050), (36, 1054), (48, 1046), (51, 1025)]},
+        # Right: the bowl of flowers and lotuses in front of the lamp.
+        # The lamp's base stands behind its flowers: brass in that box is the lamp's.
+        {'name': 'offering', 'kind': 'prop', 'protect': POOJA_BORDER, 'not_metal': [(646, 1120, 724, 1234)],
+         'sure_ellipses': [(476, 1238, 15, 17), (541, 1216, 17, 15), (708, 1177, 15, 15), (690, 1272, 30, 17), (622, 1222, 30, 17), (545, 1250, 35, 7)],
+         'poly': [(448, 1240), (452, 1212), (470, 1205), (490, 1210), (505, 1198), (512, 1186), (545, 1184), (565, 1188), (571, 1176), (594, 1170), (598, 1154), (614, 1154), (624, 1160), (642, 1160), (655, 1146), (700, 1142), (736, 1148), (736, 1262), (728, 1282), (712, 1296), (692, 1308), (652, 1308), (636, 1300), (628, 1292), (618, 1282), (596, 1280), (584, 1272), (560, 1273), (530, 1270), (515, 1264), (495, 1262), (476, 1264), (458, 1262)]},
+        {'name': 'lamp-2', 'kind': 'prop', 'front': ['offering'], 'protect': POOJA_BORDER,
+         'flames': [(632, 1057, 3.2, 11.5), (649, 1062, 3, 9.5), (671, 1065, 3, 8.5), (692, 1061, 3, 9), (711, 1058, 3.2, 10)],
+         'poly': [(664, 1004), (676, 1004), (680, 1025), (683, 1046), (698, 1050), (708, 1040), (716, 1044), (723, 1058), (717, 1078), (701, 1092), (691, 1102), (687, 1114), (690, 1152), (694, 1188), (704, 1198), (714, 1212), (718, 1250), (638, 1254), (628, 1214), (642, 1198), (651, 1188), (654, 1152), (655, 1114), (649, 1100), (635, 1092), (621, 1080), (616, 1062), (622, 1048), (634, 1050), (642, 1052), (657, 1046), (660, 1025)]},
+    ],
+}
+PART_DRAW_ORDER = {'page-07-pooja': ['bell-1', 'bell-2', 'lamp-2', 'offering', 'lamp-1', 'kalash', 'lotus-1']}
 
 
 def read_rgb(path):
@@ -598,6 +657,254 @@ def tail_mask(page, spec):
     return m
 
 
+# ───────────────────────── Figures added to a page ─────────────────────────
+
+def build_added(name, spec, page_shape):
+    """A figure laid over the page where `at` says (see ADDED), at CUTOUT_SCALE x the page."""
+    H, W = page_shape[:2]
+    cut = cv2.imread(str(ART / spec['file']), cv2.IMREAD_UNCHANGED)
+    for x0, y0, x1, y1 in spec.get('erase', ()):
+        box = cut[y0:y1, x0:x1]
+        hsv = cv2.cvtColor(np.ascontiguousarray(box[:, :, :3]), cv2.COLOR_BGR2HSV)
+        box[:, :, 3][hsv[:, :, 1] < 60] = 0
+    cut, _, _ = trim(clean_cutout(cut))
+    cx, top, width = spec['at']
+    s = width / cut.shape[1]  # page pixels per cut-out pixel
+    out_w, out_h = round(cut.shape[1] * s * CUTOUT_SCALE), round(cut.shape[0] * s * CUTOUT_SCALE)
+    # Premultiplied while shrinking, so the clear pixels' hidden colour never fringes the edge.
+    f = cut.astype(np.float32)
+    f[:, :, :3] *= f[:, :, 3:4] / 255
+    small = cv2.resize(f, (out_w, out_h), interpolation=cv2.INTER_AREA)
+    a = small[:, :, 3:4]
+    small[:, :, :3] = np.where(a > 0, small[:, :, :3] * 255 / np.maximum(a, 1e-6), 0)
+    layer = np.clip(small + 0.5, 0, 255).astype(np.uint8)
+    layer_name = f'{name}-{spec["name"]}'
+    save_webp(OUT / f'{layer_name}.webp', layer, quality=88)
+    w, h = cut.shape[1] * s, cut.shape[0] * s
+    print(f'  {spec["kind"]:8s} {spec["name"]:10s} at ({cx - w / 2:6.1f}, {top:6.1f})  size {w:6.1f}x{h:6.1f}  (added)')
+    return {
+        'kind': spec['kind'], 'src': f'{layer_name}.webp',
+        'left': pct(cx - w / 2, W), 'top': pct(top, H), 'width': pct(w, W), 'height': pct(h, H),
+        'originX': 50.0, 'originY': 100.0,
+    }
+
+
+# ───────────────────── Parts cut straight out of a page ─────────────────────
+
+def fill_poly(shape, polys, scale):
+    m = np.zeros(shape[:2], np.uint8)
+    for p in polys:
+        cv2.fillPoly(m, [np.round(np.array(p, np.float64) * scale).astype(np.int32)], 1)
+    return m
+
+
+def paper_difference(img, scale):
+    """How far each pixel is from the plain paper around it (a colour distance, Lab): the
+    paper is smooth and evenly cream, so a pale flame stands out from it by its warmer,
+    brighter yellow even where its colour is close to the paper's."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    s, v = hsv[:, :, 1].astype(int), hsv[:, :, 2].astype(int)
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    # Plain paper: bright, a little cream (never the bluer white of a petal), and smooth.
+    grey = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    edges = cv2.GaussianBlur(np.abs(cv2.Laplacian(grey, cv2.CV_32F)), (0, 0), 2)
+    plain = (v > 234) & (s > 15) & (s < 55) & (edges < 3)
+    known = cv2.erode(plain.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32)
+    paper = np.zeros_like(lab)
+    todo = np.ones(known.shape, bool)
+    for sigma in (12 * scale, 30 * scale, 75 * scale):
+        den = cv2.GaussianBlur(known, (0, 0), sigma)
+        num = cv2.GaussianBlur(lab * known[:, :, None], (0, 0), sigma)
+        ok = todo & (den > 0.05)
+        paper[ok] = num[ok] / den[ok][:, None]
+        todo &= ~ok
+    d = lab - paper
+    return np.sqrt(d[:, :, 0] ** 2 + (1.6 * d[:, :, 1]) ** 2 + (1.6 * d[:, :, 2]) ** 2)
+
+
+def metal_of(bgr):
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    h, s, v = hsv[:, :, 0].astype(int), hsv[:, :, 1].astype(int), hsv[:, :, 2].astype(int)
+    return ((h >= 6) & (h <= 32) & (s > 60) & (v < 250)) | ((v < 120) & ((h <= 34) | (h >= 160)))
+
+
+def fill_holes(m):
+    cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    out = m.copy()
+    cv2.drawContours(out, cnts, -1, 1, cv2.FILLED)
+    return out
+
+
+def part_mask(img, spec, taken, scale, diff):
+    """The part's pixels (0/1, page-sized): GrabCut within its outline, or its metal."""
+    H, W = img.shape[:2]
+    region = fill_poly(img.shape, [spec['poly']], scale)
+    region[taken > 0] = 0
+    ys, xs = np.nonzero(region)
+    pad = int(14 * scale)
+    x0, y0 = max(xs.min() - pad, 0), max(ys.min() - pad, 0)
+    x1, y1 = min(xs.max() + pad + 1, W), min(ys.max() + pad + 1, H)
+    crop, reg = img[y0:y1, x0:x1], region[y0:y1, x0:x1]
+    sure = fill_poly(img.shape, spec.get('sure', ()), scale)
+    for cx, cy, rx, ry in spec.get('sure_ellipses', ()):
+        cv2.ellipse(sure, (int(cx * scale), int(cy * scale)), (int(rx * scale), int(ry * scale)), 0, 0, 360, 1, -1)
+    sure = sure[y0:y1, x0:x1] & reg
+    # Boxes where brass belongs to another part (a lamp standing behind flowers).
+    no_metal = np.zeros(reg.shape, bool)
+    for bx0, by0, bx1, by1 in spec.get('not_metal', ()):
+        box = np.zeros((H, W), bool)
+        box[int(by0 * scale):int(by1 * scale), int(bx0 * scale):int(bx1 * scale)] = True
+        no_metal |= box[y0:y1, x0:x1]
+    no_metal &= metal_of(crop)
+    how = spec.get('how', 'grabcut')
+    if how == 'metal':
+        m = (reg & metal_of(crop)).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    else:
+        gc = np.full(reg.shape, cv2.GC_BGD, np.uint8)
+        gc[reg > 0] = cv2.GC_PR_FGD
+        gc[sure > 0] = cv2.GC_FGD
+        gc[no_metal & (sure == 0)] = cv2.GC_BGD
+        bgd, fgd = np.zeros((1, 65), np.float64), np.zeros((1, 65), np.float64)
+        cv2.grabCut(crop, gc, None, bgd, fgd, 8, cv2.GC_INIT_WITH_MASK)
+        m = ((gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)).astype(np.uint8)
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        m |= sure
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(m, 8)
+    if n > 1:
+        big = stats[1:, cv2.CC_STAT_AREA].max()
+        keep = np.zeros(n, bool)
+        keep[1:] = stats[1:, cv2.CC_STAT_AREA] >= max(big * 0.02, 12 * scale * scale)
+        m = keep[labels].astype(np.uint8)
+    if spec['kind'] == 'prop':
+        m = fill_holes(m) & reg
+        # Filling may close flowers around brass behind them: keep that brass out (but not
+        # a flower's small golden heart).
+        nm = (no_metal & (sure == 0)).astype(np.uint8)
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(nm, 8)
+        big = np.zeros(n, bool)
+        big[1:] = stats[1:, cv2.CC_STAT_AREA] > 150 * scale * scale
+        m[big[labels]] = 0
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    if spec.get('flames'):
+        # A flame is as pale as the paper behind it: its outline is given, and within it
+        # only what is not plain paper is kept.
+        flames = np.zeros((H, W), np.uint8)
+        for cx, cy, rx, ry in spec['flames']:
+            cv2.ellipse(flames, (round(cx * scale), round(cy * scale)), (round(rx * scale), round(ry * scale)), 0, 0, 360, 1, -1)
+        flames = flames[y0:y1, x0:x1] & (diff[y0:y1, x0:x1] > 3)
+        m |= cv2.morphologyEx(flames.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    out = np.zeros((H, W), np.uint8)
+    out[y0:y1, x0:x1] = m
+    return out
+
+
+def spread_colours(img, known, where, sigmas=(3, 8, 20)):
+    """Colours for the `where` pixels, carried over from the nearest `known` ones."""
+    out = img.astype(np.float32).copy()
+    todo = where.astype(bool) & ~known.astype(bool)
+    k = known.astype(np.float32)
+    for s in sigmas:
+        if not todo.any():
+            break
+        den = cv2.GaussianBlur(k, (0, 0), s)
+        num = cv2.GaussianBlur(out * k[:, :, None], (0, 0), s)
+        ok = todo & (den > 0.02)
+        out[ok] = num[ok] / den[ok][:, None]
+        k = k.copy()
+        k[ok] = 1
+        todo &= ~ok
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def build_parts_page(name):
+    """Cuts every part of a PARTS page out of its (2x) artwork; writes the layers and base."""
+    page1 = read_rgb(ART / f'{name}.jpg')
+    H, W = page1.shape[:2]
+    hires = ART / 'hires' / f'{name}@2x.jpg'
+    page = read_rgb(hires) if hires.exists() else page1
+    S = page.shape[1] / W  # source pixels per page pixel
+    specs = {spec['name']: spec for spec in PARTS[name]}
+    masks, taken = {}, np.zeros(page.shape[:2], np.uint8)
+    diff = paper_difference(page, S)
+    # Front parts first, so each part behind knows what covers it.
+    todo = list(specs)
+    while todo:
+        ready = [n for n in todo if all(f in masks for f in specs[n].get('front', ()))]
+        if not ready:
+            sys.exit(f'{name}: PARTS `front` lists form a loop')
+        for part in ready:
+            front = np.zeros_like(taken)
+            for f in specs[part].get('front', ()):
+                front |= masks[f]
+            masks[part] = part_mask(page, specs[part], front, S, diff)
+            todo.remove(part)
+
+    base_mask = np.zeros(page.shape[:2], np.uint8)
+    layers, overlay = [], []
+    bleed = int(round(6 * S))
+    for part in PART_DRAW_ORDER.get(name, list(specs)):
+        spec, m = specs[part], masks[part]
+        kind = spec['kind']
+        # Continued a little under the parts in front, in its own colours.
+        front = np.zeros_like(m)
+        for f in spec.get('front', ()):
+            front |= masks[f]
+        tuck = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(12 * S) | 1,) * 2)) & front
+        whole = m | tuck
+        soft = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.45 * S)
+        alpha = np.where(tuck > 0, 1.0, np.clip(soft * (cv2.dilate(m, np.ones((3, 3), np.uint8)) > 0), 0, 1))
+        colours = spread_colours(page, m, tuck) if tuck.any() else page
+
+        ys, xs = np.nonzero(whole)
+        x0, y0, x1, y1 = xs.min() - 2, ys.min() - 2, xs.max() + 3, ys.max() + 3
+        # Parts cut by the page edge get a little bleed, so a turn never shows a gap there.
+        px0, py0 = max(0, -x0) + (bleed if x0 <= 2 else 0), max(0, -y0) + (bleed if y0 <= 2 else 0)
+        px1 = max(0, x1 - page.shape[1]) + (bleed if x1 >= page.shape[1] - 2 else 0)
+        py1 = max(0, y1 - page.shape[0]) + (bleed if y1 >= page.shape[0] - 2 else 0)
+        x0, y0 = max(x0, 0), max(y0, 0)
+        x1, y1 = min(x1, page.shape[1]), min(y1, page.shape[0])
+        rgba = np.dstack([colours[y0:y1, x0:x1], (alpha[y0:y1, x0:x1] * 255 + 0.5).astype(np.uint8)])
+        rgba = cv2.copyMakeBorder(rgba, py0, py1, px0, px1, cv2.BORDER_REPLICATE)
+        # Cut-outs are kept at CUTOUT_SCALE x the page (the 2x source already is).
+        target = CUTOUT_SCALE / S
+        if abs(target - 1) > 1e-3:
+            rgba = cv2.resize(rgba, None, fx=target, fy=target, interpolation=cv2.INTER_AREA if target < 1 else cv2.INTER_CUBIC)
+        layer_name = f'{name}-{part}'
+        save_webp(OUT / f'{layer_name}.webp', rgba, quality=88)
+
+        lx, ly = (x0 - px0) / S, (y0 - py0) / S
+        lw, lh = (x1 - x0 + px0 + px1) / S, (y1 - y0 + py0 + py1) / S
+        pvx, pvy = spec.get('pivot', ((xs.min() + xs.max()) / 2 / S, ys.max() / S))
+        entry = {
+            'kind': kind, 'src': f'{layer_name}.webp',
+            'left': pct(lx, W), 'top': pct(ly, H), 'width': pct(lw, W), 'height': pct(lh, H),
+            'originX': round(100 * (pvx - lx) / lw, 2), 'originY': round(100 * (pvy - ly) / lh, 2),
+        }
+        if 'flames' in spec:
+            entry['glows'] = [[round(100 * (gx - lx) / lw, 2), round(100 * (gy - ly) / lh, 2)] for gx, gy, _, _ in spec['flames']]
+        layers.append(entry)
+
+        grow = cv2.dilate(whole, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(5 * S) | 1,) * 2))
+        for bx0, by0, bx1, by1 in spec.get('protect', ()):
+            sl = np.s_[int(by0 * S):int(by1 * S), int(bx0 * S):int(bx1 * S)]
+            grow[sl] = whole[sl]
+        base_mask |= grow
+        overlay.append((cv2.resize(m, (W, H), interpolation=cv2.INTER_NEAREST), (lx, ly, lw, lh), layer_name))
+        print(f'  {kind:8s} {part:10s} at ({lx:6.1f}, {ly:6.1f})  size {lw:6.1f}x{lh:6.1f}  {int(m.sum() / S / S)} px')
+
+    base = cv2.inpaint(page, base_mask, int(round(5 * S)), cv2.INPAINT_TELEA)
+    base1 = cv2.resize(base, (W, H), interpolation=cv2.INTER_AREA) if S != 1 else base
+    cv2.imwrite(str(OUT / f'{name}-base.jpg'), base1, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    if S >= 2:
+        b2 = cv2.resize(base, (W * 2, H * 2), interpolation=cv2.INTER_AREA) if S != 2 else base
+        Image.fromarray(cv2.cvtColor(b2, cv2.COLOR_BGR2RGB)).save(OUT / f'{name}-base@2x.webp', 'WEBP', quality=82, method=6)
+    preview(name, page1, cv2.resize(base_mask, (W, H), interpolation=cv2.INTER_NEAREST), overlay)
+    debug_write(f'{name}-base.png', base1)
+    composite(name, base1, layers)
+    return {'base': f'{name}-base.jpg', 'width': W, 'height': H, 'layers': layers}
+
+
 # ───────────────────────────── Debug previews ─────────────────────────────
 
 def preview(name, page, base_mask, overlay):
@@ -633,15 +940,16 @@ def composite(name, base, layers):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    names = sorted(set(CUTOUTS) | set(LANTERNS) | set(TAILS))
+    names = sorted(set(CUTOUTS) | set(LANTERNS) | set(TAILS) | set(PARTS))
     # --only page-09-varmala,page-10-pavilion rebuilds just those pages.
     only = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--only=')), None)
     manifest = {}
     if only:
         manifest = json.loads((OUT / 'layers.json').read_text(encoding='utf-8'))
+        manifest = {k: v for k, v in manifest.items() if k in names}  # pages no longer layered
         names = [n for n in names if n in only]
     for old in OUT.glob('*.webp'):
-        if not only or any(old.name.startswith(n) for n in names):
+        if not only or any(old.name.startswith(n + '-') for n in names):
             old.unlink()
     lantern = clean_cutout(cv2.imread(str(ART / LANTERN_CUTOUT), cv2.IMREAD_UNCHANGED))
     lantern, _, _ = trim(lantern)
@@ -649,6 +957,9 @@ def main():
 
     for name in names:
         print(name)
+        if name in PARTS:
+            manifest[name] = build_parts_page(name)
+            continue
         page = read_rgb(ART / f'{name}.jpg')
         H, W = page.shape[:2]
         base_mask = np.zeros((H, W), np.uint8)
@@ -682,6 +993,22 @@ def main():
         for i, spec in enumerate(tails):
             cut_layer(page, tail_mask(page, spec), spec['pivot'], f'{name}-tail-{i + 1}', 'tail', base_mask, tail_layers)
         layers = tail_layers + layers
+        added = [build_added(name, spec, page.shape) for spec in ADDED.get(name, [])]
+        layers += added
+        if added:
+            # The flat picture (weak devices, or while layers fail to load) must show the
+            # added figures too: the page with them laid on, as they sit at rest.
+            flat = page.astype(np.float32)
+            for entry in added:
+                img = cv2.imread(str(OUT / entry['src']), cv2.IMREAD_UNCHANGED).astype(np.float32)
+                x, y = entry['left'] * W / 100, entry['top'] * H / 100
+                w, h = entry['width'] * W / 100, entry['height'] * H / 100
+                # Sub-pixel placement: resample straight into page space.
+                m = np.array([[img.shape[1] / w, 0, -x * img.shape[1] / w], [0, img.shape[0] / h, -y * img.shape[0] / h]])
+                img[:, :, :3] *= img[:, :, 3:4] / 255
+                on = cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_AREA | cv2.WARP_INVERSE_MAP)
+                flat = flat * (1 - on[:, :, 3:4] / 255) + on[:, :, :3]
+            cv2.imwrite(str(OUT / f'{name}-flat.jpg'), np.clip(flat + 0.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 90])
 
         # Erased originals the new cut-outs do not cover show as inpainting even at rest.
         bare = int((removed & ~drawn).sum())

@@ -43,6 +43,8 @@ const turnTiming = (level, kind) => {
   return { duration: (level === 'lite' ? DURATION.pageTurnLite : DURATION.pageTurn) * 1000, easing: cssEase(EASE.patrika) };
 };
 
+const onIdle = (fn) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+
 /** Pauses in frame delivery during the first few turns, so a struggling phone is noticed. */
 const PROBE_TURNS = 3;
 
@@ -62,6 +64,8 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
   const running = useRef([]);
   const token = useRef(0);
   const probed = useRef(0);
+  const pendingTurn = useRef(0);
+  const warming = useRef(new Set()); // pages being drawn invisibly in place (see warm)
   const latest = useRef({ level, onSettled, onTurnFrames });
   useLayoutEffect(() => {
     latest.current = { level, onSettled, onTurnFrames };
@@ -104,6 +108,12 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
     (to, kind = 'turn') => {
       target.current = to;
       if (running.current.length) stop();
+      // A page caught mid-warm goes back to its place before anything moves.
+      warming.current.forEach((i) => {
+        const node = nodes.current.get(i);
+        if (node) placeOne(i, node, pos.current);
+      });
+      warming.current.clear();
       const { level: lvl } = latest.current;
       const timing = { ...turnTiming(lvl, kind), fill: 'none' };
       const animations = [];
@@ -163,6 +173,24 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
     [placeOne, rootRef, stop],
   );
 
+  /** Draws page `i` in place at 1% opacity for two frames, then puts it back. */
+  const warm = useCallback(
+    (i, node) => {
+      if (i === target.current || running.current.length || (rootRef.current && 'turning' in rootRef.current.dataset)) return;
+      if (nodes.current.get(i) !== node) return;
+      node.page.style.transform = 'none';
+      node.page.style.opacity = '0.01';
+      warming.current.add(i);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!warming.current.delete(i)) return; // a turn has already put it back
+          if (nodes.current.get(i) === node) placeOne(i, node, pos.current);
+        }),
+      );
+    },
+    [placeOne, rootRef],
+  );
+
   /** Ref for page `i`'s element (and its scrim): new pages are put in place as they appear. */
   const pageRef = useCallback(
     (i) => {
@@ -173,6 +201,9 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
             const node = { page: el, scrim: el.querySelector(':scope > .pk-page__scrim') };
             nodes.current.set(i, node);
             placeOne(i, node, pos.current);
+            // A page built ahead is drawn once, invisibly, while the phone is idle: the browser
+            // decodes and uploads its pictures then, not in the middle of the slide.
+            onIdle(() => warm(i, node));
           } else {
             nodes.current.delete(i);
           }
@@ -181,7 +212,7 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
       }
       return fn;
     },
-    [placeOne],
+    [placeOne, warm],
   );
 
   /** Turn to page `to` now: called from inside the tap or key press (see usePatrikaNavigation),
@@ -193,10 +224,31 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
         place(to);
         latest.current.onSettled?.(to);
       } else if (to !== target.current) {
-        animateTo(to);
+        // The arriving page is drawn once, invisibly and in place, in the two frames before it
+        // moves (pictures decoded, layers drawn): the slide then never stalls on its first frames.
+        const node = nodes.current.get(to);
+        target.current = to;
+        const mine = ++pendingTurn.current;
+        // (Not after a drag: the page is already on screen under the finger.)
+        const dragged = pos.current !== Math.round(pos.current) || (rootRef.current && 'turning' in rootRef.current.dataset);
+        if (!node || dragged || latest.current.level === 'none' || running.current.length) {
+          animateTo(to);
+          return;
+        }
+        node.page.style.transform = 'none';
+        node.page.style.opacity = '0.01';
+        warming.current.add(to);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            warming.current.delete(to);
+            if (mine !== pendingTurn.current) return;
+            placeOne(to, node, pos.current);
+            animateTo(to);
+          }),
+        );
       }
     },
-    [animateTo, place],
+    [animateTo, place, placeOne, rootRef],
   );
 
   // First render: put the pages in place. (Every later turn arrives through turnTo.)
@@ -218,6 +270,7 @@ export function usePageRail({ index, level, rootRef, onSettled, onTurnFrames }) 
   const drag = useCallback(
     (dx, width) => {
       if (latest.current.level === 'none') return;
+      pendingTurn.current += 1; // a finger on the pages overrides a turn still waiting to start
       place(target.current - dx / Math.max(width, 1));
       if (rootRef.current) rootRef.current.dataset.turning = '';
     },

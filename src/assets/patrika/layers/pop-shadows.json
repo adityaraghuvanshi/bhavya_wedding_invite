@@ -1,0 +1,74 @@
+{
+  "page-01-welcome-couple": {
+    "x": 5.06,
+    "y": 4.067
+  },
+  "page-02-sangeet-couple": {
+    "x": 5.063,
+    "y": 3.687
+  },
+  "page-03-celebration-couple": {
+    "x": 4.897,
+    "y": 3.125
+  },
+  "page-04-engagement-couple": {
+    "x": 4.859,
+    "y": 7.17
+  },
+  "page-05-haldi-couple": {
+    "x": 4.935,
+    "y": 3.381
+  },
+  "page-06-haldi-lotus-couple": {
+    "x": 4.97,
+    "y": 8.418
+  },
+  "page-06-haldi-lotus-lotus-1": {
+    "x": 5.051,
+    "y": 8.065
+  },
+  "page-06-haldi-lotus-lotus-2": {
+    "x": 5.063,
+    "y": 8.163
+  },
+  "page-08-arch-peacocks-peacock-1": {
+    "x": 4.348,
+    "y": 1.429
+  },
+  "page-08-arch-peacocks-ganesh": {
+    "x": 4.667,
+    "y": 4.294
+  },
+  "page-09-varmala-peacock-1": {
+    "x": 4.545,
+    "y": 1.938
+  },
+  "page-09-varmala-couple": {
+    "x": 4.971,
+    "y": 3.579
+  },
+  "page-10-pavilion-peacock-1": {
+    "x": 4.891,
+    "y": 4.852
+  },
+  "page-07-pooja-lamp-2": {
+    "x": 4.255,
+    "y": 1.653
+  },
+  "page-07-pooja-offering": {
+    "x": 4.795,
+    "y": 9.524
+  },
+  "page-07-pooja-lamp-1": {
+    "x": 4.348,
+    "y": 1.681
+  },
+  "page-07-pooja-kalash": {
+    "x": 4.73,
+    "y": 2.893
+  },
+  "page-07-pooja-lotus-1": {
+    "x": 4.167,
+    "y": 4.938
+  }
+}

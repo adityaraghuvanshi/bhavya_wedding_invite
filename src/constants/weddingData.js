@@ -5,7 +5,7 @@
  * Page artwork is imported statically. Pages run in DATE order of the events; the order
  * of PATRIKA_PAGES below is the page order:
  *    1 page-01-welcome.jpg        Welcome · Jai Jinendra, names, welcome thought
- *    2 page-07-om-temple.jpg      Panchkalyanak Pooja · Fri 22 Jan · Nandurbar
+ *    2 page-07-pooja.jpg          Panchkalyanak Pooja · Fri 22 Jan · Nandurbar
  *    3 page-04-engagement.jpg     Randal & Kankotri · Sat 23 Jan · Nandurbar
  *    4 page-03-celebration.jpg    Mehandi · Sun 31 Jan · Vadodara
  *    5 page-08-arch-peacocks.jpg  Ganesh Sthapna & Mandap Muhurat · Mon 1 Feb morning
@@ -21,7 +21,7 @@ import celebrationArt from '../assets/patrika/page-03-celebration.jpg';
 import engagementArt from '../assets/patrika/page-04-engagement.jpg';
 import haldiArt from '../assets/patrika/page-05-haldi.jpg';
 import haldiLotusArt from '../assets/patrika/page-06-haldi-lotus.jpg';
-import omTempleArt from '../assets/patrika/page-07-om-temple.jpg';
+import poojaArt from '../assets/patrika/page-07-pooja.jpg';
 import archPeacocksArt from '../assets/patrika/page-08-arch-peacocks.jpg';
 import varmalaArt from '../assets/patrika/page-09-varmala.jpg';
 import pavilionArt from '../assets/patrika/page-10-pavilion.jpg';
@@ -108,6 +108,9 @@ export const ARTWORK = {
  * cropFocus: phones show the artwork a little cropped at the sides; by default the crop
  * slides to keep the couple whole (see logic/coverFocus.js). Set 0 (keep the left edge),
  * 0.5 (centred) or 1 (keep the right edge) to fix it for a page.
+ *
+ * paper: show the artwork whole on every screen (never cropped), on this colour, for a
+ * design whose important parts reach its very edges.
  */
 export const PATRIKA_PAGES = [
   {
@@ -119,18 +122,20 @@ export const PATRIKA_PAGES = [
     imageAlt:
       'Warm beige paper with pink and white petals drifting down; at the bottom, the couple in white stand hand in hand beneath a small domed pavilion draped in pink blossoms, between evergreen trees and lotuses.',
     textZone: { top: '21.5%', left: '6%', width: '88%', height: '36%' },
+    /** Short screens: a smaller monogram, so the words get more room. */
+    compactZone: { top: '16%', left: '5%', width: '90%', height: '41.5%' },
   },
   {
     id: 'pooja',
     kind: 'ceremony',
     navLabel: 'Panchkalyanak Pooja',
-    image: omTempleArt,
-    layers: artworkLayers('page-07-om-temple'),
-    // Phones crop this page centred: the couple's faces are well inside, only the sari
-    // reaches the edge, and the ॐ medallion stays centred above the title.
-    cropFocus: 0.5,
+    image: poojaArt,
+    layers: artworkLayers('page-07-pooja'),
+    // Its lamps, kalash and flowers reach every edge of the design: never trimmed, the
+    // artwork is shown whole on its own paper colour, its edges fading into it.
+    paper: 'var(--pk-color-pooja-paper)',
     imageAlt:
-      'A white carved temple arch with a golden ॐ medallion at the top and pale gold flowers along its sides; below, the couple in bridal red and cream sit together beside lotuses and a small Nandi figure.',
+      'Ivory paper framed in fine gold lines; jasmine garlands, mango leaves and small brass bells hang from the top corners, and along the bottom stand two lit brass lamps, a brass kalash crowned with a coconut and mango leaves and garlanded with jasmine, a bowl of white flowers and pink lotuses.',
     title: 'Panchkalyanak Pooja',
     titleDevanagari: 'पंचकल्याणक पूजा',
     titleInArtwork: false,
@@ -139,7 +144,7 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-01-22', items: [{ time: '10:00 AM', name: 'Panchkalyanak Pooja', highlight: true }] }],
     note: '',
     mapUrl: '',
-    textZone: { top: '22%', left: '11%', width: '78%', height: '30%' },
+    textZone: { top: '21%', left: '12%', width: '76%', height: '42%' },
   },
   {
     id: 'kankotri',
@@ -193,7 +198,7 @@ export const PATRIKA_PAGES = [
     image: archPeacocksArt,
     layers: artworkLayers('page-08-arch-peacocks'),
     imageAlt:
-      'A pale scalloped arch with roses in the corners and a faint mandala; a peacock perches on blossoming branches to the right, and the couple sit on a bench seen from behind, beside a second peacock, domes and topiaries.',
+      'A pale scalloped arch with roses in the corners and a faint mandala; at the top of the arch Lord Ganesh sits in a saffron and maroon turban holding a lotus, an axe and a modak; a peacock perches on blossoming branches to the right, and the couple sit on a bench seen from behind, beside a second peacock, domes and topiaries.',
     title: 'Mandap Muhurat',
     titleDevanagari: 'मंडप मुहूर्त',
     titleInArtwork: false,
@@ -211,7 +216,8 @@ export const PATRIKA_PAGES = [
     ],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    textZone: { top: '15%', left: '12%', width: '70%', height: '47%' },
+    // Below Lord Ganesh (artwork layer, 8.7–22.3% down) and above the couple.
+    textZone: { top: '24%', left: '12%', width: '70%', height: '44%' },
   },
   {
     id: 'haldi',
