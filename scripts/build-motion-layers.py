@@ -51,7 +51,6 @@ G = 'Gemini_Generated_Image_'
 CUTOUTS = {
     'page-01-welcome': [{'file': f'{G}xyx4yxyx4yxyx4yx.png', 'kind': 'couple'}],
     'page-02-sangeet': [{'file': f'{G}xyx4yxyx4yxyx4yx (1).png', 'kind': 'couple', 'watermarks': [(636, 1222)]}],
-    'page-03-celebration': [{'file': f'{G}xyx4yxyx4yxyx4yx (2).png', 'kind': 'couple'}],
     'page-04-engagement': [{'file': f'{G}xyx4yxyx4yxyx4yx (3).png', 'kind': 'couple', 'watermarks': [(1222, 636)]}],
     'page-05-haldi': [{'file': f'{G}d8vmw8d8vmw8d8vm.png', 'kind': 'couple', 'width': 335}],
     'page-06-haldi-lotus': [
@@ -147,12 +146,13 @@ TAILS = {
 # drawn on top of its other layers. `at`: centre x, top y and width on the page (page
 # pixels). `erase`: boxes (cut-out pixels) whose pale grey pixels are a generator mark.
 ADDED = {
-    # A hand drawing mehendi on the bride's hand, at the top of the arch above the Mehandi text.
+    # A hand drawing mehendi on the bride's hand, large at the bottom in place of the painted
+    # dancing couple (remove-painted-couples.py removes them from the page).
     'page-03-celebration': [
-        {'name': 'mehendi', 'file': f'{G}63a97244361ca419.png', 'kind': 'prop', 'at': (368, 90, 230), 'erase': [(870, 870, 940, 940)]},
+        {'name': 'mehendi', 'file': f'{G}63a97244361ca419.png', 'kind': 'prop', 'at': (368, 854, 520), 'erase': [(870, 870, 940, 940)]},
     ],
     # Lord Ganesh for the Ganesh Sthapna, seated at the bottom left where the painted couple
-    # on the bench was (build-mandap-artwork.py removes them from the page). Kept 60 px in
+    # on the bench was (remove-painted-couples.py removes them from the page). Kept 60 px in
     # from the left edge, which phones crop off.
     'page-08-arch-peacocks': [
         {'name': 'ganesh', 'file': f'{G}adaf3d6ef7f872f7.png', 'kind': 'prop', 'at': (232, 826, 340), 'erase': [(882, 876, 934, 934)]},
@@ -946,7 +946,7 @@ def composite(name, base, layers):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    names = sorted(set(CUTOUTS) | set(LANTERNS) | set(TAILS) | set(PARTS))
+    names = sorted(set(CUTOUTS) | set(LANTERNS) | set(TAILS) | set(PARTS) | set(ADDED))
     # --only page-09-varmala,page-10-pavilion rebuilds just those pages.
     only = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--only=')), None)
     manifest = {}

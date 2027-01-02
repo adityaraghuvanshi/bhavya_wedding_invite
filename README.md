@@ -17,8 +17,8 @@ npm run build     # production files in dist/
    | 1 | `page-01-welcome.jpg` | Welcome: a small ॥ जय जिनेन्द्र ॥, “Bhavya weds Shreya”, one line of welcome and the dates |
    | 2 | `page-07-pooja.jpg` | Panchkalyanak Pooja, Fri 22 Jan, Nandurbar (made from the pooja background by `scripts/build-pooja-artwork.py`) |
    | 3 | `page-04-engagement.jpg` | Randal, Kankotri and Lunch, Sat 23 Jan, Nandurbar |
-   | 4 | `page-03-celebration.jpg` | Mehandi, Sun 31 Jan, Vadodara |
-   | 5 | `page-08-arch-peacocks.jpg` | Breakfast, Ganesh Sthapna and Mandap Muhurat, Mon 1 Feb (the painted couple on the bench removed by `scripts/build-mandap-artwork.py`; the artwork as drawn is in `src/assets/patrika/originals/`) |
+   | 4 | `page-03-celebration.jpg` | Mehandi, Sun 31 Jan, Vadodara (the painted dancing couple removed by `scripts/remove-painted-couples.py`; the artwork as drawn is in `src/assets/patrika/originals/`) |
+   | 5 | `page-08-arch-peacocks.jpg` | Breakfast, Ganesh Sthapna and Mandap Muhurat, Mon 1 Feb (the painted couple on the bench removed the same way) |
    | 6 | `page-05-haldi.jpg` | Haldi and Lunch, Mon 1 Feb |
    | 7 | `page-10-pavilion.jpg` | Mameru, Mon 1 Feb |
    | 8 | `page-02-sangeet.jpg` | Sangeet Sandhya, Mon 1 Feb |
@@ -39,8 +39,8 @@ The transparent cut-outs in `src/assets/patrika/Gemini_Generated_Image_*.png` ar
 | Page | Cut-outs |
 |---|---|
 | Pooja | no couple: the two brass lamps (their flames flicker), the kalash, the pink lotus and the bowl of flowers are cut straight out of the page and turn slowly in 3D with a cast shadow and light gliding across the brass; the two bells swing on their chains (see `PARTS` in `scripts/build-motion-layers.py`) |
-| Welcome, Randal & Kankotri, Mehandi, Haldi, Sangeet, Baarat, closing | every bride & groom is in 3D: at rest exactly on the painted couple, with a cast shadow, a slow turn with light gliding across them, and, on capable devices, a tilt that follows the mouse on desktop and the phone's motion sensor on phones (iPhones ask for permission on the first tap; weaker devices skip the tilt so page turns stay smooth) |
-| Mehandi | a hand drawing mehendi on the bride's hand (`Gemini_Generated_Image_63a97244361ca419.png`) sits at the top of the arch above the text and turns slowly in 3D; like Ganesh, it is added over the painting (`ADDED`) and is in the flat picture too |
+| Welcome, Randal & Kankotri, Haldi, Sangeet, Baarat, closing | every bride & groom is in 3D: at rest exactly on the painted couple, with a cast shadow, a slow turn with light gliding across them, and, on capable devices, a tilt that follows the mouse on desktop and the phone's motion sensor on phones (iPhones ask for permission on the first tap; weaker devices skip the tilt so page turns stay smooth) |
+| Mehandi | no couple: a hand drawing mehendi on the bride's hand (`Gemini_Generated_Image_63a97244361ca419.png`) sits large at the bottom, where the painted dancing couple was, and turns slowly in 3D; like Ganesh, it is added over the painting (`ADDED`) and is in the flat picture too |
 | Mandap Muhurat | no couple: Lord Ganesh (for the Ganesh Sthapna, `Gemini_Generated_Image_adaf3d6ef7f872f7.png`) sits at the bottom left where the painted couple on the bench was, and turns slowly in 3D; he is added over the painting (`ADDED` in `scripts/build-motion-layers.py`), and the flat picture weak devices see has him too |
 | Mandap Muhurat, Mameru, Baarat | the peacocks pop out in 3D too, more gently |
 | Closing (Haldi lotus pond) | the two floating lotuses bob on the water |

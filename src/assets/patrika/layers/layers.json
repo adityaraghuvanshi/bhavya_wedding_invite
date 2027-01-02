@@ -49,22 +49,12 @@
     "height": 1308,
     "layers": [
       {
-        "kind": "couple",
-        "src": "page-03-celebration-couple.webp",
-        "left": 44.7432,
-        "top": 50.7806,
-        "width": 57.9892,
-        "height": 51.1736,
-        "originX": 49.96,
-        "originY": 99.93
-      },
-      {
         "kind": "prop",
         "src": "page-03-celebration-mehendi.webp",
-        "left": 34.375,
-        "top": 6.8807,
-        "width": 31.25,
-        "height": 15.0986,
+        "left": 14.6739,
+        "top": 65.2905,
+        "width": 70.6522,
+        "height": 34.1359,
         "originX": 50.0,
         "originY": 100.0
       }

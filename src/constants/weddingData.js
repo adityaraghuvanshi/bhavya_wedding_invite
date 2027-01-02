@@ -183,7 +183,7 @@ export const PATRIKA_PAGES = [
     image: celebrationArt,
     layers: artworkLayers('page-03-celebration'),
     imageAlt:
-      'Scalloped arch with pink lotuses and a subtle mandala; at the top of the arch a hand draws mehendi on the bride’s hand with a henna cone, among pink flowers and leaves; green topiary bushes and floral branches along the sides, and the couple dancing with raised hands on the bottom right.',
+      'Scalloped arch with pink lotuses and a subtle mandala, floral branches along the sides; at the bottom, between domed pavilions, green topiary bushes and banana leaves, a hand draws mehendi on the bride’s hand with a henna cone, among pink flowers and leaves.',
     title: 'Mehandi',
     titleDevanagari: 'मेहंदी',
     titleInArtwork: false,
@@ -192,8 +192,10 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-01-31', items: [{ time: '2:00 PM', name: 'Mehandi', highlight: true }] }],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    // Below the mehendi hands (artwork layer, 6.9–22% down) and above the couple's raised hands.
-    textZone: { top: '22.3%', left: '11%', width: '70%', height: '31%' },
+    // In the arch, above the mehendi hands (artwork layer, from 65.3% down).
+    textZone: { top: '17%', left: '12%', width: '76%', height: '44%' },
+    // The mehendi hands reach the very bottom: wider screens trim the top of the arch instead.
+    cropFocusY: 1,
   },
   {
     id: 'mandap-muhurat',
