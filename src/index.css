@@ -160,7 +160,7 @@
 
   [data-fit='cover'] .pk-art__flat {
     object-fit: cover;
-    object-position: calc(var(--pk-focus, 0.5) * 100%) 50%;
+    object-position: calc(var(--pk-focus, 0.5) * 100%) calc(var(--pk-focus-y, 0.5) * 100%);
   }
 
   /* Until the picture arrives: its tiny blurred preview, then the picture fades in over it. */
@@ -183,7 +183,7 @@
 
   [data-fit='cover'] .pk-art__preview {
     background-size: cover;
-    background-position: calc(var(--pk-focus, 0.5) * 100%) 50%;
+    background-position: calc(var(--pk-focus, 0.5) * 100%) calc(var(--pk-focus-y, 0.5) * 100%);
   }
 
   /* Hidden (not drawn) once the picture has faded in. */
@@ -196,12 +196,11 @@
     --pk-fit-w: min(100cqw, 100cqh * var(--pk-art-ar));
     --pk-fit-h: min(100cqh, 100cqw / var(--pk-art-ar));
     position: absolute;
-    /* Centred, or slid by --pk-focus so a cropped page keeps its couple in view. */
+    /* Centred, or slid by --pk-focus (--pk-focus-y) so a cropped page keeps its couple in view. */
     left: calc((100cqw - var(--pk-fit-w)) * var(--pk-focus, 0.5));
-    top: 50%;
+    top: calc((100cqh - var(--pk-fit-h)) * var(--pk-focus-y, 0.5));
     width: var(--pk-fit-w);
     height: var(--pk-fit-h);
-    translate: 0 -50%;
     perspective: calc(var(--pk-u, 4px) * 180);
     opacity: 0;
     transition: opacity 0.3s ease-out;
@@ -555,7 +554,6 @@
 
   /* Last resort on very small screens: scroll inside the zone instead of spilling over. */
   .pk-text-zone[data-fit='scroll'] {
-    justify-content: flex-start;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;

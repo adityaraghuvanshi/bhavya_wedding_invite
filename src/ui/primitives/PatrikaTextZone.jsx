@@ -23,7 +23,9 @@ export default function PatrikaTextZone({ zone, revealVariants, showOutline = fa
   return (
     <m.div
       ref={zoneRef}
-      className={`pk-text-zone absolute flex flex-col items-center justify-center text-center ${showOutline ? 'pk-text-zone--debug' : ''}`}
+      // Centred by the content's auto margins, not justify-center: when the copy overflows
+      // (data-fit="scroll") they fall to zero, so its top stays in view instead of being cut off.
+      className={`pk-text-zone absolute flex flex-col items-center text-center ${showOutline ? 'pk-text-zone--debug' : ''}`}
       // The page runs under notches on phones: the copy never starts above the safe area, and
       // keeps clear of the edge arrows (and any notch beside them) on narrow screens.
       style={{
@@ -36,7 +38,7 @@ export default function PatrikaTextZone({ zone, revealVariants, showOutline = fa
       initial="hidden"
       animate={shown ? 'visible' : 'hidden'}
     >
-      <div ref={contentRef} data-fit-content className={`flex w-full shrink-0 flex-col items-center ${fill ? 'min-h-full' : ''} ${className}`}>
+      <div ref={contentRef} data-fit-content className={`my-auto flex w-full shrink-0 flex-col items-center ${fill ? 'min-h-full' : ''} ${className}`}>
         {children}
       </div>
     </m.div>

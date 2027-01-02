@@ -57,6 +57,16 @@
         "height": 51.1736,
         "originX": 49.96,
         "originY": 99.93
+      },
+      {
+        "kind": "prop",
+        "src": "page-03-celebration-mehendi.webp",
+        "left": 34.375,
+        "top": 6.8807,
+        "width": 31.25,
+        "height": 15.0986,
+        "originX": 50.0,
+        "originY": 100.0
       }
     ]
   },
@@ -209,20 +219,20 @@
       {
         "kind": "peacock",
         "src": "page-08-arch-peacocks-peacock-1.webp",
-        "left": 82.0902,
-        "top": 44.2353,
+        "left": 82.0913,
+        "top": 44.2403,
         "width": 17.037,
-        "height": 29.2083,
-        "originX": 54.88,
-        "originY": 30.11
+        "height": 29.1667,
+        "originX": 54.87,
+        "originY": 30.17
       },
       {
         "kind": "prop",
         "src": "page-08-arch-peacocks-ganesh.webp",
-        "left": 37.037,
-        "top": 8.3333,
-        "width": 25.9259,
-        "height": 15.8646,
+        "left": 9.1852,
+        "top": 68.8333,
+        "width": 50.3704,
+        "height": 30.8226,
         "originX": 50.0,
         "originY": 100.0
       }

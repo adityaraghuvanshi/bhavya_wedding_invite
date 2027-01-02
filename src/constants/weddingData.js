@@ -109,6 +109,9 @@ export const ARTWORK = {
  * slides to keep the couple whole (see logic/coverFocus.js). Set 0 (keep the left edge),
  * 0.5 (centred) or 1 (keep the right edge) to fix it for a page.
  *
+ * cropFocusY: wider screens (desktop, iPad) trim a little of the artwork's top and bottom,
+ * evenly by default. Set 1 to keep the bottom whole (a figure sitting at the very bottom).
+ *
  * paper: show the artwork whole on every screen (never cropped), on this colour, for a
  * design whose important parts reach its very edges.
  */
@@ -180,7 +183,7 @@ export const PATRIKA_PAGES = [
     image: celebrationArt,
     layers: artworkLayers('page-03-celebration'),
     imageAlt:
-      'Scalloped arch with pink lotuses and a subtle mandala, green topiary bushes and floral branches along the sides, and the couple dancing with raised hands on the bottom right.',
+      'Scalloped arch with pink lotuses and a subtle mandala; at the top of the arch a hand draws mehendi on the bride’s hand with a henna cone, among pink flowers and leaves; green topiary bushes and floral branches along the sides, and the couple dancing with raised hands on the bottom right.',
     title: 'Mehandi',
     titleDevanagari: 'मेहंदी',
     titleInArtwork: false,
@@ -189,7 +192,8 @@ export const PATRIKA_PAGES = [
     schedule: [{ date: '2027-01-31', items: [{ time: '2:00 PM', name: 'Mehandi', highlight: true }] }],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    textZone: { top: '17%', left: '11%', width: '70%', height: '33%' },
+    // Below the mehendi hands (artwork layer, 6.9–22% down) and above the couple's raised hands.
+    textZone: { top: '22.3%', left: '11%', width: '70%', height: '31%' },
   },
   {
     id: 'mandap-muhurat',
@@ -198,7 +202,7 @@ export const PATRIKA_PAGES = [
     image: archPeacocksArt,
     layers: artworkLayers('page-08-arch-peacocks'),
     imageAlt:
-      'A pale scalloped arch with roses in the corners and a faint mandala; at the top of the arch Lord Ganesh sits in a saffron and maroon turban holding a lotus, an axe and a modak; a peacock perches on blossoming branches to the right, and the couple sit on a bench seen from behind, beside a second peacock, domes and topiaries.',
+      'A pale scalloped arch with roses in the corners and a faint mandala; a peacock perches on blossoming branches to the right; at the bottom left Lord Ganesh sits cross-legged in a saffron and maroon turban, holding a lotus, an axe and a modak, among domes, topiaries and lotuses, beside a second peacock.',
     title: 'Mandap Muhurat',
     titleDevanagari: 'मंडप मुहूर्त',
     titleInArtwork: false,
@@ -216,8 +220,10 @@ export const PATRIKA_PAGES = [
     ],
     note: '',
     mapUrl: 'https://maps.app.goo.gl/A1SrrjHKgj5nyCc67?g_st=awb',
-    // Below Lord Ganesh (artwork layer, 8.3–24.2% down) and above the couple.
-    textZone: { top: '25.5%', left: '12%', width: '70%', height: '43%' },
+    // In the arch, above Lord Ganesh (artwork layer, from 68.8% down).
+    textZone: { top: '15%', left: '12%', width: '70%', height: '47%' },
+    // Ganesh sits at the very bottom: wider screens trim the top of the arch instead.
+    cropFocusY: 1,
   },
   {
     id: 'haldi',

@@ -86,14 +86,16 @@ function ArtworkLayer({ item }) {
  * so a page never appears empty; the picture then fades in over it.
  *
  * On phones the artwork is wider than the screen: `focus` (0 left … 0.5 centre … 1 right,
- * from logic/coverFocus) slides the crop so the couple is never cut off.
+ * from logic/coverFocus) slides the crop so the couple is never cut off. On screens wider
+ * than it (desktop cards, iPads) a little of its top and bottom is trimmed: `focusY` (0 keep
+ * the top … 0.5 even … 1 keep the bottom) says where, for a figure at the very bottom.
  *
  * `children` are drawn over the artwork, in the same box (e.g. the Sangeet disco lights).
  *
  * With `paper` (a colour), the artwork is never cropped: it is shown whole on every screen,
  * on that colour, and its edges fade softly into it (for a design that reaches its edges).
  */
-export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, preview = null, layers = null, motionLevel = 'full', paper = null, children = null }) {
+export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 100, focus = 0.5, focusY = 0.5, preview = null, layers = null, motionLevel = 'full', paper = null, children = null }) {
   const ready = useImagesReady(layers ? layerImages(layers) : null);
   // Decoded ahead of time: the layers show at once, without fading in over the blurred preview.
   const [instant] = useState(ready);
@@ -120,7 +122,7 @@ export default function PatrikaArtwork({ src, alt, priority = false, widthPct = 
   return (
     <div
       className="pk-art pointer-events-none absolute top-0 left-0 h-full select-none"
-      style={{ width: `${widthPct}%`, '--pk-focus': focus, ...(paper && { '--pk-art-paper': paper }) }}
+      style={{ width: `${widthPct}%`, '--pk-focus': focus, '--pk-focus-y': focusY, ...(paper && { '--pk-art-paper': paper }) }}
       data-loaded={(loaded && showFlat) || undefined}
       data-layered={ready || undefined}
       data-whole={paper ? true : undefined}

@@ -147,9 +147,15 @@ TAILS = {
 # drawn on top of its other layers. `at`: centre x, top y and width on the page (page
 # pixels). `erase`: boxes (cut-out pixels) whose pale grey pixels are a generator mark.
 ADDED = {
-    # Lord Ganesh for the Ganesh Sthapna, at the top of the arch under the hanging beads.
+    # A hand drawing mehendi on the bride's hand, at the top of the arch above the Mehandi text.
+    'page-03-celebration': [
+        {'name': 'mehendi', 'file': f'{G}63a97244361ca419.png', 'kind': 'prop', 'at': (368, 90, 230), 'erase': [(870, 870, 940, 940)]},
+    ],
+    # Lord Ganesh for the Ganesh Sthapna, seated at the bottom left where the painted couple
+    # on the bench was (build-mandap-artwork.py removes them from the page). Kept 60 px in
+    # from the left edge, which phones crop off.
     'page-08-arch-peacocks': [
-        {'name': 'ganesh', 'file': f'{G}adaf3d6ef7f872f7.png', 'kind': 'prop', 'at': (337.5, 100, 175), 'erase': [(882, 876, 934, 934)]},
+        {'name': 'ganesh', 'file': f'{G}adaf3d6ef7f872f7.png', 'kind': 'prop', 'at': (232, 826, 340), 'erase': [(882, 876, 934, 934)]},
     ],
 }
 
